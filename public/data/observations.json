@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-15T13:54:10+00:00",
+  "generated_at": "2026-12-16T21:01:35+00:00",
   "site_version": "2.5.0",
   "observation_policy": "Daily market rates/prices, monthly TIC realizations, and high-frequency bridge nowcasts (80% prediction intervals) are strictly separated and labeled.",
   "sources": {
@@ -9,13 +9,13 @@
       "name": "欧洲中央银行参考汇率（90日序列）",
       "frequency": "工作日日频",
       "id": "ecb_fx",
-      "last_attempt_at": "2026-12-15T13:54:09+00:00",
-      "period": "2026-12-14",
+      "last_attempt_at": "2026-12-16T21:01:33+00:00",
+      "period": "2026-12-16",
       "metrics": [
         {
           "id": "usd_cny",
           "name": "美元 / 人民币参考汇率",
-          "value": 6.692022,
+          "value": 6.71179,
           "unit": "人民币元/美元",
           "kind": "日频参考价",
           "note": "由同日欧元参考价交叉计算（CNY/EUR ÷ USD/EUR）；不是成交价或未来升值预期。"
@@ -23,7 +23,7 @@
         {
           "id": "usd_hkd",
           "name": "美元 / 港币参考汇率",
-          "value": 7.832992,
+          "value": 7.834268,
           "unit": "港元/美元",
           "kind": "日频参考价",
           "note": "由同日欧元参考价交叉计算；只作汇率环境观测，不代表跨境资金净流。"
@@ -31,25 +31,13 @@
         {
           "id": "usd_index",
           "name": "美元对六大主要货币指数",
-          "value": 105.807,
+          "value": 106.31,
           "unit": "指数点",
           "kind": "日频合成参考",
           "note": "由欧央行同日欧/日/英/加/瑞/典六币参考价按经典几何权重合成，衡量美元广泛强弱。"
         }
       ],
       "history": [
-        {
-          "period": "2026-09-22",
-          "usd_cny": 6.700079,
-          "usd_hkd": 7.843409,
-          "usd_index": 100.402
-        },
-        {
-          "period": "2026-09-23",
-          "usd_cny": 6.707388,
-          "usd_hkd": 7.843835,
-          "usd_index": 100.882
-        },
         {
           "period": "2026-09-24",
           "usd_cny": 6.712589,
@@ -397,11 +385,23 @@
           "usd_cny": 6.692022,
           "usd_hkd": 7.832992,
           "usd_index": 105.807
+        },
+        {
+          "period": "2026-12-15",
+          "usd_cny": 6.698593,
+          "usd_hkd": 7.833784,
+          "usd_index": 106.041
+        },
+        {
+          "period": "2026-12-16",
+          "usd_cny": 6.71179,
+          "usd_hkd": 7.834268,
+          "usd_index": 106.31
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-15T13:54:09+00:00",
-      "sha256": "16ea23e61ba844a2ba544eeb42b4024ee72b19f6edb0eeca4c43bb6b4f2905db",
+      "last_success_at": "2026-12-16T21:01:33+00:00",
+      "sha256": "86350aaef29d98874d6e73e8960713754754c31e6cccdfeb8f6a1a6e52f09cbf",
       "error": null,
       "fixture": false
     },
@@ -410,13 +410,13 @@
       "name": "美国财政部每日国债收益率曲线",
       "frequency": "交易日日频",
       "id": "us_treasury_yield",
-      "last_attempt_at": "2026-12-15T13:54:09+00:00",
-      "period": "2026-12-14",
+      "last_attempt_at": "2026-12-16T21:01:33+00:00",
+      "period": "2026-12-16",
       "metrics": [
         {
           "id": "us_10y",
           "name": "美国 10 年期国债收益率",
-          "value": 4.86,
+          "value": 4.9,
           "unit": "%",
           "kind": "日频到期收益率",
           "note": "美国财政部每日国债平价收益率曲线（CMT 10Y），衡量美元无风险久期定价锚。"
@@ -424,7 +424,7 @@
         {
           "id": "us_2y",
           "name": "美国 2 年期国债收益率",
-          "value": 4.72,
+          "value": 4.71,
           "unit": "%",
           "kind": "日频到期收益率",
           "note": "美国财政部 CMT 2Y，反映联储政策利率路径预期。"
@@ -439,18 +439,6 @@
         }
       ],
       "history": [
-        {
-          "period": "2026-09-17",
-          "y10": 4.94,
-          "y2": 4.67,
-          "m3": 4.12
-        },
-        {
-          "period": "2026-09-18",
-          "y10": 5.01,
-          "y2": 4.76,
-          "m3": 4.14
-        },
         {
           "period": "2026-09-21",
           "y10": 4.96,
@@ -798,11 +786,23 @@
           "y10": 4.86,
           "y2": 4.72,
           "m3": 4.39
+        },
+        {
+          "period": "2026-12-15",
+          "y10": 4.84,
+          "y2": 4.67,
+          "m3": 4.39
+        },
+        {
+          "period": "2026-12-16",
+          "y10": 4.9,
+          "y2": 4.71,
+          "m3": 4.39
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-15T13:54:09+00:00",
-      "sha256": "4a7a0c1705e4827d0e01e59392652608364d44d90f854937a700b247ca878413",
+      "last_success_at": "2026-12-16T21:01:33+00:00",
+      "sha256": "4ff4e601c7ae7d3af4a3b1bc13527f5bc49d7c196abc6fa938b807394a58342b",
       "error": null,
       "fixture": false
     },
@@ -811,13 +811,13 @@
       "name": "中国外汇交易中心国债收益率（SDDS）",
       "frequency": "交易日日频",
       "id": "cn_gov_yield",
-      "last_attempt_at": "2026-12-15T13:54:09+00:00",
-      "period": "2026-12-15",
+      "last_attempt_at": "2026-12-16T21:01:33+00:00",
+      "period": "2026-12-16",
       "metrics": [
         {
           "id": "cn_10y",
           "name": "中国 10 年期国债收益率",
-          "value": 1.5071,
+          "value": 1.4878,
           "unit": "%",
           "kind": "日频到期收益率",
           "note": "中国外汇交易中心（CFETS）SDDS 公布国债收益率，可与美债 10Y 构成双端名义利差对照。"
@@ -825,23 +825,13 @@
         {
           "id": "cn_1y",
           "name": "中国 1 年期国债收益率",
-          "value": 1.0772,
+          "value": 1.0661,
           "unit": "%",
           "kind": "日频短端收益率",
           "note": "中国外汇交易中心 SDDS 1 年期国债收益率。"
         }
       ],
       "history": [
-        {
-          "period": "2026-11-16",
-          "y10": 1.6218,
-          "y1": 1.1773
-        },
-        {
-          "period": "2026-11-17",
-          "y10": 1.6146,
-          "y1": 1.1768
-        },
         {
           "period": "2026-11-18",
           "y10": 1.5976,
@@ -941,11 +931,16 @@
           "period": "2026-12-15",
           "y10": 1.5071,
           "y1": 1.0772
+        },
+        {
+          "period": "2026-12-16",
+          "y10": 1.4878,
+          "y1": 1.0661
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-15T13:54:09+00:00",
-      "sha256": "2d23e0505e118f24e682f520f242c2f12bfe1f1408890493476c150495ae501b",
+      "last_success_at": "2026-12-16T21:01:33+00:00",
+      "sha256": "684d87f53eae6d583b74ad299ec46870bea7d96a72c5ab895584e346c16c6c16",
       "error": null,
       "fixture": false
     },
@@ -954,13 +949,13 @@
       "name": "纽约联储隔夜担保融资利率（SOFR）",
       "frequency": "交易日日频",
       "id": "nyfed_sofr",
-      "last_attempt_at": "2026-12-15T13:54:09+00:00",
-      "period": "2026-12-14",
+      "last_attempt_at": "2026-12-16T21:01:33+00:00",
+      "period": "2026-12-15",
       "metrics": [
         {
           "id": "sofr",
           "name": "美元隔夜担保融资利率（SOFR）",
-          "value": 4.14,
+          "value": 4.2,
           "unit": "%",
           "kind": "日频货币市场利率",
           "note": "纽约联储公布的美元隔夜回购基准利率，直接刻画“停留在美元现金池”的套息回报锚。"
@@ -968,18 +963,13 @@
         {
           "id": "sofr_volume",
           "name": "SOFR 隔夜回购成交量",
-          "value": 32700.0,
+          "value": 33360.0,
           "unit": "亿美元/日",
           "kind": "日频市场成交规模",
           "note": "美国隔夜国债回购成交额（非跨境净流），反映美元货币市场深度。"
         }
       ],
       "history": [
-        {
-          "period": "2026-09-17",
-          "sofr": 3.85,
-          "volume": 29920.0
-        },
         {
           "period": "2026-09-18",
           "sofr": 3.85,
@@ -1274,11 +1264,16 @@
           "period": "2026-12-14",
           "sofr": 4.14,
           "volume": 32700.0
+        },
+        {
+          "period": "2026-12-15",
+          "sofr": 4.2,
+          "volume": 33360.0
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-15T13:54:09+00:00",
-      "sha256": "e964d237fce66e2041f3a7f8f222e5ca37e1592a90d6e50878d514bb7f69968a",
+      "last_success_at": "2026-12-16T21:01:33+00:00",
+      "sha256": "a075ea2c322aaf80ab44fec39877ce66a929972190cfeb02050ee311d9c51e7a",
       "error": null,
       "fixture": false
     },
@@ -1287,24 +1282,20 @@
       "name": "Cboe 标普500波动率指数（VIX）",
       "frequency": "交易日日频",
       "id": "cboe_vix",
-      "last_attempt_at": "2026-12-15T13:54:09+00:00",
+      "last_attempt_at": "2026-12-16T21:01:33+00:00",
       "status": "ok",
       "error": null,
       "metrics": [
         {
           "id": "vix",
           "name": "标普500隐含波动率（VIX）",
-          "value": 24.61,
+          "value": 25.4,
           "unit": "点",
           "kind": "日频风险情绪指标",
           "note": "Cboe 官方收盘值；高于 25–30 往往对应美元流动性压力抬头与风险资产去杠杆。"
         }
       ],
       "history": [
-        {
-          "period": "2026-09-22",
-          "vix": 14.21
-        },
         {
           "period": "2026-09-23",
           "vix": 15.18
@@ -1540,11 +1531,15 @@
         {
           "period": "2026-12-14",
           "vix": 24.61
+        },
+        {
+          "period": "2026-12-15",
+          "vix": 25.4
         }
       ],
-      "period": "2026-12-14",
-      "last_success_at": "2026-12-15T13:54:09+00:00",
-      "sha256": "ef29b9d4ead0c64ba0455f533ae6e57c2a49115a3c2698030f9c385465cee487",
+      "period": "2026-12-15",
+      "last_success_at": "2026-12-16T21:01:33+00:00",
+      "sha256": "b562a62eac4b495fc226e14267767f17cf675e7d1c7a8937ad5eb7ca66760930",
       "fixture": false,
       "monthly": [
         {
@@ -1784,8 +1779,8 @@
         },
         {
           "period": "2026-12",
-          "vix_avg": 21.73,
-          "obs": 10
+          "vix_avg": 22.07,
+          "obs": 11
         }
       ]
     },
@@ -1794,13 +1789,13 @@
       "name": "美国财政部 TIC 表 5（美债存量）",
       "frequency": "月频，带发布滞后",
       "id": "tic_holdings",
-      "last_attempt_at": "2026-12-15T13:54:09+00:00",
-      "period": "2026-09",
+      "last_attempt_at": "2026-12-16T21:01:34+00:00",
+      "period": "2026-10",
       "metrics": [
         {
           "id": "cn_treasury",
           "name": "中国内地持有美国国债",
-          "value": 5639.0,
+          "value": 5587.0,
           "unit": "亿美元",
           "kind": "月末持仓",
           "note": "月末存量，不是净交易；含托管地归属误差。持仓变化不能直接解释为卖出、回流或最终受益人转向。"
@@ -1808,7 +1803,7 @@
         {
           "id": "hk_treasury",
           "name": "中国香港持有美国国债",
-          "value": 2492.0,
+          "value": 2677.0,
           "unit": "亿美元",
           "kind": "月末持仓",
           "note": "月末存量，不是净交易；含托管地归属误差。持仓变化不能直接解释为卖出、回流或最终受益人转向。"
@@ -1816,7 +1811,7 @@
         {
           "id": "world_treasury",
           "name": "外国投资者持有美国国债合计",
-          "value": 92412.0,
+          "value": 93260.0,
           "unit": "亿美元",
           "kind": "月末持仓",
           "note": "TIC 表 5 Grand Total；包含外国官方储备与私人/托管机构。"
@@ -1824,7 +1819,7 @@
         {
           "id": "official_treasury",
           "name": "其中：外国官方机构持有美债",
-          "value": 36747.0,
+          "value": 37007.0,
           "unit": "亿美元",
           "kind": "月末持仓",
           "note": "官方储备与主权机构口径；可与私人部门存量变化对照结构分化。"
@@ -1832,28 +1827,20 @@
       ],
       "history": [
         {
-          "period": "2025-09",
-          "cn": 6992.0,
-          "hk": 2389.0,
-          "world": 92382.0,
-          "official": 38726.0,
-          "private": 53656.0
-        },
-        {
           "period": "2025-10",
           "cn": 6877.0,
           "hk": 2520.0,
-          "world": 92313.0,
+          "world": 92314.0,
           "official": 38664.0,
-          "private": 53649.0
+          "private": 53650.0
         },
         {
           "period": "2025-11",
           "cn": 6839.0,
           "hk": 2566.0,
-          "world": 93504.0,
+          "world": 93505.0,
           "official": 39123.0,
-          "private": 54381.0
+          "private": 54382.0
         },
         {
           "period": "2025-12",
@@ -1867,49 +1854,49 @@
           "period": "2026-01",
           "cn": 6953.0,
           "hk": 2599.0,
-          "world": 92891.0,
-          "official": 39418.0,
-          "private": 53473.0
+          "world": 93260.0,
+          "official": 39430.0,
+          "private": 53830.0
         },
         {
           "period": "2026-02",
           "cn": 6942.0,
           "hk": 2692.0,
-          "world": 94873.0,
-          "official": 40096.0,
-          "private": 54777.0
+          "world": 95226.0,
+          "official": 40110.0,
+          "private": 55116.0
         },
         {
           "period": "2026-03",
           "cn": 6533.0,
           "hk": 2783.0,
-          "world": 93524.0,
-          "official": 39030.0,
-          "private": 54494.0
+          "world": 93926.0,
+          "official": 39044.0,
+          "private": 54882.0
         },
         {
           "period": "2026-04",
           "cn": 6511.0,
           "hk": 2691.0,
-          "world": 93501.0,
-          "official": 39045.0,
-          "private": 54456.0
+          "world": 93920.0,
+          "official": 39056.0,
+          "private": 54864.0
         },
         {
           "period": "2026-05",
           "cn": 6593.0,
           "hk": 2719.0,
-          "world": 93685.0,
-          "official": 38459.0,
-          "private": 55226.0
+          "world": 94138.0,
+          "official": 38469.0,
+          "private": 55669.0
         },
         {
           "period": "2026-06",
           "cn": 6334.0,
-          "hk": 2557.0,
-          "world": 92985.0,
-          "official": 37781.0,
-          "private": 55204.0
+          "hk": 2556.0,
+          "world": 93462.0,
+          "official": 37795.0,
+          "private": 55667.0
         },
         {
           "period": "2026-07",
@@ -1934,11 +1921,19 @@
           "world": 92412.0,
           "official": 36747.0,
           "private": 55665.0
+        },
+        {
+          "period": "2026-10",
+          "cn": 5587.0,
+          "hk": 2677.0,
+          "world": 93260.0,
+          "official": 37007.0,
+          "private": 56253.0
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-15T13:54:09+00:00",
-      "sha256": "18d2dece0370bf48929341ca3805a5482533520ae42485942a73081fd6cf8392",
+      "last_success_at": "2026-12-16T21:01:34+00:00",
+      "sha256": "3c290f7a5ec590e648d2bb0af14c30b2e29139e67a80bc34031ff5531338ccee",
       "error": null,
       "fixture": false
     },
@@ -1947,13 +1942,13 @@
       "name": "美国财政部 TIC 表 1（跨境净买卖）",
       "frequency": "月频，带发布滞后",
       "id": "tic_transactions",
-      "last_attempt_at": "2026-12-15T13:54:09+00:00",
-      "period": "2026-09",
+      "last_attempt_at": "2026-12-16T21:01:34+00:00",
+      "period": "2026-10",
       "metrics": [
         {
           "id": "us_lt_net",
           "name": "外国居民净买入美国长期证券",
-          "value": 1867.07,
+          "value": -290.78,
           "unit": "亿美元/月",
           "kind": "月度净交易",
           "note": "TIC Grand Total；涵盖长期股票与债券，不是全部跨境资本。"
@@ -1961,26 +1956,13 @@
         {
           "id": "us_equity_net",
           "name": "外国居民净买入美国公司股票",
-          "value": 667.9,
+          "value": -39.24,
           "unit": "亿美元/月",
           "kind": "月度净交易",
           "note": "外国居民口径，不等于从中国资产迁出的同一笔资金。"
         }
       ],
       "history": [
-        {
-          "period": "2023-10",
-          "total": -478.41,
-          "equity": -808.47,
-          "bond": 330.06,
-          "treasury": 196.76,
-          "agency": 105.37,
-          "corporate": 27.93,
-          "position": 245805.93,
-          "valuation": -3929.34,
-          "intensity": -0.19296614386196562,
-          "residual": 170.97000000000116
-        },
         {
           "period": "2023-11",
           "total": 1580.37,
@@ -2152,185 +2134,185 @@
         },
         {
           "period": "2024-12",
-          "total": 677.6,
-          "equity": 606.85,
-          "bond": 70.75,
-          "treasury": -358.36,
-          "agency": 132.98,
-          "corporate": 296.13,
-          "position": 316241.51,
-          "valuation": -5957.39,
-          "intensity": 0.2123973073437936,
-          "residual": -286.71000000000004
+          "total": 781.27,
+          "equity": 682.38,
+          "bond": 98.88999999999999,
+          "treasury": -353.1,
+          "agency": 133.42,
+          "corporate": 318.57,
+          "position": 317352.35,
+          "valuation": -5251.16,
+          "intensity": 0.24446760121356712,
+          "residual": 14.229999999966822
         },
         {
           "period": "2025-01",
-          "total": 18.22,
-          "equity": -174.13,
-          "bond": 192.35,
+          "total": 109.07,
+          "equity": -80.78,
+          "bond": 189.85,
           "treasury": -47.24,
-          "agency": 1.95,
-          "corporate": 237.64,
-          "position": 321205.38,
-          "valuation": 5144.5,
-          "intensity": 0.005716554676421749,
-          "residual": -198.8500000000049
+          "agency": 1.91,
+          "corporate": 235.18,
+          "position": 322280.75,
+          "valuation": 5489.69,
+          "intensity": 0.03410392614140825,
+          "residual": -670.359999999976
         },
         {
           "period": "2025-02",
-          "total": 1417.39,
-          "equity": 205.59,
-          "bond": 1211.8000000000002,
+          "total": 1511.81,
+          "equity": 291.73,
+          "bond": 1220.08,
           "treasury": 1059.71,
-          "agency": -6.6,
-          "corporate": 158.69,
-          "position": 320987.15,
-          "valuation": -1620.7,
-          "intensity": 0.4414221386225094,
-          "residual": -14.919999999981428
+          "agency": -5.91,
+          "corporate": 166.28,
+          "position": 322086.58,
+          "valuation": -3478.15,
+          "intensity": 0.4692385630413633,
+          "residual": 1772.1700000000164
         },
         {
           "period": "2025-03",
-          "total": 1830.47,
-          "equity": 53.55,
-          "bond": 1776.92,
-          "treasury": 1279.77,
-          "agency": -112.95,
-          "corporate": 610.1,
-          "position": 313687.89,
-          "valuation": -9129.0,
-          "intensity": 0.5768211713509326,
-          "residual": -0.7300000000086584
+          "total": 1955.42,
+          "equity": 163.44,
+          "bond": 1791.98,
+          "treasury": 1279.94,
+          "agency": -112.33,
+          "corporate": 624.37,
+          "position": 314863.49,
+          "valuation": -9219.1,
+          "intensity": 0.6139947515823336,
+          "residual": 40.58999999997468
         },
         {
           "period": "2025-04",
-          "total": -670.91,
-          "equity": -168.02,
-          "bond": -502.89,
-          "treasury": -584.53,
-          "agency": -112.0,
-          "corporate": 193.64,
-          "position": 312689.43,
-          "valuation": 46.28,
-          "intensity": -0.21421912274856947,
-          "residual": -373.83000000002096
+          "total": -569.1,
+          "equity": -73.7,
+          "bond": -495.40000000000003,
+          "treasury": -584.74,
+          "agency": -112.26,
+          "corporate": 201.6,
+          "position": 313632.95,
+          "valuation": 168.27,
+          "intensity": -0.1810988778233971,
+          "residual": -829.709999999979
         },
         {
           "period": "2025-05",
-          "total": 3165.62,
-          "equity": 1157.75,
-          "bond": 2007.87,
+          "total": 3446.66,
+          "equity": 1422.16,
+          "bond": 2024.4999999999998,
           "treasury": 1386.93,
           "agency": 226.55,
-          "corporate": 394.39,
-          "position": 323989.07,
-          "valuation": 8458.49,
-          "intensity": 0.9944171194723868,
-          "residual": -324.4699999999857
+          "corporate": 411.02,
+          "position": 325234.61,
+          "valuation": 8793.49,
+          "intensity": 1.0789904561752985,
+          "residual": -638.4900000000252
         },
         {
           "period": "2025-06",
-          "total": 1992.34,
-          "equity": 1635.79,
-          "bond": 356.54999999999995,
+          "total": 2151.67,
+          "equity": 1777.49,
+          "bond": 374.18000000000006,
           "treasury": 27.57,
-          "agency": -38.73,
-          "corporate": 367.71,
-          "position": 335745.37,
-          "valuation": 9601.7,
-          "intensity": 0.6039824144999918,
-          "residual": 162.25999999998749
+          "agency": -39.14,
+          "corporate": 385.75,
+          "position": 337162.39,
+          "valuation": 9893.89,
+          "intensity": 0.6496617587338107,
+          "residual": -117.77999999997155
         },
         {
           "period": "2025-07",
-          "total": 655.1,
-          "equity": -185.25,
-          "bond": 840.35,
-          "treasury": 436.93,
-          "agency": 139.86,
-          "corporate": 263.56,
-          "position": 339587.84,
-          "valuation": 2746.14,
-          "intensity": 0.19400793276551587,
-          "residual": 441.2300000000305
+          "total": 731.92,
+          "equity": -118.85,
+          "bond": 850.77,
+          "treasury": 436.95,
+          "agency": 139.91,
+          "corporate": 273.91,
+          "position": 340924.3,
+          "valuation": 2958.23,
+          "intensity": 0.21587800226546255,
+          "residual": 71.7599999999743
         },
         {
           "period": "2025-08",
-          "total": 1802.71,
-          "equity": 872.46,
-          "bond": 930.25,
-          "treasury": 490.14,
-          "agency": 145.53,
-          "corporate": 294.58,
-          "position": 346265.97,
-          "valuation": 4437.75,
-          "intensity": 0.5256834543209725,
-          "residual": 437.6699999999464
+          "total": 1942.37,
+          "equity": 1004.53,
+          "bond": 937.8399999999999,
+          "treasury": 490.26,
+          "agency": 145.57,
+          "corporate": 302.01,
+          "position": 347613.98,
+          "valuation": 4702.69,
+          "intensity": 0.5642010201669543,
+          "residual": 44.619999999993524
         },
         {
           "period": "2025-09",
-          "total": 2043.63,
-          "equity": 1280.58,
-          "bond": 763.0500000000002,
+          "total": 2187.48,
+          "equity": 1399.93,
+          "bond": 787.55,
           "treasury": 267.27,
-          "agency": 100.03,
-          "corporate": 395.75,
-          "position": 355402.25,
-          "valuation": 8049.44,
-          "intensity": 0.5825060738820408,
-          "residual": -956.7899999999718
+          "agency": 100.0,
+          "corporate": 420.28,
+          "position": 356823.24,
+          "valuation": 8418.1,
+          "intensity": 0.6210574733685992,
+          "residual": -1396.3199999999906
         },
         {
           "period": "2025-10",
-          "total": 528.08,
-          "equity": 602.27,
-          "bond": -74.18999999999994,
-          "treasury": -581.58,
-          "agency": 259.51,
-          "corporate": 247.88,
-          "position": 360520.16,
-          "valuation": 4675.78,
-          "intensity": 0.14752436650223036,
-          "residual": -85.95000000002528
+          "total": 693.47,
+          "equity": 768.96,
+          "bond": -75.49000000000001,
+          "treasury": -581.35,
+          "agency": 259.57,
+          "corporate": 246.29,
+          "position": 361856.3,
+          "valuation": 4894.4,
+          "intensity": 0.19298448373805105,
+          "residual": -554.8100000000022
         },
         {
           "period": "2025-11",
-          "total": 2155.54,
-          "equity": 945.18,
-          "bond": 1210.3600000000001,
+          "total": 2432.05,
+          "equity": 1221.18,
+          "bond": 1210.8700000000001,
           "treasury": 766.23,
           "agency": -136.65,
-          "corporate": 580.78,
-          "position": 363383.03,
-          "valuation": -704.22,
-          "intensity": 0.5955326706047531,
-          "residual": 1411.5500000000536
+          "corporate": 581.29,
+          "position": 365131.3,
+          "valuation": -551.0,
+          "intensity": 0.669076061269821,
+          "residual": 1393.9499999999998
         },
         {
           "period": "2025-12",
-          "total": 1247.44,
-          "equity": 1190.33,
-          "bond": 57.11000000000013,
-          "treasury": -216.77,
-          "agency": 95.17,
-          "corporate": 178.71,
-          "position": 364946.14,
-          "valuation": -716.33,
-          "intensity": 0.34254841118062046,
-          "residual": 1031.999999999986
+          "total": -413.46,
+          "equity": -375.79,
+          "bond": -37.66999999999996,
+          "treasury": -216.58,
+          "agency": 95.48,
+          "corporate": 83.43,
+          "position": 364946.13,
+          "valuation": -713.84,
+          "intensity": -0.11326469851286869,
+          "residual": 942.1300000000163
         },
         {
           "period": "2026-01",
-          "total": 612.02,
-          "equity": -91.09,
-          "bond": 703.11,
-          "treasury": 484.61,
+          "total": -956.34,
+          "equity": -1646.55,
+          "bond": 690.2099999999999,
+          "treasury": 490.93,
           "agency": 99.26,
-          "corporate": 119.24,
-          "position": 368076.83,
-          "valuation": 2491.59,
-          "intensity": 0.16698521739366504,
-          "residual": 27.0800000000022
+          "corporate": 100.02,
+          "position": 368076.88,
+          "valuation": 2446.06,
+          "intensity": -0.2609304174503335,
+          "residual": 1641.0300000000002
         },
         {
           "period": "2026-02",
@@ -2342,8 +2324,8 @@
           "corporate": 539.37,
           "position": 368557.35,
           "valuation": -920.39,
-          "intensity": 0.27252333037275034,
-          "residual": 397.1599999999604
+          "intensity": 0.27252331187487716,
+          "residual": 397.10999999997205
         },
         {
           "period": "2026-03",
@@ -2366,80 +2348,93 @@
           "treasury": 505.64,
           "agency": 265.67,
           "corporate": 207.04,
-          "position": 377401.0,
-          "valuation": 19746.86,
-          "intensity": 0.5654145679104855,
-          "residual": -753.3700000000026
+          "position": 377619.97,
+          "valuation": 19751.2,
+          "intensity": 0.5652458802684357,
+          "residual": -538.7400000000307
         },
         {
           "period": "2026-05",
-          "total": 2628.45,
+          "total": 2806.98,
           "equity": 1346.2,
-          "bond": 1282.2499999999998,
+          "bond": 1460.78,
           "treasury": 565.81,
           "agency": 191.2,
-          "corporate": 525.24,
-          "position": 391594.98,
-          "valuation": 12247.82,
-          "intensity": 0.6836056542194148,
-          "residual": -682.2900000000191
+          "corporate": 703.77,
+          "position": 391995.87,
+          "valuation": 12251.23,
+          "intensity": 0.7294496433441391,
+          "residual": -682.3099999999758
         },
         {
           "period": "2026-06",
-          "total": 2109.58,
-          "equity": 1828.74,
-          "bond": 280.8399999999999,
+          "total": 2111.15,
+          "equity": 1830.31,
+          "bond": 280.84000000000015,
           "treasury": 61.61,
           "agency": -183.12,
           "corporate": 402.35,
-          "position": 391957.88,
-          "valuation": -2201.86,
-          "intensity": 0.538465267040184,
-          "residual": 455.1800000000235
+          "position": 391923.26,
+          "valuation": -2193.38,
+          "intensity": 0.5386142318022014,
+          "residual": 9.620000000013988
         },
         {
           "period": "2026-07",
-          "total": 406.16,
-          "equity": 37.05,
-          "bond": 369.11,
-          "treasury": -35.6,
+          "total": 401.79,
+          "equity": 34.35,
+          "bond": 367.44,
+          "treasury": -37.03,
           "agency": 135.51,
-          "corporate": 269.2,
-          "position": 388648.63,
-          "valuation": -5278.93,
-          "intensity": 0.10406267301050309,
-          "residual": 1563.5200000000004
+          "corporate": 268.96,
+          "position": 388840.67,
+          "valuation": -5267.22,
+          "intensity": 0.10292227511073675,
+          "residual": 1782.8399999999747
         },
         {
           "period": "2026-08",
-          "total": 3070.38,
-          "equity": 1499.28,
-          "bond": 1571.1000000000001,
-          "treasury": 1086.03,
-          "agency": -37.46,
-          "corporate": 522.53,
-          "position": 399057.01,
-          "valuation": 7208.13,
-          "intensity": 0.7795754769510093,
-          "residual": 129.87000000000444
+          "total": 1121.18,
+          "equity": -473.97,
+          "bond": 1595.15,
+          "treasury": 1087.05,
+          "agency": -37.45,
+          "corporate": 545.55,
+          "position": 399097.34,
+          "valuation": 7179.87,
+          "intensity": 0.28458583943678517,
+          "residual": 1955.6200000000417
         },
         {
           "period": "2026-09",
-          "total": 1867.07,
-          "equity": 667.9,
-          "bond": 1199.17,
+          "total": 1917.27,
+          "equity": 667.87,
+          "bond": 1249.4,
           "treasury": 807.66,
           "agency": 121.2,
-          "corporate": 270.31,
-          "position": 397515.46,
-          "valuation": -5037.21,
-          "intensity": 0.4687759294518426,
-          "residual": 1628.590000000012
+          "corporate": 320.54,
+          "position": 397557.69,
+          "valuation": -5043.45,
+          "intensity": 0.481330043193225,
+          "residual": 1586.5299999999766
+        },
+        {
+          "period": "2026-10",
+          "total": -290.78,
+          "equity": -39.24,
+          "bond": -251.53999999999996,
+          "treasury": -227.82,
+          "agency": -54.4,
+          "corporate": 30.68,
+          "position": 394859.42,
+          "valuation": -2541.99,
+          "intensity": -0.07339064145144468,
+          "residual": 134.4999999999809
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-15T13:54:09+00:00",
-      "sha256": "a47fd809d67a2bb51ef86135916b0f52af84d2830a9c439c8a35ffdee332f7c8",
+      "last_success_at": "2026-12-16T21:01:34+00:00",
+      "sha256": "a03b86f965c8dd3db3ec037bc451806e9a529bcd893c208d21e23a9a01c1589c",
       "error": null,
       "fixture": false,
       "regions": {
@@ -2447,19 +2442,6 @@
           "name": "全球外国居民",
           "country_code": "99996",
           "history": [
-            {
-              "period": "2023-10",
-              "total": -478.41,
-              "equity": -808.47,
-              "bond": 330.06,
-              "treasury": 196.76,
-              "agency": 105.37,
-              "corporate": 27.93,
-              "position": 245805.93,
-              "valuation": -3929.34,
-              "intensity": -0.19296614386196562,
-              "residual": 170.97000000000116
-            },
             {
               "period": "2023-11",
               "total": 1580.37,
@@ -2631,185 +2613,185 @@
             },
             {
               "period": "2024-12",
-              "total": 677.6,
-              "equity": 606.85,
-              "bond": 70.75,
-              "treasury": -358.36,
-              "agency": 132.98,
-              "corporate": 296.13,
-              "position": 316241.51,
-              "valuation": -5957.39,
-              "intensity": 0.2123973073437936,
-              "residual": -286.71000000000004
+              "total": 781.27,
+              "equity": 682.38,
+              "bond": 98.88999999999999,
+              "treasury": -353.1,
+              "agency": 133.42,
+              "corporate": 318.57,
+              "position": 317352.35,
+              "valuation": -5251.16,
+              "intensity": 0.24446760121356712,
+              "residual": 14.229999999966822
             },
             {
               "period": "2025-01",
-              "total": 18.22,
-              "equity": -174.13,
-              "bond": 192.35,
+              "total": 109.07,
+              "equity": -80.78,
+              "bond": 189.85,
               "treasury": -47.24,
-              "agency": 1.95,
-              "corporate": 237.64,
-              "position": 321205.38,
-              "valuation": 5144.5,
-              "intensity": 0.005716554676421749,
-              "residual": -198.8500000000049
+              "agency": 1.91,
+              "corporate": 235.18,
+              "position": 322280.75,
+              "valuation": 5489.69,
+              "intensity": 0.03410392614140825,
+              "residual": -670.359999999976
             },
             {
               "period": "2025-02",
-              "total": 1417.39,
-              "equity": 205.59,
-              "bond": 1211.8000000000002,
+              "total": 1511.81,
+              "equity": 291.73,
+              "bond": 1220.08,
               "treasury": 1059.71,
-              "agency": -6.6,
-              "corporate": 158.69,
-              "position": 320987.15,
-              "valuation": -1620.7,
-              "intensity": 0.4414221386225094,
-              "residual": -14.919999999981428
+              "agency": -5.91,
+              "corporate": 166.28,
+              "position": 322086.58,
+              "valuation": -3478.15,
+              "intensity": 0.4692385630413633,
+              "residual": 1772.1700000000164
             },
             {
               "period": "2025-03",
-              "total": 1830.47,
-              "equity": 53.55,
-              "bond": 1776.92,
-              "treasury": 1279.77,
-              "agency": -112.95,
-              "corporate": 610.1,
-              "position": 313687.89,
-              "valuation": -9129.0,
-              "intensity": 0.5768211713509326,
-              "residual": -0.7300000000086584
+              "total": 1955.42,
+              "equity": 163.44,
+              "bond": 1791.98,
+              "treasury": 1279.94,
+              "agency": -112.33,
+              "corporate": 624.37,
+              "position": 314863.49,
+              "valuation": -9219.1,
+              "intensity": 0.6139947515823336,
+              "residual": 40.58999999997468
             },
             {
               "period": "2025-04",
-              "total": -670.91,
-              "equity": -168.02,
-              "bond": -502.89,
-              "treasury": -584.53,
-              "agency": -112.0,
-              "corporate": 193.64,
-              "position": 312689.43,
-              "valuation": 46.28,
-              "intensity": -0.21421912274856947,
-              "residual": -373.83000000002096
+              "total": -569.1,
+              "equity": -73.7,
+              "bond": -495.40000000000003,
+              "treasury": -584.74,
+              "agency": -112.26,
+              "corporate": 201.6,
+              "position": 313632.95,
+              "valuation": 168.27,
+              "intensity": -0.1810988778233971,
+              "residual": -829.709999999979
             },
             {
               "period": "2025-05",
-              "total": 3165.62,
-              "equity": 1157.75,
-              "bond": 2007.87,
+              "total": 3446.66,
+              "equity": 1422.16,
+              "bond": 2024.4999999999998,
               "treasury": 1386.93,
               "agency": 226.55,
-              "corporate": 394.39,
-              "position": 323989.07,
-              "valuation": 8458.49,
-              "intensity": 0.9944171194723868,
-              "residual": -324.4699999999857
+              "corporate": 411.02,
+              "position": 325234.61,
+              "valuation": 8793.49,
+              "intensity": 1.0789904561752985,
+              "residual": -638.4900000000252
             },
             {
               "period": "2025-06",
-              "total": 1992.34,
-              "equity": 1635.79,
-              "bond": 356.54999999999995,
+              "total": 2151.67,
+              "equity": 1777.49,
+              "bond": 374.18000000000006,
               "treasury": 27.57,
-              "agency": -38.73,
-              "corporate": 367.71,
-              "position": 335745.37,
-              "valuation": 9601.7,
-              "intensity": 0.6039824144999918,
-              "residual": 162.25999999998749
+              "agency": -39.14,
+              "corporate": 385.75,
+              "position": 337162.39,
+              "valuation": 9893.89,
+              "intensity": 0.6496617587338107,
+              "residual": -117.77999999997155
             },
             {
               "period": "2025-07",
-              "total": 655.1,
-              "equity": -185.25,
-              "bond": 840.35,
-              "treasury": 436.93,
-              "agency": 139.86,
-              "corporate": 263.56,
-              "position": 339587.84,
-              "valuation": 2746.14,
-              "intensity": 0.19400793276551587,
-              "residual": 441.2300000000305
+              "total": 731.92,
+              "equity": -118.85,
+              "bond": 850.77,
+              "treasury": 436.95,
+              "agency": 139.91,
+              "corporate": 273.91,
+              "position": 340924.3,
+              "valuation": 2958.23,
+              "intensity": 0.21587800226546255,
+              "residual": 71.7599999999743
             },
             {
               "period": "2025-08",
-              "total": 1802.71,
-              "equity": 872.46,
-              "bond": 930.25,
-              "treasury": 490.14,
-              "agency": 145.53,
-              "corporate": 294.58,
-              "position": 346265.97,
-              "valuation": 4437.75,
-              "intensity": 0.5256834543209725,
-              "residual": 437.6699999999464
+              "total": 1942.37,
+              "equity": 1004.53,
+              "bond": 937.8399999999999,
+              "treasury": 490.26,
+              "agency": 145.57,
+              "corporate": 302.01,
+              "position": 347613.98,
+              "valuation": 4702.69,
+              "intensity": 0.5642010201669543,
+              "residual": 44.619999999993524
             },
             {
               "period": "2025-09",
-              "total": 2043.63,
-              "equity": 1280.58,
-              "bond": 763.0500000000002,
+              "total": 2187.48,
+              "equity": 1399.93,
+              "bond": 787.55,
               "treasury": 267.27,
-              "agency": 100.03,
-              "corporate": 395.75,
-              "position": 355402.25,
-              "valuation": 8049.44,
-              "intensity": 0.5825060738820408,
-              "residual": -956.7899999999718
+              "agency": 100.0,
+              "corporate": 420.28,
+              "position": 356823.24,
+              "valuation": 8418.1,
+              "intensity": 0.6210574733685992,
+              "residual": -1396.3199999999906
             },
             {
               "period": "2025-10",
-              "total": 528.08,
-              "equity": 602.27,
-              "bond": -74.18999999999994,
-              "treasury": -581.58,
-              "agency": 259.51,
-              "corporate": 247.88,
-              "position": 360520.16,
-              "valuation": 4675.78,
-              "intensity": 0.14752436650223036,
-              "residual": -85.95000000002528
+              "total": 693.47,
+              "equity": 768.96,
+              "bond": -75.49000000000001,
+              "treasury": -581.35,
+              "agency": 259.57,
+              "corporate": 246.29,
+              "position": 361856.3,
+              "valuation": 4894.4,
+              "intensity": 0.19298448373805105,
+              "residual": -554.8100000000022
             },
             {
               "period": "2025-11",
-              "total": 2155.54,
-              "equity": 945.18,
-              "bond": 1210.3600000000001,
+              "total": 2432.05,
+              "equity": 1221.18,
+              "bond": 1210.8700000000001,
               "treasury": 766.23,
               "agency": -136.65,
-              "corporate": 580.78,
-              "position": 363383.03,
-              "valuation": -704.22,
-              "intensity": 0.5955326706047531,
-              "residual": 1411.5500000000536
+              "corporate": 581.29,
+              "position": 365131.3,
+              "valuation": -551.0,
+              "intensity": 0.669076061269821,
+              "residual": 1393.9499999999998
             },
             {
               "period": "2025-12",
-              "total": 1247.44,
-              "equity": 1190.33,
-              "bond": 57.11000000000013,
-              "treasury": -216.77,
-              "agency": 95.17,
-              "corporate": 178.71,
-              "position": 364946.14,
-              "valuation": -716.33,
-              "intensity": 0.34254841118062046,
-              "residual": 1031.999999999986
+              "total": -413.46,
+              "equity": -375.79,
+              "bond": -37.66999999999996,
+              "treasury": -216.58,
+              "agency": 95.48,
+              "corporate": 83.43,
+              "position": 364946.13,
+              "valuation": -713.84,
+              "intensity": -0.11326469851286869,
+              "residual": 942.1300000000163
             },
             {
               "period": "2026-01",
-              "total": 612.02,
-              "equity": -91.09,
-              "bond": 703.11,
-              "treasury": 484.61,
+              "total": -956.34,
+              "equity": -1646.55,
+              "bond": 690.2099999999999,
+              "treasury": 490.93,
               "agency": 99.26,
-              "corporate": 119.24,
-              "position": 368076.83,
-              "valuation": 2491.59,
-              "intensity": 0.16698521739366504,
-              "residual": 27.0800000000022
+              "corporate": 100.02,
+              "position": 368076.88,
+              "valuation": 2446.06,
+              "intensity": -0.2609304174503335,
+              "residual": 1641.0300000000002
             },
             {
               "period": "2026-02",
@@ -2821,8 +2803,8 @@
               "corporate": 539.37,
               "position": 368557.35,
               "valuation": -920.39,
-              "intensity": 0.27252333037275034,
-              "residual": 397.1599999999604
+              "intensity": 0.27252331187487716,
+              "residual": 397.10999999997205
             },
             {
               "period": "2026-03",
@@ -2845,75 +2827,88 @@
               "treasury": 505.64,
               "agency": 265.67,
               "corporate": 207.04,
-              "position": 377401.0,
-              "valuation": 19746.86,
-              "intensity": 0.5654145679104855,
-              "residual": -753.3700000000026
+              "position": 377619.97,
+              "valuation": 19751.2,
+              "intensity": 0.5652458802684357,
+              "residual": -538.7400000000307
             },
             {
               "period": "2026-05",
-              "total": 2628.45,
+              "total": 2806.98,
               "equity": 1346.2,
-              "bond": 1282.2499999999998,
+              "bond": 1460.78,
               "treasury": 565.81,
               "agency": 191.2,
-              "corporate": 525.24,
-              "position": 391594.98,
-              "valuation": 12247.82,
-              "intensity": 0.6836056542194148,
-              "residual": -682.2900000000191
+              "corporate": 703.77,
+              "position": 391995.87,
+              "valuation": 12251.23,
+              "intensity": 0.7294496433441391,
+              "residual": -682.3099999999758
             },
             {
               "period": "2026-06",
-              "total": 2109.58,
-              "equity": 1828.74,
-              "bond": 280.8399999999999,
+              "total": 2111.15,
+              "equity": 1830.31,
+              "bond": 280.84000000000015,
               "treasury": 61.61,
               "agency": -183.12,
               "corporate": 402.35,
-              "position": 391957.88,
-              "valuation": -2201.86,
-              "intensity": 0.538465267040184,
-              "residual": 455.1800000000235
+              "position": 391923.26,
+              "valuation": -2193.38,
+              "intensity": 0.5386142318022014,
+              "residual": 9.620000000013988
             },
             {
               "period": "2026-07",
-              "total": 406.16,
-              "equity": 37.05,
-              "bond": 369.11,
-              "treasury": -35.6,
+              "total": 401.79,
+              "equity": 34.35,
+              "bond": 367.44,
+              "treasury": -37.03,
               "agency": 135.51,
-              "corporate": 269.2,
-              "position": 388648.63,
-              "valuation": -5278.93,
-              "intensity": 0.10406267301050309,
-              "residual": 1563.5200000000004
+              "corporate": 268.96,
+              "position": 388840.67,
+              "valuation": -5267.22,
+              "intensity": 0.10292227511073675,
+              "residual": 1782.8399999999747
             },
             {
               "period": "2026-08",
-              "total": 3070.38,
-              "equity": 1499.28,
-              "bond": 1571.1000000000001,
-              "treasury": 1086.03,
-              "agency": -37.46,
-              "corporate": 522.53,
-              "position": 399057.01,
-              "valuation": 7208.13,
-              "intensity": 0.7795754769510093,
-              "residual": 129.87000000000444
+              "total": 1121.18,
+              "equity": -473.97,
+              "bond": 1595.15,
+              "treasury": 1087.05,
+              "agency": -37.45,
+              "corporate": 545.55,
+              "position": 399097.34,
+              "valuation": 7179.87,
+              "intensity": 0.28458583943678517,
+              "residual": 1955.6200000000417
             },
             {
               "period": "2026-09",
-              "total": 1867.07,
-              "equity": 667.9,
-              "bond": 1199.17,
+              "total": 1917.27,
+              "equity": 667.87,
+              "bond": 1249.4,
               "treasury": 807.66,
               "agency": 121.2,
-              "corporate": 270.31,
-              "position": 397515.46,
-              "valuation": -5037.21,
-              "intensity": 0.4687759294518426,
-              "residual": 1628.590000000012
+              "corporate": 320.54,
+              "position": 397557.69,
+              "valuation": -5043.45,
+              "intensity": 0.481330043193225,
+              "residual": 1586.5299999999766
+            },
+            {
+              "period": "2026-10",
+              "total": -290.78,
+              "equity": -39.24,
+              "bond": -251.53999999999996,
+              "treasury": -227.82,
+              "agency": -54.4,
+              "corporate": 30.68,
+              "position": 394859.42,
+              "valuation": -2541.99,
+              "intensity": -0.07339064145144468,
+              "residual": 134.4999999999809
             }
           ]
         },
@@ -2921,19 +2916,6 @@
           "name": "中国内地居民",
           "country_code": "41408",
           "history": [
-            {
-              "period": "2023-10",
-              "total": 38.03,
-              "equity": -28.18,
-              "bond": 66.21000000000001,
-              "treasury": 18.52,
-              "agency": 45.4,
-              "corporate": 2.29,
-              "position": 13214.92,
-              "valuation": -239.99,
-              "intensity": 0.28562233637268647,
-              "residual": 2.2300000000004445
-            },
             {
               "period": "2023-11",
               "total": -170.13,
@@ -3111,10 +3093,10 @@
               "treasury": -107.02,
               "agency": -19.04,
               "corporate": 4.86,
-              "position": 13115.7,
-              "valuation": -230.45,
-              "intensity": -1.047603204008247,
-              "residual": 31.800000000000267
+              "position": 13115.69,
+              "valuation": -230.48,
+              "intensity": -1.0476035983004386,
+              "residual": 31.82000000000005
             },
             {
               "period": "2025-01",
@@ -3126,8 +3108,8 @@
               "corporate": -3.38,
               "position": 13014.58,
               "valuation": 141.55,
-              "intensity": -1.7628590279170373,
-              "residual": -12.350000000000819
+              "intensity": -1.762859702559522,
+              "residual": -12.3400000000006
             },
             {
               "period": "2025-02",
@@ -3345,10 +3327,10 @@
               "treasury": -157.7,
               "agency": -11.28,
               "corporate": -2.81,
-              "position": 11620.59,
+              "position": 11618.02,
               "valuation": -90.48,
-              "intensity": -1.3256176657054015,
-              "residual": 0.920000000000428
+              "intensity": -1.3257627372695435,
+              "residual": -1.649999999999281
             },
             {
               "period": "2026-07",
@@ -3360,8 +3342,8 @@
               "corporate": -3.97,
               "position": 11353.38,
               "valuation": -128.34,
-              "intensity": -0.7257779130032815,
-              "residual": -55.50000000000094
+              "intensity": -0.7258591117650643,
+              "residual": -52.93000000000123
             },
             {
               "period": "2026-08",
@@ -3384,10 +3366,23 @@
               "treasury": -34.57,
               "agency": -17.34,
               "corporate": 0.65,
-              "position": 10833.03,
+              "position": 10834.35,
               "valuation": -148.89,
-              "intensity": -0.6851682488485785,
-              "residual": -11.209999999999212
+              "intensity": -0.6851269557689963,
+              "residual": -9.889999999999503
+            },
+            {
+              "period": "2026-10",
+              "total": -110.15,
+              "equity": 2.14,
+              "bond": -112.29,
+              "treasury": -108.71,
+              "agency": -6.88,
+              "corporate": 3.3,
+              "position": 10749.86,
+              "valuation": 32.75,
+              "intensity": -1.0206535240344679,
+              "residual": -7.089999999999776
             }
           ]
         },
@@ -3395,19 +3390,6 @@
           "name": "中国香港居民",
           "country_code": "42005",
           "history": [
-            {
-              "period": "2023-10",
-              "total": 41.29,
-              "equity": -11.22,
-              "bond": 52.51,
-              "treasury": 52.66,
-              "agency": 0.06,
-              "corporate": -0.21,
-              "position": 4012.09,
-              "valuation": -108.86,
-              "intensity": 1.0243331848972255,
-              "residual": 29.92000000000037
-            },
             {
               "period": "2023-11",
               "total": 76.34,
@@ -3585,10 +3567,10 @@
               "treasury": 29.78,
               "agency": 2.48,
               "corporate": 15.19,
-              "position": 5366.62,
-              "valuation": -151.01,
-              "intensity": 1.1142533728103003,
-              "residual": -24.709999999999752
+              "position": 5367.3,
+              "valuation": -150.51,
+              "intensity": 1.1141835342698077,
+              "residual": -24.52999999999946
             },
             {
               "period": "2025-01",
@@ -3600,8 +3582,8 @@
               "corporate": 12.37,
               "position": 5456.4,
               "valuation": 94.09,
-              "intensity": 1.615630387821514,
-              "residual": -91.74000000000026
+              "intensity": 1.615528885686041,
+              "residual": -92.42000000000056
             },
             {
               "period": "2025-02",
@@ -3625,22 +3607,22 @@
               "agency": 9.33,
               "corporate": -3.24,
               "position": 5190.41,
-              "valuation": -136.6,
+              "valuation": -136.59,
               "intensity": -2.063975735608277,
-              "residual": -22.029999999999745
+              "residual": -22.039999999999736
             },
             {
               "period": "2025-04",
-              "total": 85.33,
-              "equity": -21.3,
+              "total": 85.34,
+              "equity": -21.29,
               "bond": 106.63,
               "treasury": 85.27,
               "agency": -1.67,
               "corporate": 23.03,
               "position": 5140.16,
               "valuation": 2.54,
-              "intensity": 1.651990161239893,
-              "residual": -138.11999999999998
+              "intensity": 1.6521837613994197,
+              "residual": -138.13
             },
             {
               "period": "2025-05",
@@ -3663,10 +3645,10 @@
               "treasury": -79.59,
               "agency": 6.11,
               "corporate": 9.73,
-              "position": 5531.29,
+              "position": 5531.32,
               "valuation": 141.12,
-              "intensity": -1.4006360871490633,
-              "residual": 68.68000000000023
+              "intensity": -1.400632242539584,
+              "residual": 68.70999999999998
             },
             {
               "period": "2025-07",
@@ -3678,8 +3660,8 @@
               "corporate": 39.89,
               "position": 5722.17,
               "valuation": 17.55,
-              "intensity": 3.2478899822810057,
-              "residual": -9.419999999999892
+              "intensity": 3.247881323927066,
+              "residual": -9.449999999999637
             },
             {
               "period": "2025-08",
@@ -3735,29 +3717,29 @@
             },
             {
               "period": "2025-12",
-              "total": 115.26,
-              "equity": -8.85,
+              "total": 115.33,
+              "equity": -8.78,
               "bond": 124.11,
               "treasury": 94.59,
               "agency": 19.65,
               "corporate": 9.87,
               "position": 6421.02,
               "valuation": -5.68,
-              "intensity": 1.8228573597510056,
-              "residual": 86.38000000000002
+              "intensity": 1.8239644221766742,
+              "residual": 86.31000000000003
             },
             {
               "period": "2026-01",
-              "total": 60.93,
-              "equity": 41.97,
+              "total": 60.85,
+              "equity": 41.89,
               "bond": 18.96,
               "treasury": -36.03,
               "agency": 15.36,
               "corporate": 39.63,
               "position": 6520.02,
               "valuation": 28.75,
-              "intensity": 0.9416553847295115,
-              "residual": 9.32
+              "intensity": 0.940419008054994,
+              "residual": 9.399999999999999
             },
             {
               "period": "2026-02",
@@ -3819,10 +3801,10 @@
               "treasury": -57.0,
               "agency": 21.94,
               "corporate": -15.16,
-              "position": 7078.77,
+              "position": 7077.66,
               "valuation": -88.71,
-              "intensity": -0.20434076976765697,
-              "residual": -9.44999999999979
+              "intensity": -0.2043566654542626,
+              "residual": -10.560000000000372
             },
             {
               "period": "2026-07",
@@ -3834,21 +3816,21 @@
               "corporate": 16.34,
               "position": 6863.5,
               "valuation": -224.48,
-              "intensity": 1.980021904610942,
-              "residual": -128.82000000000042
+              "intensity": 1.9801795546425118,
+              "residual": -127.70999999999984
             },
             {
               "period": "2026-08",
-              "total": 119.52,
-              "equity": 48.96,
+              "total": 118.61,
+              "equity": 48.05,
               "bond": 70.56,
               "treasury": 70.65,
               "agency": -2.2,
               "corporate": 2.11,
               "position": 7248.77,
               "valuation": 120.24,
-              "intensity": 1.6938451432689425,
-              "residual": 145.51000000000045
+              "intensity": 1.6809485646178821,
+              "residual": 146.4200000000004
             },
             {
               "period": "2026-09",
@@ -3858,10 +3840,23 @@
               "treasury": 90.54,
               "agency": 8.51,
               "corporate": 19.43,
-              "position": 7222.26,
-              "valuation": -82.1,
-              "intensity": 1.7284187787600467,
-              "residual": -69.47000000000023
+              "position": 7223.48,
+              "valuation": -82.05,
+              "intensity": 1.728273074331911,
+              "residual": -68.30000000000088
+            },
+            {
+              "period": "2026-10",
+              "total": 76.38,
+              "equity": -5.31,
+              "bond": 81.69,
+              "treasury": 71.37,
+              "agency": -1.19,
+              "corporate": 11.51,
+              "position": 7238.73,
+              "valuation": -59.59,
+              "intensity": 1.0562700997980254,
+              "residual": -1.539999999999992
             }
           ]
         }
@@ -3872,7 +3867,7 @@
       "name": "美联储 H.4.1 周报（外国官方托管证券）",
       "frequency": "周频（滞后约 3 天）",
       "id": "fed_h41_custody",
-      "last_attempt_at": "2026-12-15T13:54:09+00:00",
+      "last_attempt_at": "2026-12-16T21:01:34+00:00",
       "period": "2026-12-09",
       "metrics": [
         {
@@ -4433,7 +4428,7 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-15T13:54:09+00:00",
+      "last_success_at": "2026-12-16T21:01:34+00:00",
       "sha256": "24e2119cbce229224e67e05e6d27f33d0ecee1f765f17542f6437ac48b77fdc1",
       "error": null,
       "fixture": false
@@ -4443,7 +4438,7 @@
       "name": "美国财政部中长期国债拍卖（海外间接投标）",
       "frequency": "按场次实时更新（月均 8–9 场附息债）",
       "id": "ust_auctions",
-      "last_attempt_at": "2026-12-15T13:54:09+00:00",
+      "last_attempt_at": "2026-12-16T21:01:34+00:00",
       "period": "2026-12-10",
       "metrics": [
         {
@@ -4860,13 +4855,13 @@
         {
           "period": "2026-10",
           "through_date": "2026-10-29",
-          "auction_count": 8,
-          "comp_amt": 3539.75,
-          "indirect_amt": 2148.58,
-          "primary_dealer_amt": 386.31,
+          "auction_count": 7,
+          "comp_amt": 3282.98,
+          "indirect_amt": 1989.29,
+          "primary_dealer_amt": 372.11,
           "fima_amt": 12.15,
-          "indirect_share": 60.7,
-          "primary_dealer_share": 10.91
+          "indirect_share": 60.59,
+          "primary_dealer_share": 11.33
         },
         {
           "period": "2026-11",
@@ -5029,169 +5024,144 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-15T13:54:09+00:00",
-      "sha256": "ffbf20e0accd9ba9652c2b5cebc34c8d47fc0adc170d63a72e42343500c3120e",
+      "last_success_at": "2026-12-16T21:01:34+00:00",
+      "sha256": "e04e7462faa081b0ba61a856276f061da9244c7a52ac88c092152812c078ee4b",
       "error": null,
       "fixture": false
     }
   },
   "nowcast": {
     "status": "ok",
-    "anchor_period": "2026-09",
+    "anchor_period": "2026-10",
     "latest_h41_date": "2026-12-09",
     "latest_auction_date": "2026-12-10",
     "next_tic_release_hint": "美国财政部通常于每月月中（约第 15–18 日）发布滞后两个月的 TIC 正式月报；新月报落地后，本估算窗口自动向后顺延。",
-    "country_boundary_note": "美联储 H.4.1 周报与美国财政部国债拍卖仅披露全球外国投资者合计口径，不公布分国别明细；因此不伪造中国内地或香港 10—12 月单月净买卖点估计，仅在总量与官方存量序列上展示虚线估算区间。",
+    "country_boundary_note": "美联储 H.4.1 周报与美国财政部国债拍卖仅披露全球外国投资者合计口径，不公布分国别明细；因此不伪造中国内地或香港 11—12 月单月净买卖点估计，仅在总量与官方存量序列上展示虚线估算区间。",
     "methodology": "双支柱官方高频桥接（Bridge Nowcast）：① 以美联储 H.4.1 外国官方托管可流通美债月度变动桥接 TIC 表 5 外国官方美债存量；② 以美国财政部附息国债（Note/Bond）拍卖海外间接投标占比、一级交易商兜底占比及全月等效获配额（施加经济符号单调非负岭回归约束），叠加 H.4.1 官方托管冲量估算外资净买美债，再结合近 6/24 个月美股净流入收缩均值与留一法样本内校准的 VIX 风险折价合成跨境长期证券净买入，并由历史留一法交叉验证（LOOCV）给出 80% 预测区间与样本外覆盖率回验。",
     "validation": {
       "ci_level": 0.8,
-      "official_holdings_loocv_rmse": 431.2,
-      "official_beta_h41": 0.927,
+      "official_holdings_loocv_rmse": 448.7,
+      "official_beta_h41": 0.936,
       "official_overlap_months": 12,
-      "bond_flow_loocv_rmse": 642.5,
-      "total_flow_loocv_rmse": 931.4,
-      "flow_overlap_months": 35,
+      "bond_flow_loocv_rmse": 657.7,
+      "total_flow_loocv_rmse": 1089.3,
+      "flow_overlap_months": 36,
       "vix_equity_beta": 18.0,
-      "ci80_empirical_coverage_pct": 81.2,
+      "ci80_empirical_coverage_pct": 78.8,
       "ci80_hits": 26,
-      "ci80_total": 32
+      "ci80_total": 33
     },
     "backtest": [
       {
-        "period": "2025-10",
-        "actual_total": 528.1,
-        "pred_total": 1332.9,
-        "low80": 139.2,
-        "high80": 2526.5,
-        "in_80_ci": true,
-        "err": -804.8
-      },
-      {
         "period": "2025-11",
-        "actual_total": 2155.5,
-        "pred_total": 1267.3,
-        "low80": 73.7,
-        "high80": 2460.9,
+        "actual_total": 2432.1,
+        "pred_total": 1310.4,
+        "low80": -85.5,
+        "high80": 2706.4,
         "in_80_ci": true,
-        "err": 888.2
+        "err": 1121.6
       },
       {
         "period": "2025-12",
-        "actual_total": 1247.4,
-        "pred_total": 1383.9,
-        "low80": 190.2,
-        "high80": 2577.5,
-        "in_80_ci": true,
-        "err": -136.4
+        "actual_total": -413.5,
+        "pred_total": 1413.4,
+        "low80": 17.4,
+        "high80": 2809.3,
+        "in_80_ci": false,
+        "err": -1826.8
       },
       {
         "period": "2026-01",
-        "actual_total": 612.0,
-        "pred_total": 1681.4,
-        "low80": 487.7,
-        "high80": 2875.0,
-        "in_80_ci": true,
-        "err": -1069.3
+        "actual_total": -956.3,
+        "pred_total": 1557.6,
+        "low80": 161.7,
+        "high80": 2953.6,
+        "in_80_ci": false,
+        "err": -2514.0
       },
       {
         "period": "2026-02",
         "actual_total": 1003.8,
-        "pred_total": 1331.9,
-        "low80": 138.3,
-        "high80": 2525.6,
+        "pred_total": 999.7,
+        "low80": -396.2,
+        "high80": 2395.6,
         "in_80_ci": true,
-        "err": -328.2
+        "err": 4.0
       },
       {
         "period": "2026-03",
         "actual_total": 948.9,
-        "pred_total": 1014.6,
-        "low80": -179.0,
-        "high80": 2208.2,
+        "pred_total": 741.5,
+        "low80": -654.5,
+        "high80": 2137.4,
         "in_80_ci": true,
-        "err": -65.7
+        "err": 207.4
       },
       {
         "period": "2026-04",
         "actual_total": 2074.3,
-        "pred_total": 1480.1,
-        "low80": 286.5,
-        "high80": 2673.7,
+        "pred_total": 1187.8,
+        "low80": -208.2,
+        "high80": 2583.7,
         "in_80_ci": true,
-        "err": 594.2
+        "err": 886.5
       },
       {
         "period": "2026-05",
-        "actual_total": 2628.4,
-        "pred_total": 1218.0,
-        "low80": 24.4,
-        "high80": 2411.6,
+        "actual_total": 2807.0,
+        "pred_total": 924.8,
+        "low80": -471.1,
+        "high80": 2320.8,
         "in_80_ci": false,
-        "err": 1410.5
+        "err": 1882.1
       },
       {
         "period": "2026-06",
-        "actual_total": 2109.6,
-        "pred_total": 1280.2,
-        "low80": 86.6,
-        "high80": 2473.8,
+        "actual_total": 2111.2,
+        "pred_total": 910.4,
+        "low80": -485.5,
+        "high80": 2306.3,
         "in_80_ci": true,
-        "err": 829.4
+        "err": 1200.8
       },
       {
         "period": "2026-07",
-        "actual_total": 406.2,
-        "pred_total": 1646.9,
-        "low80": 453.3,
-        "high80": 2840.5,
-        "in_80_ci": false,
-        "err": -1240.8
+        "actual_total": 401.8,
+        "pred_total": 1452.2,
+        "low80": 56.2,
+        "high80": 2848.1,
+        "in_80_ci": true,
+        "err": -1050.4
       },
       {
         "period": "2026-08",
-        "actual_total": 3070.4,
-        "pred_total": 1384.8,
-        "low80": 191.2,
-        "high80": 2578.5,
-        "in_80_ci": false,
-        "err": 1685.5
+        "actual_total": 1121.2,
+        "pred_total": 1340.6,
+        "low80": -55.3,
+        "high80": 2736.6,
+        "in_80_ci": true,
+        "err": -219.4
       },
       {
         "period": "2026-09",
-        "actual_total": 1867.1,
-        "pred_total": 1429.2,
-        "low80": 235.5,
-        "high80": 2622.8,
+        "actual_total": 1917.3,
+        "pred_total": 1107.6,
+        "low80": -288.3,
+        "high80": 2503.6,
         "in_80_ci": true,
-        "err": 437.9
+        "err": 809.6
+      },
+      {
+        "period": "2026-10",
+        "actual_total": -290.8,
+        "pred_total": 1325.3,
+        "low80": -70.6,
+        "high80": 2721.3,
+        "in_80_ci": false,
+        "err": -1616.1
       }
     ],
     "months": [
-      {
-        "period": "2026-10",
-        "label": "2026-10 高频估算",
-        "through_date": "2026-10-29",
-        "is_partial_month": false,
-        "auction_count": 8,
-        "comp_amt": 3539.75,
-        "indirect_amt": 2148.58,
-        "indirect_share": 60.7,
-        "primary_dealer_share": 10.91,
-        "h41_through_date": "2026-10-28",
-        "h41_custody_ust": 25685.97,
-        "h41_d_ust": -137.53,
-        "bond": 682.0,
-        "bond_low80": -141.4,
-        "bond_high80": 1505.4,
-        "equity": 890.0,
-        "total": 1572.1,
-        "total_low80": 378.4,
-        "total_high80": 2765.7,
-        "official_holdings": 36621.3,
-        "official_low80": 36068.8,
-        "official_high80": 37173.9,
-        "official_chg": -125.7
-      },
       {
         "period": "2026-11",
         "label": "2026-11 高频估算",
@@ -5205,17 +5175,17 @@
         "h41_through_date": "2026-11-25",
         "h41_custody_ust": 25435.41,
         "h41_d_ust": -250.56,
-        "bond": 574.5,
-        "bond_low80": -248.9,
-        "bond_high80": 1397.9,
-        "equity": 823.1,
-        "total": 1397.5,
-        "total_low80": 203.9,
-        "total_high80": 2591.1,
-        "official_holdings": 36390.8,
-        "official_low80": 35609.4,
-        "official_high80": 37172.3,
-        "official_chg": -230.5
+        "bond": 457.2,
+        "bond_low80": -385.6,
+        "bond_high80": 1300.0,
+        "equity": 478.6,
+        "total": 935.8,
+        "total_low80": -460.1,
+        "total_high80": 2331.8,
+        "official_holdings": 36788.7,
+        "official_low80": 36213.6,
+        "official_high80": 37363.7,
+        "official_chg": -218.3
       },
       {
         "period": "2026-12",
@@ -5230,17 +5200,17 @@
         "h41_through_date": "2026-12-09",
         "h41_custody_ust": 25224.2,
         "h41_d_ust": -211.21,
-        "bond": 892.5,
-        "bond_low80": -79.1,
-        "bond_high80": 1864.1,
-        "equity": 858.9,
-        "total": 1751.4,
-        "total_low80": 342.9,
-        "total_high80": 3159.9,
-        "official_holdings": 36196.8,
-        "official_low80": 35144.0,
-        "official_high80": 37249.6,
-        "official_chg": -194.0
+        "bond": 945.5,
+        "bond_low80": -49.1,
+        "bond_high80": 1940.0,
+        "equity": 508.3,
+        "total": 1453.8,
+        "total_low80": -193.4,
+        "total_high80": 3101.0,
+        "official_holdings": 36607.1,
+        "official_low80": 35712.6,
+        "official_high80": 37501.7,
+        "official_chg": -181.5
       }
     ]
   }
