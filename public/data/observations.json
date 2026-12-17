@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-17T05:48:23+00:00",
+  "generated_at": "2026-12-17T22:01:42+00:00",
   "site_version": "2.5.0",
   "observation_policy": "Daily market rates/prices, monthly TIC realizations, and high-frequency bridge nowcasts (80% prediction intervals) are strictly separated and labeled.",
   "sources": {
@@ -9,13 +9,13 @@
       "name": "欧洲中央银行参考汇率（90日序列）",
       "frequency": "工作日日频",
       "id": "ecb_fx",
-      "last_attempt_at": "2026-12-17T05:48:21+00:00",
-      "period": "2026-12-16",
+      "last_attempt_at": "2026-12-17T22:01:41+00:00",
+      "period": "2026-12-17",
       "metrics": [
         {
           "id": "usd_cny",
           "name": "美元 / 人民币参考汇率",
-          "value": 6.71179,
+          "value": 6.70507,
           "unit": "人民币元/美元",
           "kind": "日频参考价",
           "note": "由同日欧元参考价交叉计算（CNY/EUR ÷ USD/EUR）；不是成交价或未来升值预期。"
@@ -23,7 +23,7 @@
         {
           "id": "usd_hkd",
           "name": "美元 / 港币参考汇率",
-          "value": 7.834268,
+          "value": 7.833442,
           "unit": "港元/美元",
           "kind": "日频参考价",
           "note": "由同日欧元参考价交叉计算；只作汇率环境观测，不代表跨境资金净流。"
@@ -31,19 +31,13 @@
         {
           "id": "usd_index",
           "name": "美元对六大主要货币指数",
-          "value": 106.31,
+          "value": 106.15,
           "unit": "指数点",
           "kind": "日频合成参考",
           "note": "由欧央行同日欧/日/英/加/瑞/典六币参考价按经典几何权重合成，衡量美元广泛强弱。"
         }
       ],
       "history": [
-        {
-          "period": "2026-09-24",
-          "usd_cny": 6.712589,
-          "usd_hkd": 7.842703,
-          "usd_index": 101.293
-        },
         {
           "period": "2026-09-25",
           "usd_cny": 6.713233,
@@ -397,11 +391,17 @@
           "usd_cny": 6.71179,
           "usd_hkd": 7.834268,
           "usd_index": 106.31
+        },
+        {
+          "period": "2026-12-17",
+          "usd_cny": 6.70507,
+          "usd_hkd": 7.833442,
+          "usd_index": 106.15
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-17T05:48:21+00:00",
-      "sha256": "86350aaef29d98874d6e73e8960713754754c31e6cccdfeb8f6a1a6e52f09cbf",
+      "last_success_at": "2026-12-17T22:01:41+00:00",
+      "sha256": "0b8eca6d7636808b98c25ff74071cdea60feb56745931a18a3b6d2d4ddad1e64",
       "error": null,
       "fixture": false
     },
@@ -410,13 +410,13 @@
       "name": "美国财政部每日国债收益率曲线",
       "frequency": "交易日日频",
       "id": "us_treasury_yield",
-      "last_attempt_at": "2026-12-17T05:48:21+00:00",
-      "period": "2026-12-16",
+      "last_attempt_at": "2026-12-17T22:01:41+00:00",
+      "period": "2026-12-17",
       "metrics": [
         {
           "id": "us_10y",
           "name": "美国 10 年期国债收益率",
-          "value": 4.9,
+          "value": 4.99,
           "unit": "%",
           "kind": "日频到期收益率",
           "note": "美国财政部每日国债平价收益率曲线（CMT 10Y），衡量美元无风险久期定价锚。"
@@ -424,7 +424,7 @@
         {
           "id": "us_2y",
           "name": "美国 2 年期国债收益率",
-          "value": 4.71,
+          "value": 4.81,
           "unit": "%",
           "kind": "日频到期收益率",
           "note": "美国财政部 CMT 2Y，反映联储政策利率路径预期。"
@@ -432,19 +432,13 @@
         {
           "id": "us_3m",
           "name": "美国 3 个月国库券收益率",
-          "value": 4.39,
+          "value": 4.4,
           "unit": "%",
           "kind": "日频短端收益率",
           "note": "美国财政部 CMT 3M，反映美元短端无风险套息水平。"
         }
       ],
       "history": [
-        {
-          "period": "2026-09-21",
-          "y10": 4.96,
-          "y2": 4.76,
-          "m3": 4.17
-        },
         {
           "period": "2026-09-22",
           "y10": 4.96,
@@ -798,11 +792,17 @@
           "y10": 4.9,
           "y2": 4.71,
           "m3": 4.39
+        },
+        {
+          "period": "2026-12-17",
+          "y10": 4.99,
+          "y2": 4.81,
+          "m3": 4.4
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-17T05:48:21+00:00",
-      "sha256": "4ff4e601c7ae7d3af4a3b1bc13527f5bc49d7c196abc6fa938b807394a58342b",
+      "last_success_at": "2026-12-17T22:01:41+00:00",
+      "sha256": "7910299e8b2dbbdb2b76e7d205ce6f496d45d3f61745c587088f62caa69771e8",
       "error": null,
       "fixture": false
     },
@@ -811,7 +811,7 @@
       "name": "中国外汇交易中心国债收益率（SDDS）",
       "frequency": "交易日日频",
       "id": "cn_gov_yield",
-      "last_attempt_at": "2026-12-17T05:48:21+00:00",
+      "last_attempt_at": "2026-12-17T22:01:41+00:00",
       "period": "2026-12-17",
       "metrics": [
         {
@@ -832,11 +832,6 @@
         }
       ],
       "history": [
-        {
-          "period": "2026-11-18",
-          "y10": 1.5976,
-          "y1": 1.1758
-        },
         {
           "period": "2026-11-19",
           "y10": 1.5865,
@@ -944,8 +939,8 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-17T05:48:21+00:00",
-      "sha256": "b6b77b99de5ebd8c22e16ddabe625c247b5829dbbcf2de04c9d2b123f60165e4",
+      "last_success_at": "2026-12-17T22:01:41+00:00",
+      "sha256": "1951e09a23965a29435c7b9d5a54cf26dd4a19183784e1809782c02382b22f27",
       "error": null,
       "fixture": false
     },
@@ -954,13 +949,13 @@
       "name": "纽约联储隔夜担保融资利率（SOFR）",
       "frequency": "交易日日频",
       "id": "nyfed_sofr",
-      "last_attempt_at": "2026-12-17T05:48:21+00:00",
-      "period": "2026-12-15",
+      "last_attempt_at": "2026-12-17T22:01:41+00:00",
+      "period": "2026-12-16",
       "metrics": [
         {
           "id": "sofr",
           "name": "美元隔夜担保融资利率（SOFR）",
-          "value": 4.2,
+          "value": 4.18,
           "unit": "%",
           "kind": "日频货币市场利率",
           "note": "纽约联储公布的美元隔夜回购基准利率，直接刻画“停留在美元现金池”的套息回报锚。"
@@ -968,18 +963,13 @@
         {
           "id": "sofr_volume",
           "name": "SOFR 隔夜回购成交量",
-          "value": 33360.0,
+          "value": 32970.0,
           "unit": "亿美元/日",
           "kind": "日频市场成交规模",
           "note": "美国隔夜国债回购成交额（非跨境净流），反映美元货币市场深度。"
         }
       ],
       "history": [
-        {
-          "period": "2026-09-18",
-          "sofr": 3.85,
-          "volume": 29550.0
-        },
         {
           "period": "2026-09-21",
           "sofr": 3.85,
@@ -1274,11 +1264,16 @@
           "period": "2026-12-15",
           "sofr": 4.2,
           "volume": 33360.0
+        },
+        {
+          "period": "2026-12-16",
+          "sofr": 4.18,
+          "volume": 32970.0
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-17T05:48:21+00:00",
-      "sha256": "a075ea2c322aaf80ab44fec39877ce66a929972190cfeb02050ee311d9c51e7a",
+      "last_success_at": "2026-12-17T22:01:41+00:00",
+      "sha256": "6a243108736ef77ef89a373154324ff5e6f29a370c180db9ac7095bf1b9b0f33",
       "error": null,
       "fixture": false
     },
@@ -1287,7 +1282,7 @@
       "name": "Cboe 标普500波动率指数（VIX）",
       "frequency": "交易日日频",
       "id": "cboe_vix",
-      "last_attempt_at": "2026-12-17T05:48:21+00:00",
+      "last_attempt_at": "2026-12-17T22:01:41+00:00",
       "status": "ok",
       "error": null,
       "metrics": [
@@ -1543,7 +1538,7 @@
         }
       ],
       "period": "2026-12-16",
-      "last_success_at": "2026-12-17T05:48:21+00:00",
+      "last_success_at": "2026-12-17T22:01:41+00:00",
       "sha256": "402538483cd50855371517550f0af31fdc036a1ee2659d251b4fbe5bc20ece35",
       "fixture": false,
       "monthly": [
@@ -1794,7 +1789,7 @@
       "name": "美国财政部 TIC 表 5（美债存量）",
       "frequency": "月频，带发布滞后",
       "id": "tic_holdings",
-      "last_attempt_at": "2026-12-17T05:48:21+00:00",
+      "last_attempt_at": "2026-12-17T22:01:41+00:00",
       "period": "2026-10",
       "metrics": [
         {
@@ -1937,7 +1932,7 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-17T05:48:21+00:00",
+      "last_success_at": "2026-12-17T22:01:41+00:00",
       "sha256": "3c290f7a5ec590e648d2bb0af14c30b2e29139e67a80bc34031ff5531338ccee",
       "error": null,
       "fixture": false
@@ -1947,7 +1942,7 @@
       "name": "美国财政部 TIC 表 1（跨境净买卖）",
       "frequency": "月频，带发布滞后",
       "id": "tic_transactions",
-      "last_attempt_at": "2026-12-17T05:48:21+00:00",
+      "last_attempt_at": "2026-12-17T22:01:41+00:00",
       "period": "2026-10",
       "metrics": [
         {
@@ -2438,7 +2433,7 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-17T05:48:21+00:00",
+      "last_success_at": "2026-12-17T22:01:41+00:00",
       "sha256": "a03b86f965c8dd3db3ec037bc451806e9a529bcd893c208d21e23a9a01c1589c",
       "error": null,
       "fixture": false,
@@ -3872,7 +3867,7 @@
       "name": "美联储 H.4.1 周报（外国官方托管证券）",
       "frequency": "周频（滞后约 3 天）",
       "id": "fed_h41_custody",
-      "last_attempt_at": "2026-12-17T05:48:21+00:00",
+      "last_attempt_at": "2026-12-17T22:01:41+00:00",
       "period": "2026-12-09",
       "metrics": [
         {
@@ -4432,10 +4427,10 @@
           "d_ust": -211.21
         }
       ],
-      "status": "ok",
+      "status": "stale",
       "last_success_at": "2026-12-17T05:48:21+00:00",
       "sha256": "24e2119cbce229224e67e05e6d27f33d0ecee1f765f17542f6437ac48b77fdc1",
-      "error": null,
+      "error": "Fed H.4.1 Time Period header missing",
       "fixture": false
     },
     "ust_auctions": {
@@ -4443,7 +4438,7 @@
       "name": "美国财政部中长期国债拍卖（海外间接投标）",
       "frequency": "按场次实时更新（月均 8–9 场附息债）",
       "id": "ust_auctions",
-      "last_attempt_at": "2026-12-17T05:48:22+00:00",
+      "last_attempt_at": "2026-12-17T22:01:41+00:00",
       "period": "2026-12-10",
       "metrics": [
         {
@@ -4860,13 +4855,13 @@
         {
           "period": "2026-10",
           "through_date": "2026-10-29",
-          "auction_count": 8,
-          "comp_amt": 3539.75,
-          "indirect_amt": 2148.58,
-          "primary_dealer_amt": 386.31,
+          "auction_count": 7,
+          "comp_amt": 3282.98,
+          "indirect_amt": 1989.29,
+          "primary_dealer_amt": 372.11,
           "fima_amt": 12.15,
-          "indirect_share": 60.7,
-          "primary_dealer_share": 10.91
+          "indirect_share": 60.59,
+          "primary_dealer_share": 11.33
         },
         {
           "period": "2026-11",
@@ -5029,8 +5024,8 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-17T05:48:22+00:00",
-      "sha256": "a514e19f2e5182ade4a5b081ddedf22b889491e5e4a0338d22c072746942bf4d",
+      "last_success_at": "2026-12-17T22:01:41+00:00",
+      "sha256": "d3e47ba1db2cbb4585322bf21f6e16f1cf0225ecb5c4c97967d490154163e1f8",
       "error": null,
       "fixture": false
     }
@@ -5048,8 +5043,8 @@
       "official_holdings_loocv_rmse": 448.7,
       "official_beta_h41": 0.936,
       "official_overlap_months": 12,
-      "bond_flow_loocv_rmse": 657.4,
-      "total_flow_loocv_rmse": 1089.5,
+      "bond_flow_loocv_rmse": 657.7,
+      "total_flow_loocv_rmse": 1089.3,
       "flow_overlap_months": 36,
       "vix_equity_beta": 18.0,
       "ci80_empirical_coverage_pct": 78.8,
@@ -5060,110 +5055,110 @@
       {
         "period": "2025-11",
         "actual_total": 2432.1,
-        "pred_total": 1310.9,
-        "low80": -85.4,
-        "high80": 2707.1,
+        "pred_total": 1310.4,
+        "low80": -85.5,
+        "high80": 2706.4,
         "in_80_ci": true,
-        "err": 1121.2
+        "err": 1121.6
       },
       {
         "period": "2025-12",
         "actual_total": -413.5,
-        "pred_total": 1413.7,
+        "pred_total": 1413.4,
         "low80": 17.4,
-        "high80": 2809.9,
+        "high80": 2809.3,
         "in_80_ci": false,
-        "err": -1827.1
+        "err": -1826.8
       },
       {
         "period": "2026-01",
         "actual_total": -956.3,
-        "pred_total": 1557.8,
-        "low80": 161.6,
-        "high80": 2954.1,
+        "pred_total": 1557.6,
+        "low80": 161.7,
+        "high80": 2953.6,
         "in_80_ci": false,
-        "err": -2514.2
+        "err": -2514.0
       },
       {
         "period": "2026-02",
         "actual_total": 1003.8,
-        "pred_total": 1000.4,
-        "low80": -395.8,
-        "high80": 2396.6,
+        "pred_total": 999.7,
+        "low80": -396.2,
+        "high80": 2395.6,
         "in_80_ci": true,
-        "err": 3.4
+        "err": 4.0
       },
       {
         "period": "2026-03",
         "actual_total": 948.9,
-        "pred_total": 741.9,
-        "low80": -654.3,
-        "high80": 2138.1,
+        "pred_total": 741.5,
+        "low80": -654.5,
+        "high80": 2137.4,
         "in_80_ci": true,
-        "err": 207.0
+        "err": 207.4
       },
       {
         "period": "2026-04",
         "actual_total": 2074.3,
-        "pred_total": 1187.7,
-        "low80": -208.6,
-        "high80": 2583.9,
+        "pred_total": 1187.8,
+        "low80": -208.2,
+        "high80": 2583.7,
         "in_80_ci": true,
-        "err": 886.7
+        "err": 886.5
       },
       {
         "period": "2026-05",
         "actual_total": 2807.0,
-        "pred_total": 924.5,
-        "low80": -471.8,
-        "high80": 2320.7,
+        "pred_total": 924.8,
+        "low80": -471.1,
+        "high80": 2320.8,
         "in_80_ci": false,
-        "err": 1882.5
+        "err": 1882.1
       },
       {
         "period": "2026-06",
         "actual_total": 2111.2,
-        "pred_total": 910.7,
+        "pred_total": 910.4,
         "low80": -485.5,
-        "high80": 2307.0,
+        "high80": 2306.3,
         "in_80_ci": true,
-        "err": 1200.4
+        "err": 1200.8
       },
       {
         "period": "2026-07",
         "actual_total": 401.8,
-        "pred_total": 1452.0,
-        "low80": 55.8,
-        "high80": 2848.2,
+        "pred_total": 1452.2,
+        "low80": 56.2,
+        "high80": 2848.1,
         "in_80_ci": true,
-        "err": -1050.2
+        "err": -1050.4
       },
       {
         "period": "2026-08",
         "actual_total": 1121.2,
-        "pred_total": 1340.5,
-        "low80": -55.8,
-        "high80": 2736.7,
+        "pred_total": 1340.6,
+        "low80": -55.3,
+        "high80": 2736.6,
         "in_80_ci": true,
-        "err": -219.3
+        "err": -219.4
       },
       {
         "period": "2026-09",
         "actual_total": 1917.3,
-        "pred_total": 1108.1,
-        "low80": -288.1,
-        "high80": 2504.4,
+        "pred_total": 1107.6,
+        "low80": -288.3,
+        "high80": 2503.6,
         "in_80_ci": true,
-        "err": 809.1
+        "err": 809.6
       },
       {
         "period": "2026-10",
         "actual_total": -290.8,
-        "pred_total": 1327.8,
-        "low80": -68.4,
-        "high80": 2724.1,
+        "pred_total": 1325.3,
+        "low80": -70.6,
+        "high80": 2721.3,
         "in_80_ci": false,
-        "err": -1618.6
+        "err": -1616.1
       }
     ],
     "months": [
@@ -5180,13 +5175,13 @@
         "h41_through_date": "2026-11-25",
         "h41_custody_ust": 25435.41,
         "h41_d_ust": -250.56,
-        "bond": 458.4,
-        "bond_low80": -384.0,
-        "bond_high80": 1300.9,
+        "bond": 457.2,
+        "bond_low80": -385.6,
+        "bond_high80": 1300.0,
         "equity": 478.6,
-        "total": 937.0,
-        "total_low80": -459.2,
-        "total_high80": 2333.3,
+        "total": 935.8,
+        "total_low80": -460.1,
+        "total_high80": 2331.8,
         "official_holdings": 36788.7,
         "official_low80": 36213.6,
         "official_high80": 37363.7,
@@ -5205,13 +5200,13 @@
         "h41_through_date": "2026-12-09",
         "h41_custody_ust": 25224.2,
         "h41_d_ust": -211.21,
-        "bond": 944.4,
-        "bond_low80": -49.7,
-        "bond_high80": 1938.5,
+        "bond": 945.5,
+        "bond_low80": -49.1,
+        "bond_high80": 1940.0,
         "equity": 505.8,
-        "total": 1450.2,
-        "total_low80": -197.4,
-        "total_high80": 3097.7,
+        "total": 1451.3,
+        "total_low80": -196.0,
+        "total_high80": 3098.5,
         "official_holdings": 36607.1,
         "official_low80": 35712.6,
         "official_high80": 37501.7,
