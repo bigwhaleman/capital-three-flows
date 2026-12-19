@@ -1301,7 +1301,7 @@ def update(fixture_dir=None):
   out = {
    'schema_version': 1,
    'generated_at': utcnow(),
-   'site_version': '2.5.0',
+   'site_version': '2.12.0',
    'observation_policy': 'Daily market rates/prices, monthly TIC realizations, and high-frequency bridge nowcasts (80% prediction intervals) are strictly separated and labeled.',
    'sources': current,
    'nowcast': nowcast,

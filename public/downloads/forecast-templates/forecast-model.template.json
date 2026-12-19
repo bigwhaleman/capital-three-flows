@@ -1,0 +1,43 @@
+{
+  "record_type": "forecast",
+  "record_id": "fcst-2026-12-model-20261201",
+  "method": "model",
+  "method_class": "model",
+  "method_label": "模型：H.4.1 外国官方托管 + 国债拍卖桥接（80% 区间）",
+  "target_period": "2026-12",
+  "target_label": "2026-12 外国投资者净买入美国长期证券（全球合计）",
+  "target_series_id": "tic_table1_grand_total_net",
+  "unit": "亿美元",
+  "point": 0.0,
+  "interval": { "level": 0.8, "low": -999.9, "high": 999.9, "kind": "prediction_interval", "basis": "模型自带历史留一法 80% 区间" },
+  "interval_width": 1999.8,
+  "input_cutoff": {
+    "date": "2026-12-01",
+    "h41_through": "2026-11-27",
+    "auction_through": "2026-12-01",
+    "official_tic_latest_period": "2026-09",
+    "official_tic_release_date": "2026-11-18"
+  },
+  "information_set_id": "IS|target=2026-12|cutoff=2026-12-01|h41=2026-11-27|auction=2026-12-01|tic_latest=2026-09",
+  "cohort_id": "COHORT|target=2026-12|cutoff=2026-12-01",
+  "scope_id": "tic_lt_total_global",
+  "value_vintage": { "as_of": "2026-12-01T12:00:00+08:00", "type": "frozen_model_snapshot", "first_release_status": "not_applicable" },
+  "model": { "model_id": "nowcast-bridge-h41-auction", "model_version": "2.5.0", "site_version": "2.5.0", "model_fingerprint_sha256": "待脚本按快照计算" },
+  "observed_at": "2026-12-01T12:00:00+08:00",
+  "captured_at": "2026-12-01T12:00:00+08:00",
+  "first_seen_at": "2026-12-01T12:00:00+08:00",
+  "registered_at": "2026-12-01T12:00:00+08:00",
+  "published_at": null,
+  "published_at_note": "没有发布证据时保持 null",
+  "timing_class": "in_period_pre_release",
+  "timing_note": "说明首次可核验时间相对目标期与首发的关系",
+  "provenance": {
+    "source_id": "src_fresh_20261201",
+    "raw_snapshot_path": "/path/to/src_fresh_20261201",
+    "raw_snapshot_sha256": "脚本会核对并回填",
+    "raw_field_path": "nowcast.months[period=2026-12]"
+  },
+  "evaluation_eligible": true,
+  "status": "frozen",
+  "notes": ["按原始快照冻结；后续不得覆写"]
+}

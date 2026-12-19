@@ -1,4 +1,111 @@
-import { ASSETS, COLORS, INITIAL, DEFAULT, PRESETS, FACTORS, IDIO, COV, config, simulate, events, sensitivity, identifyBounds, calibrateFromObservations } from './engine.mjs';
+import {alignSector} from './sector-live-v26.mjs';
+import * as signalsMod from './signals-v26.mjs';
+import { fixedPack,installed,mirror,pinURL } from './snapshot-v26.mjs';
+import { renderLedger } from './ledger.mjs';
+import { renderForecast } from './forecast.mjs';
+import { renderCustodyResidual, decomposeCustodySeries, DEFAULT_DURATION } from './custody-residual.mjs';
+import { renderIdentPhase } from './ident-phase.mjs';
+import { renderTutorialPage, renderOverviewGuideStrip, initGuidedTour, sanitizeHash } from './tutorial.mjs';
+import { buildTutorialModel } from './tutorial-data.mjs';
+import { ASSETS, COLORS, INITIAL, DEFAULT, PRESETS, FACTORS, IDIO, COV, config, simulate, events, sensitivity, calibrateFromObservations } from './engine.mjs';
+import { IDENT_DEFAULTS, IDENT_FLOW_LIMIT, IDENT_CAP_LIMIT, sanitizeIdentInput, identifyIdent, computeTippingThresholds, identObservedFromSnapshot, buildIdentShare, encodeIdentShare, decodeIdentShare, identExportJSON, coerceIdentPayload, fmtExact, fmtSignedExact } from './ident-core.mjs';
+import {
+  DEFAULT_MAX_TOKENS,
+  RETRY_BOOST_MAX_TOKENS,
+  PLATFORM_MODEL_PRESETS,
+  getAiStatus,
+  getPlatformSsoRemember,
+  setPlatformSsoRemember,
+  startPlatformOAuthLogin,
+  handlePlatformOAuthCallback,
+  clearPlatformVisitorSession,
+  purgeLegacyClarvyKeyStorage,
+  loadAiModelPrefs,
+  saveAiModelPrefs,
+  recordRecentModel,
+  estimateTextTokens,
+  estimateMessagesTokens,
+  loadAiUsageStats,
+  recordAiUsage,
+  resetAiUsageStats,
+  formatTokenCount,
+  streamClarvyChat
+} from './clarvy-ai.mjs';
+
+const { RELEASE: RAW_RELEASE, TIC, summarize, flowWords, custodyWords, spreadWords } = signalsMod;
+const RELEASE = Object.freeze({
+  ui: '2.12',
+  edition: '20261205-v212',
+  model: '2.5',
+  bridge: '2.5',
+  schema: 1,
+  ...(RAW_RELEASE || {}),
+  ui: RAW_RELEASE?.ui || '2.12',
+  edition: RAW_RELEASE?.edition || '20261205-v212'
+});
+const DEFAULT_SNAP_SHA = '19607928e6f60f45c6de785f95d2352f8845a7840bcb78b5e8d365a49c79b2da';
+let snapInfo={}, sectorCatalog=null, bundledSectors=null, lastAttemptSector=null;
+const fixedID=new URL(location.href).searchParams.get('snapshot');
+const inEditionPath=location.pathname.includes('/editions/');
+
+function siteRootURL() {
+  const u = new URL('./', location.href);
+  const idx = u.pathname.indexOf('/editions/');
+  if (idx >= 0) u.pathname = u.pathname.slice(0, idx + 1);
+  u.search = '';
+  u.hash = '';
+  return u;
+}
+
+function resolveSitePath(relPath) {
+  return new URL(String(relPath || '').replace(/^\.?\//, ''), siteRootURL());
+}
+
+function getEditionArchive() {
+  const sha = snapInfo?.sha || DEFAULT_SNAP_SHA;
+  const fallback = [
+    {
+      edition: RELEASE.edition,
+      label: `V${RELEASE.ui} 当前线上版（${RELEASE.edition}）`,
+      ui: RELEASE.ui,
+      date: '2026-12-05',
+      current: true,
+      online: true,
+      path: 'index.html',
+      snapshot: sha,
+      pinnedPath: `?snapshot=${sha}#overview?panel=forecast`,
+      methodDoc: 'downloads/method-v29.md',
+      summary: '升级 Gemini 4 深度模型目录、默认 4096 防截断与 8192 自动升额恢复、极简化一键授权抽屉并根修手机端消息重叠排版。'
+    }
+  ];
+  const rawList = Array.isArray(signalsMod.EDITION_ARCHIVE) ? signalsMod.EDITION_ARCHIVE : null;
+  if (!rawList || !rawList.length) return fallback;
+  const byId = new Map(fallback.map(item => [item.edition, item]));
+  return rawList.map(item => {
+    const ed = item.edition || item.id || '';
+    const base = byId.get(ed) || {};
+    const itemSha = item.snapshot || item.snapshot_sha256 || item.sha256 || base.snapshot || sha;
+    const isCurrent = Boolean(item.current ?? item.is_current ?? (ed === RELEASE.edition));
+    const isOnline = item.online !== undefined ? Boolean(item.online) : isCurrent;
+    const relPath = isOnline ? (item.path || item.href || base.path || 'index.html').replace(/^\.?\//, '') : '';
+    const rawPinned = isOnline
+      ? (item.pinned_url || item.pinnedPath || base.pinnedPath || `?snapshot=${itemSha}#overview?panel=forecast`)
+      : '';
+    return {
+      edition: ed || base.edition || RELEASE.edition,
+      label: item.label || base.label || ed,
+      ui: item.ui || item.version || base.ui || RELEASE.ui,
+      date: item.date || item.released_at || base.date || '2026-12-05',
+      current: isCurrent,
+      online: isOnline,
+      path: relPath,
+      snapshot: itemSha,
+      pinnedPath: rawPinned ? rawPinned.replace(/^https?:\/\/[^/]+\//, '').replace(/^\.?\//, '') : '',
+      methodDoc: item.method_doc || item.methodDoc || base.methodDoc || '',
+      summary: item.summary || item.note || item.description || item.changes || base.summary || ''
+    };
+  });
+}
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,7 +146,7 @@ function periodMeta() {
   return { ticPeriod, ticMon, ncRange, ncStartMon, ncEndMon, peakMon, peakVal };
 }
 
-const PAGES = ['overview', 'brief', 'model', 'observed', 'method'];
+const PAGES = ['overview', 'brief', 'model', 'observed', 'method', 'guide'];
 
 const PARAMS = [
   ['gapEnd', '中国股票远端回报差', -4, 8, .25, '个百分点/年', '中国减美国，本币预期回报差；不是收益率预测。'],
@@ -72,15 +179,16 @@ const ADV = [
 ];
 
 const ID_SPECS = [
-  ['nU', '美国侧观测净流 n_U', -600, 600, 10, '亿美元/月', '正为净流入美国，负为净流出美国。'],
-  ['nC', '中国侧观测净流 n_C', -600, 600, 10, '亿美元/月', '正为净流入中国，负为净流出中国。'],
-  ['tol', '双侧统计与口径误差界 ±δ', 0, 200, 5, '亿美元/月', '允许居民/风险归属不完全对齐的误差带。'],
-  ['capR', '第三地/现金中转容量上限', 0, 600, 10, '亿美元/月', '离岸枢纽、第三地及美元现金池单月最大吞吐。'],
-  ['capUC', '中美直连单向通道上限', 50, 800, 10, '亿美元/月', '受互联互通、QFII/QDII 等渠道容量约束。']
+  ['nU', '美国侧净交易输入 n_U', -600, 600, 10, '亿美元/月', '正为净流入美国、负为净流出美国。实测来源为美国财政部 TIC 表 1「美国长期证券：外国居民净买卖」全球合计：仅长期证券、仅美国一侧，不含短期票据、银行跨境流与直接投资，不能当作全口径净流。滑块只做粗调，精确值请用数字框（原值不取整）。'],
+  ['nC', '中国侧净交易输入 n_C', -600, 600, 10, '亿美元/月', '正为净流入中国、负为净流出中国。中国侧暂无同期、同口径、同频率的经验证实测（SAFE 组合投资为季度/居民口径；TIC「中国内地」行只是中国居民买卖美国证券的单侧子通道）。缺值时不填默认值；需要演示时请手动输入情景值。'],
+  ['tol', '双侧统计与口径误差界 ±δ', 0, 200, 5, '亿美元/月', '情景假设：允许居民归属/风险归属与控制方归属不完全对齐的对称误差带，同时作用于 n_U 与 n_C；非官方统计。'],
+  ['capR', '第三地/现金中转容量上限', 0, 600, 10, '亿美元/月', '情景假设：离岸枢纽、第三地与美元现金池的单向单月吞吐上限（每个中转腿分别生效）；非官方统计。'],
+  ['capUC', '中美直连单向通道上限', 50, 800, 10, '亿美元/月', '情景假设：中美直连单月单向通道上限；本工具进出中资直连共用同值 capUC = capCU（互联互通、QFII/QDII 等合计），非官方统计。']
 ];
 
 let state = { preset: 'base', p: config(), month: 1, chart: 'J', page: 'overview', htab: 'cnhk', theme: 'light', showNowcast: true };
-let idState = { nU: -100, nC: 100, tol: 0, capR: 300, capUC: 400 };
+let idState={...IDENT_DEFAULTS,mode:'observed',nU:null,nC:null,nUSource:'missing',nCSource:'missing_comparable',observedPeriod:null,observed:null};
+let idSnapshot = null;
 let rows = [], ev = null, sens = null, obs = null, archive = null, presetCache = null;
 let timer = null, redrawTimer, sensTimer, toastTimer, busy = false;
 
@@ -147,7 +255,17 @@ function controls(list, prefix = 'p', values = state.p) {
 
 $('#controls').innerHTML = controls(PARAMS, 'p', state.p);
 $('#advanced-controls').innerHTML = controls(ADV, 'p', state.p);
-$('#id-controls').innerHTML = controls(ID_SPECS, 'id', idState);
+renderIdControls();
+$$('[data-id]').forEach(el => el.addEventListener('input', () => {
+  const k = el.dataset.id;
+  const n = Number(el.value);
+  if (!Number.isFinite(n)) return;
+  idState[k] = n;
+  if (k === 'nU') { idState.nUSource = 'manual'; idState.mode = 'scenario'; idState.observedPeriod = null; idState.observed = null; }
+  if (k === 'nC') { idState.nCSource = 'manual'; idState.mode = 'scenario'; }
+  renderIdentification();
+}));
+$$('[data-idnum]').forEach(el => el.addEventListener('change', () => applyIdentNumber(el.dataset.idnum, el.value)));
 $('#presets').innerHTML = Object.entries(PRESETS).map(([k, v]) => `<button data-preset="${k}" aria-pressed="false">${v.label}</button>`).join('');
 
 function stop() {
@@ -197,7 +315,7 @@ function chart(target, series, { min = null, max = null, includeZero = true, ref
   const x = i => l + i * (W - l - r) / Math.max(1, n - 1), y = v => t + (hi - v) * (H - t - b) / (hi - lo);
   const hasSplit = splitIndex !== null && splitIndex >= 0 && splitIndex < n - 1;
   const rightNote = hasSplit ? (W < 460 ? '虚线:高频估算(80%区间)' : (splitNote || '实线:官方实测 ｜ 虚线+阴影:高频估算(80%区间)')) : '';
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(x => x.name).join('、') + '；' + unit)}"><text x="${l}" y="12" font-size="10" fill="${tc.axis}">${esc(unit)}</text>${rightNote ? `<text x="${W - r}" y="12" text-anchor="end" font-size="9.5" fill="${tc.blue}">${esc(rightNote)}</text>` : ''}`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-roledescription="可交互时间序列图表（左右方向键逐期检视）" aria-label="${esc(series.map(x => x.name).join('、') + '；' + unit)}"><text x="${l}" y="12" font-size="10" fill="${tc.axis}">${esc(unit)}</text>${rightNote ? `<text x="${W - r}" y="12" text-anchor="end" font-size="9.5" fill="${tc.blue}">${esc(rightNote)}</text>` : ''}`;
   for (const win of windows) {
     const a = win.start, z = win.end ?? n - 1;
     s += `<rect x="${x(a)}" y="${t}" width="${Math.max(1, x(z) - x(a))}" height="${H - t - b}" fill="${tc.winFill}" opacity=".09"/>`;
@@ -299,53 +417,109 @@ function chart(target, series, { min = null, max = null, includeZero = true, ref
     });
   }
   s += `<line class="hover-guide" x1="0" y1="${t}" x2="0" y2="${H - b}" stroke="${tc.blue}" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`;
-  el.innerHTML = s + '</svg><div class="chart-tooltip" hidden></div>';
+  el.innerHTML = s + '</svg><div class="chart-tooltip" hidden></div><div class="sr-only chart-live" aria-live="polite"></div>';
   const svg = el.querySelector('svg');
   const guide = el.querySelector('.hover-guide');
   const tip = el.querySelector('.chart-tooltip');
+  const liveEl = el.querySelector('.chart-live');
+  let activeIdx = selection !== null ? clamp(selection, 0, n - 1) : n - 1;
+  let touchPinned = false;
 
-  const showHover = clientX => {
+  const hideHover = () => {
+    guide.setAttribute('opacity', '0');
+    tip.hidden = true;
+    touchPinned = false;
+  };
+
+  const showHoverAtIdx = (idx, announce = false) => {
     const rect = svg.getBoundingClientRect();
     if (!rect.width) return;
-    const svgX = (clientX - rect.left) * W / rect.width;
-    const idx = clamp(Math.round((svgX - l) / Math.max(1, W - l - r) * Math.max(1, n - 1)), 0, n - 1);
-    const gx = x(idx);
+    activeIdx = clamp(idx, 0, n - 1);
+    const gx = x(activeIdx);
     guide.setAttribute('x1', gx.toFixed(2));
     guide.setAttribute('x2', gx.toFixed(2));
-    guide.setAttribute('opacity', '0.7');
-    const isEst = hasSplit && idx > splitIndex;
-    const lbl = labels ? labels[idx] : `第 ${idx} 月`;
+    guide.setAttribute('opacity', '0.75');
+    const isEst = hasSplit && activeIdx > splitIndex;
+    const lbl = labels ? labels[activeIdx] : `第 ${activeIdx} 月`;
+    let firstFiniteY = null;
+    const speechParts = [];
     const rowsHtml = series.map(ln => {
-      const v = ln.values[idx];
+      const v = ln.values[activeIdx];
       if (!Number.isFinite(v)) return '';
+      if (firstFiniteY === null) firstFiniteY = y(v);
       const d = Math.abs(hi - lo) > 30 ? 1 : 2;
+      speechParts.push(`${ln.name} ${fmt(v, d)}`);
       return `<div class="tt-row"><span><i style="--c:${ln.color}"></i>${esc(ln.name)}</span><b>${fmt(v, d)}</b></div>`;
     }).filter(Boolean).join('');
     let ciHtml = '';
-    if (bands.length && Number.isFinite(bands[0].low?.[idx]) && Number.isFinite(bands[0].high?.[idx])) {
-      ciHtml = `<div class="tt-ci">80% 预测区间：[${fmt(bands[0].low[idx], 0)}, ${fmt(bands[0].high[idx], 0)}]</div>`;
+    if (bands.length && Number.isFinite(bands[0].low?.[activeIdx]) && Number.isFinite(bands[0].high?.[activeIdx])) {
+      ciHtml = `<div class="tt-ci">80% 预测区间：[${fmt(bands[0].low[activeIdx], 0)}, ${fmt(bands[0].high[activeIdx], 0)}]</div>`;
+      speechParts.push(`80%区间 ${fmt(bands[0].low[activeIdx], 0)} 至 ${fmt(bands[0].high[activeIdx], 0)}`);
     }
     tip.innerHTML = `<div class="tt-head"><span>${esc(lbl)}</span><span>${isEst ? '高频估算' : esc(unit.split('·')[0].trim())}</span></div>${rowsHtml}${ciHtml}`;
     tip.hidden = false;
     const relX = (gx / W) * rect.width;
-    const tipW = tip.offsetWidth || 190;
-    const leftPx = relX + 14 + tipW > rect.width ? Math.max(6, relX - tipW - 14) : relX + 14;
+    const relY = firstFiniteY !== null ? (firstFiniteY / H) * rect.height : rect.height * 0.6;
+    tip.classList.toggle('dock-bottom', relY < rect.height * 0.46);
+    const tipW = Math.min(tip.offsetWidth || 195, Math.max(140, rect.width - 12));
+    let leftPx = relX + 14 + tipW <= rect.width - 4
+      ? relX + 14
+      : (relX - tipW - 14 >= 4 ? relX - tipW - 14 : clamp(relX - tipW / 2, 6, Math.max(6, rect.width - tipW - 6)));
     tip.style.left = `${leftPx.toFixed(0)}px`;
+    if (announce && liveEl) {
+      liveEl.textContent = `${lbl}${isEst ? '（高频估算）' : ''}：${speechParts.join('；')}`;
+    }
   };
 
-  svg.addEventListener('pointermove', e => showHover(e.clientX));
-  svg.addEventListener('pointerleave', () => {
-    guide.setAttribute('opacity', '0');
-    tip.hidden = true;
+  const clientXToIdx = clientX => {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return activeIdx;
+    const svgX = (clientX - rect.left) * W / rect.width;
+    return clamp(Math.round((svgX - l) / Math.max(1, W - l - r) * Math.max(1, n - 1)), 0, n - 1);
+  };
+
+  svg.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    showHoverAtIdx(clientXToIdx(e.clientX), false);
   });
-  if (selection !== null) {
-    svg.addEventListener('pointerdown', e => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      state.month = clamp(Math.round(((e.clientX - rect.left) * W / rect.width - l) / (W - l - r) * (n - 1)), 0, n - 1);
+  svg.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'touch' || touchPinned) return;
+    hideHover();
+  });
+  svg.addEventListener('pointerdown', e => {
+    const idx = clientXToIdx(e.clientX);
+    if (e.pointerType === 'touch') {
+      if (touchPinned && idx === activeIdx && !tip.hidden) {
+        hideHover();
+      } else {
+        touchPinned = true;
+        showHoverAtIdx(idx, true);
+      }
+    }
+    if (selection !== null) {
+      state.month = idx;
       stop();
       renderModel();
-    });
-  }
+      syncUrlState();
+    }
+  });
+  svg.addEventListener('focus', () => showHoverAtIdx(activeIdx, true));
+  svg.addEventListener('blur', hideHover);
+  svg.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : activeIdx + (e.key === 'ArrowRight' ? 1 : -1);
+      showHoverAtIdx(next, true);
+      if (selection !== null) {
+        state.month = clamp(next, 0, n - 1);
+        stop();
+        renderModel();
+        syncUrlState();
+      }
+    } else if (e.key === 'Escape') {
+      hideHover();
+    }
+  });
 }
 
 const metric = (label, symbol, value, unit, foot, color, cls = '') =>
@@ -402,110 +576,14 @@ function getPresetSummaries() {
   return presetCache;
 }
 
-function evaluateChecklist() {
-  const us10 = getMetric('us_treasury_yield', 'us_10y')?.value;
-  const cn10 = getMetric('cn_gov_yield', 'cn_10y')?.value;
-  const spreadBp = (Number.isFinite(us10) && Number.isFinite(cn10)) ? (cn10 - us10) * 100 : null;
-  const sofr = getMetric('nyfed_sofr', 'sofr')?.value;
-  const fxH = obs?.sources?.ecb_fx?.history || [];
-  const cnyNow = getMetric('ecb_fx', 'usd_cny')?.value;
-  const cny60dAgo = fxH[0]?.usd_cny;
-  const cnyApprecPct = (Number.isFinite(cnyNow) && Number.isFinite(cny60dAgo)) ? ((cny60dAgo - cnyNow) / cny60dAgo) * 100 : null;
-  const dxy = getMetric('ecb_fx', 'usd_index')?.value;
-
-  const holdH = obs?.sources?.tic_holdings?.history || [];
-  const holdFirst = holdH[0], holdLast = holdH.at(-1);
-  const cnHoldDelta12m = (holdFirst && holdLast) ? holdLast.cn - holdFirst.cn : null;
-  const offDelta1m = holdH.length >= 2 && Number.isFinite(holdLast?.official) ? holdLast.official - holdH.at(-2).official : null;
-
-  const worldTx = regionData('world').at(-1);
-  const ncMonths = obs?.nowcast?.months || [];
-  const ncLatest = ncMonths.at(-1) || null;
-  const h41CumDrop = ncMonths.reduce((acc, m) => acc + (Number.isFinite(m.h41_d_ust) ? m.h41_d_ust : 0), 0);
-  const vix = getMetric('cboe_vix', 'vix')?.value;
-  const vixDate = obs?.sources?.cboe_vix?.period || '—';
-  const pm = periodMeta();
-  const usDate = obs?.sources?.us_treasury_yield?.period || '—';
-  const cnDate = obs?.sources?.cn_gov_yield?.period || '—';
-  const sofrDate = obs?.sources?.nyfed_sofr?.period || '—';
-  const fxDate = obs?.sources?.ecb_fx?.period || '—';
-  const ticDate = obs?.sources?.tic_transactions?.period || '—';
-
-  const items = [
-    {
-      name: '① 中美长端利差收窄',
-      why: '利差倒挂过深时，机构换回人民币债券面临显著票息损失',
-      reading: Number.isFinite(spreadBp) ? `${sgn(spreadBp, 1)} bp` : '—',
-      sub: `中债 ${fmt(cn10, 2)}% (${cnDate}) vs 美债 ${fmt(us10, 2)}% (${usDate})`,
-      target: '经验松动线：收窄至 -200 bp 以内',
-      detail: Number.isFinite(spreadBp) ? (spreadBp >= -200 ? '已进入利差松动区间' : `距 -200 bp 观察线仍差 ${fmt(Math.abs(spreadBp + 200), 0)} bp`) : '待读取',
-      state: !Number.isFinite(spreadBp) ? 'watch' : spreadBp >= -200 ? 'ok' : spreadBp >= -280 ? 'watch' : 'bad'
-    },
-    {
-      name: '② 美元现金高息锚回落',
-      why: '隔夜美元现金利率过高时，卖出美股的资金也会停在货币基金里不出池',
-      reading: Number.isFinite(sofr) ? `${fmt(sofr, 2)}%` : '—',
-      sub: `纽约联储 SOFR · ${sofrDate}`,
-      target: '经验松动线：降至 3.00% 以下',
-      detail: Number.isFinite(sofr) ? (sofr <= 3.0 ? '现金套息吸引力已显著消退' : sofr <= 4.1 ? '已较 5%+ 峰值回落，但仍高于中债收益率' : '高息现金虹吸强劲') : '待读取',
-      state: !Number.isFinite(sofr) ? 'watch' : sofr <= 3.0 ? 'ok' : sofr <= 4.1 ? 'watch' : 'bad'
-    },
-    {
-      name: '③ 人民币汇率定力与企稳',
-      why: '汇率企稳升值可对冲名义利差劣势，消除跨境换仓的汇兑顾虑',
-      reading: Number.isFinite(cnyNow) ? `${fmt(cnyNow, 4)}` : '—',
-      sub: `欧央行参考价 · ${fxDate}${Number.isFinite(cnyApprecPct) ? `（近90日人民币 ${sgn(cnyApprecPct, 2)}%）` : ''}`,
-      target: '经验松动线：稳于 7.00 内且近季不走弱',
-      detail: Number.isFinite(cnyNow) ? (cnyNow < 7.0 && (cnyApprecPct ?? 0) >= -0.5 ? `汇率稳于 7.0 内，美元六币指数 ${fmt(dxy, 1)}` : '关注汇率波动对冲成本') : '待读取',
-      state: !Number.isFinite(cnyNow) ? 'watch' : (cnyNow < 7.0 && (cnyApprecPct ?? 0) >= -0.5) ? 'ok' : cnyNow < 7.15 ? 'watch' : 'bad'
-    },
-    {
-      name: '④ 官方主权储备先行降敞口',
-      why: '历史周期中，官方储备与长线机构通常先于私人套息盘调整美元久期',
-      reading: Number.isFinite(cnHoldDelta12m) ? `${sgn(cnHoldDelta12m, 0)} 亿美元` : '—',
-      sub: `内地托管美债年变动 (${holdLast?.period || '—'}) · H.4.1 ${pm.ncRange} ${sgn(h41CumDrop, 0)} 亿`,
-      target: '观察标尺：官方与内地托管存量趋势性压降',
-      detail: ncLatest && Number.isFinite(ncLatest.official_holdings)
-        ? `H.4.1 桥接估算 ${ncLatest.period} 外国官方存量${(ncLatest.official_chg ?? 0) <= 0 ? '再降至' : '变动至'} ~${fmt(ncLatest.official_holdings, 0)} 亿`
-        : (Number.isFinite(offDelta1m) ? `最新单月外国官方美债存量 ${sgn(offDelta1m, 0)} 亿美元` : '存量含价格重估与转托管'),
-      state: !Number.isFinite(cnHoldDelta12m) ? 'watch' : cnHoldDelta12m < -200 ? 'ok' : cnHoldDelta12m < 0 ? 'watch' : 'bad'
-    },
-    {
-      name: '⑤ 全球私人买盘对美净流入降温',
-      why: '只有私人套息盘不再大举净买入美股美债，广义美元池才会出现净释放',
-      reading: worldTx
-        ? (ncLatest ? `${sgn(worldTx.total, 0)} → ~${sgn(ncLatest.total, 0)} 亿` : `${sgn(worldTx.total, 0)} 亿美元/月`)
-        : '—',
-      sub: ncLatest ? `TIC 实测 (${ticDate}) → 高频估算 (${ncLatest.period})` : `TIC 表 1 全球外资净买卖 · ${ticDate}`,
-      target: '观察标尺：月净买入降至 +500 亿内或转净卖出',
-      detail: ncLatest
-        ? `${pm.ncRange}估算为 ${ncMonths.map(m => sgn(m.total, 0)).join(' / ')} 亿（较${pm.peakMon}峰值明显降温，但仍大于 +500 亿）`
-        : (worldTx ? `当月净买美股 ${sgn(worldTx.equity, 0)} 亿、美债 ${sgn(worldTx.bond, 0)} 亿` : '待读取'),
-      state: !worldTx ? 'watch' : (ncLatest ? ncLatest.total : worldTx.total) <= 0 ? 'ok' : (ncLatest ? ncLatest.total : worldTx.total) <= 500 ? 'watch' : 'bad'
-    },
-    {
-      name: '⑥ 美元流动性未触发恐慌挤兑',
-      why: 'VIX 飙升至 30+ 往往触发向心强售换美元现金，反而推迟跨国再配置',
-      reading: Number.isFinite(vix) ? `VIX ${fmt(vix, 2)}` : '—',
-      sub: `Cboe 日频收盘 · ${vixDate}`,
-      target: '经验常态线：低于 22 点（>30 为挤兑警报）',
-      detail: !Number.isFinite(vix) ? '待读取' : vix < 22 ? '处于低波动常态区间，未见流动性挤兑' : vix < 30 ? '处于偏高警惕区，防向心抽水反复' : '已触发高波动警报，警惕先换美元现金强售',
-      state: !Number.isFinite(vix) ? 'watch' : vix < 22 ? 'ok' : vix < 30 ? 'watch' : 'bad'
-    }
-  ];
-
-  const okCount = items.filter(x => x.state === 'ok').length;
-  const watchCount = items.filter(x => x.state === 'watch').length;
-  const badCount = items.filter(x => x.state === 'bad').length;
-  const totalCount = items.length;
-  return { items, okCount, watchCount, badCount, totalCount, spreadBp, us10, cn10, sofr, cnyNow, dxy, vix, worldTx, holdFirst, holdLast, ncMonths, ncLatest, h41CumDrop };
-}
+function evaluateChecklist(){return summarize(obs,sectorCatalog);}
+function evidenceContext(){const ck=evaluateChecklist();return {ck,worldLast:ck.worldTx,latest:ck.ncLatest,usPeriod:obs?.sources?.tic_transactions?.period||'—'};}
 
 function renderNowcastPanel(tc, worldHist, holdH) {
   const sec = $('#nowcast-section');
   const nc = obs?.nowcast;
   if (!sec) return;
-  if (!nc || nc.status !== 'ok' || !nc.months?.length) {
+  if (!evaluateChecklist().ncMonths.length || !nc || nc.status !== 'ok' || !nc.months?.length) {
     sec.hidden = true;
     return;
   }
@@ -590,13 +668,13 @@ function renderNowcastPanel(tc, worldHist, holdH) {
 
   const estRows = ms.map(m => {
     const pillCls = m.is_partial_month ? 'mtd' : 'est';
-    const pillTxt = m.is_partial_month ? `月初至今估算 (截至 ${m.through_date.slice(5)})` : '全月高频估算';
+    const pillTxt = `整月目标 · 托管/拍卖观测至 ${m.through_date || '—'}`;
     return `<tr>
       <td><b>${esc(m.period)}</b> <span class="nowcast-pill ${pillCls}">${esc(pillTxt)}</span></td>
       <td class="${m.total >= 0 ? 'positive' : 'negative'}"><b>${sgn(m.total, 0)} 亿美元</b> <small style="color:var(--muted)">[${sgn(m.total_low80, 0)}, ${sgn(m.total_high80, 0)}]</small></td>
       <td>${sgn(m.bond, 0)} 亿 <small style="color:var(--muted)">[${sgn(m.bond_low80, 0)}, ${sgn(m.bond_high80, 0)}]</small></td>
       <td>${Number.isFinite(m.official_holdings) ? `${fmt(m.official_holdings, 0)} 亿 <small class="${(m.official_chg ?? 0) >= 0 ? 'positive' : 'negative'}">(${sgn(m.official_chg, 0)} 亿)</small>` : '—'}</td>
-      <td>${m.auction_count} 场拍卖间接占比 ${fmt(m.indirect_share, 1)}% (交易商兜底 ${fmt(m.primary_dealer_share, 1)}%) · H.4.1 托管 ${sgn(m.h41_d_ust, 0)} 亿</td>
+      <td>${m.auction_count} 场拍卖间接占比 ${fmt(m.indirect_share, 1)}% (交易商获配 ${fmt(m.primary_dealer_share, 1)}%) · H.4.1 托管 ${sgn(m.h41_d_ust, 0)} 亿</td>
     </tr>`;
   }).join('');
 
@@ -608,167 +686,45 @@ function renderNowcastPanel(tc, worldHist, holdH) {
       const lastBt = bt.at(-1);
       const hitTag = lastBt.in_80_ci ? '✓ 落入 80% 预测带' : '× 落在区间外';
       btEl.innerHTML =
-        `<div><span class="backtest-pill">LOOCV 样本外回验</span> 过去 <b>${val.ci80_total}</b> 个月实际落入 80% 预测区间占比 <b>${fmt(val.ci80_empirical_coverage_pct, 1)}%</b>（${val.ci80_hits}/${val.ci80_total}） · 样本内校准 VIX 折价 β=<b>${fmt(val.vix_equity_beta ?? 0, 2)}</b></div>` +
-        `<div>上期实测核对（<b>${esc(lastBt.period)}</b>）：样本外估算 <b>${sgn(lastBt.pred_total, 0)}</b> 亿 [${sgn(lastBt.low80, 0)}, ${sgn(lastBt.high80, 0)}] vs TIC 实测 <b>${sgn(lastBt.actual_total, 0)}</b> 亿（${hitTag}）</div>`;
+        `<div><span class="backtest-pill">历史留一覆盖率</span> 过去 <b>${val.ci80_total}</b> 个月实际落入 80% 预测区间占比 <b>${fmt(val.ci80_empirical_coverage_pct, 1)}%</b>（${val.ci80_hits}/${val.ci80_total}） · 样本内校准 VIX 折价 β=<b>${fmt(val.vix_equity_beta ?? 0, 2)}</b></div>` +
+        `<div>上期实测核对（<b>${esc(lastBt.period)}</b>）：历史留一估值 <b>${sgn(lastBt.pred_total, 0)}</b> 亿 [${sgn(lastBt.low80, 0)}, ${sgn(lastBt.high80, 0)}] vs TIC 实测 <b>${sgn(lastBt.actual_total, 0)}</b> 亿（${hitTag}）</div>`;
       btEl.hidden = false;
     } else {
       btEl.hidden = true;
     }
   }
-  $('#nowcast-footnote').textContent =
-    `交叉验证精度（历史留一法 LOOCV）：官方存量月变动 RMSE ±${fmt(val.official_holdings_loocv_rmse, 0)} 亿美元（H.4.1 传导弹性 β=${fmt(val.official_beta_h41, 2)}），长期债净流 RMSE ±${fmt(val.bond_flow_loocv_rmse, 0)} 亿，长期证券总净流 RMSE ±${fmt(val.total_flow_loocv_rmse, 0)} 亿。` +
-    ` ${nc.country_boundary_note || ''} ${nc.next_tic_release_hint || ''}`;
+  $('#nowcast-footnote').textContent='历史留一检验：检验早期月份时训练集中可含后来的月份；同批残差参与定宽及计算覆盖率，不是未来准确率。长期证券净交易历史均方根误差 '+fmt(val.total_flow_loocv_rmse,1)+' 亿美元/月。真正前瞻的结果另见下方预测登记。间接投标是渠道，不是国籍。';
 }
 
 function renderOverviewAndBrief() {
   if (!obs) return;
-  const tc = themeColors();
-  const ck = evaluateChecklist();
-  const worldHist = regionData('world');
-  const worldLast = worldHist.at(-1), worldPrev = worldHist.at(-2);
-  const cnLast = regionData('cn').at(-1), hkLast = regionData('hk').at(-1);
-  const spreadSeries = buildDailySpreadSeries();
-  const spreadPrev20 = spreadSeries.length > 20 ? spreadSeries.at(-21).spreadBp : spreadSeries[0]?.spreadBp;
-  const spreadDelta20 = (Number.isFinite(ck.spreadBp) && Number.isFinite(spreadPrev20)) ? ck.spreadBp - spreadPrev20 : null;
-
-  const vix = getMetric('cboe_vix', 'vix')?.value;
-  const vixHist = (obs.sources.cboe_vix?.history || []).map(x => x.vix);
-  const holdH = obs.sources.tic_holdings?.history || [];
-  const holdLast = holdH.at(-1), holdPrev = holdH.at(-2);
-  const dOff1m = (holdLast && holdPrev && Number.isFinite(holdLast.official)) ? holdLast.official - holdPrev.official : null;
-  const dPriv1m = (holdLast && holdPrev && Number.isFinite(holdLast.private)) ? holdLast.private - holdPrev.private : null;
-  const ncMonths = ck.ncMonths;
-  const ncLatest = ck.ncLatest;
-  const ncAvgTotal = ncMonths.length ? ncMonths.reduce((a, m) => a + m.total, 0) / ncMonths.length : null;
-
-  // Regime banner & top pill
-  const regimeLabel = ck.okCount >= 5
-    ? '条件基本齐备 · 关注实质出池窗口'
-    : (Number.isFinite(vix) && vix >= 30)
-      ? `高波动向心警惕 · 条件已现 ${ck.okCount}/${ck.totalCount} 项`
-      : (ck.worldTx?.total > 500 && (ck.spreadBp ?? -300) < -200)
-        ? `高息套息降温但未转负 · 条件已现 ${ck.okCount}/${ck.totalCount} 项`
-        : `拉锯过渡期 · 逆转条件已现 ${ck.okCount}/${ck.totalCount} 项`;
-  $('#regime-text').textContent = regimeLabel;
-
-  const dailyDate = obs.sources.us_treasury_yield?.period || obs.sources.ecb_fx?.period || '—';
-  const ticDate = obs.sources.tic_transactions?.period || '—';
-  const hfDate = obs.nowcast?.latest_auction_date || obs.nowcast?.latest_h41_date || dailyDate;
-  const pm = periodMeta();
-  const h41Verb = ck.h41CumDrop <= 0 ? '再降' : '回升';
-  const h41Abs = fmt(Math.abs(ck.h41CumDrop), 0);
-  const aucLatestShare = getMetric('ust_auctions', 'ust_indirect_share')?.value;
-  const aucShareTxt = Number.isFinite(aucLatestShare) ? `${fmt(aucLatestShare, 1)}%` : '~60%';
-  const peakPhrase = (pm.peakVal !== null && pm.peakMon !== pm.ticMon)
-    ? `由 ${pm.peakMon}峰值（${sgn(pm.peakVal, 0)} 亿）回落至 ${pm.ticMon}实测 ${sgn(worldLast?.total, 0)} 亿、${pm.ncRange}估算约 ${sgn(ncAvgTotal, 0)} 亿美元/月`
-    : `由 ${pm.ticMon}实测（${sgn(worldLast?.total, 0)} 亿）高频变化至 ${pm.ncRange}约 ${sgn(ncAvgTotal, 0)} 亿美元/月`;
-  $('#hero-dates').textContent = `日频截至 ${dailyDate} · 周频托管/美债拍卖截至 ${hfDate} · TIC 月报实测 ${ticDate}${ncLatest ? `（附 ${pm.ncRange}估算）` : ''}`;
-  $('#hero-title').textContent = ncLatest
-    ? `外资对美净买${peakPhrase}，官方托管美债${h41Verb} ${h41Abs} 亿；但 ${fmt(Math.abs(ck.spreadBp ?? 0), 0)} bp 利差倒挂仍锁住私人套息盘。`
-    : `外资整体仍在净买入美股美债（${sgn(worldLast?.total, 0)} 亿美元/月），但“官方降敞口、私人追高息”明显分化；全面转向仍卡在 ${fmt(Math.abs(ck.spreadBp ?? 0), 0)} bp 利差倒挂。`;
-  $('#hero-desc').textContent = `日频端：10Y 美债 ${fmt(ck.us10, 2)}%、中债 ${fmt(ck.cn10, 2)}%、隔夜美元现金 SOFR ${fmt(ck.sofr, 2)}%、VIX ${fmt(vix, 2)} 点；高频桥接端：附息美债拍卖间接投标占比最新回落至 ${aucShareTxt}，美联储 H.4.1 周报显示 ${pm.ncRange}官方托管${h41Verb} ${h41Abs} 亿，私人资金受高利差吸引尚未转为净撤出。`;
-
-  $('#hero-side').innerHTML = [
-    ['当前所处阶段', Number.isFinite(vix) && vix >= 25 ? '官方减仓 · 高波动降温期' : '官方持续减仓 · 私人流入放缓'],
-    ['逆转六条件进度', `${ck.okCount} 项已具备 · ${ck.watchCount} 项半松动 · ${ck.badCount} 项未达`],
-    ['中美 10Y 利差 / SOFR', `${sgn(ck.spreadBp, 1)} bp / ${fmt(ck.sofr, 2)}%`],
-    [`TIC 实测 (${ticDate})`, `${sgn(worldLast?.total, 0)} 亿美元/月`],
-    [`${pm.ncRange}高频估算均值`, ncAvgTotal !== null ? `~${sgn(ncAvgTotal, 0)} 亿美元/月` : '—']
-  ].map(([k, v]) => `<div class="hero-kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
-
-  // Section 1: Big 4 Cards
-  const dTx = (worldLast && worldPrev) ? worldLast.total - worldPrev.total : null;
-  $('#overview-cards').innerHTML = [
-    {
-      title: '跨境吸金总量（实测 + 高频估算）',
-      badge: ncLatest ? `实测 ${ticDate} + 估算至 ${ncLatest.period}` : `TIC 月报 · ${ticDate}`,
-      num: sgn(worldLast?.total, 0),
-      unit: `亿美元 (${pm.ticMon}实测)`,
-      color: tc.blue,
-      sub: ncMonths.length
-        ? `${pm.ncRange}高频估算：${ncMonths.map(m => `${Number(m.period.slice(5))}月 ${sgn(m.total, 0)}`).join(' · ')} 亿`
-        : `美股 ${sgn(worldLast?.equity, 0)} 亿 · 美债 ${sgn(worldLast?.bond, 0)} 亿${Number.isFinite(dTx) ? `（较上月 ${sgn(dTx, 0)} 亿）` : ''}`,
-      spark: sparkline([...worldHist.slice(-18).map(x => x.total), ...ncMonths.map(m => m.total)], tc.blue),
-      verdict: ncLatest
-        ? `附息美债拍卖间接投标占比已降至 ${aucShareTxt}，近月外资净买入较 ${pm.peakMon}峰值显著降温，但中枢仍为正。`
-        : '全球外国居民当月仍在净买入美国长期证券，尚未出现总量层面的集中撤出。'
-    },
-    {
-      title: '中美 10Y 利差（流向核心阻力）',
-      badge: `官方日频 · ${dailyDate}`,
-      num: sgn(ck.spreadBp, 1),
-      unit: 'bp',
-      color: tc.red,
-      sub: `中债 ${fmt(ck.cn10, 2)}% − 美债 ${fmt(ck.us10, 2)}%${Number.isFinite(spreadDelta20) ? `（近20交易日 ${sgn(spreadDelta20, 1)} bp）` : ''}`,
-      spark: sparkline(spreadSeries.map(x => x.spreadBp), tc.red),
-      verdict: `美债 ${fmt(ck.us10, 2)}% 与美元隔夜现金 ${fmt(ck.sofr, 2)}% 构成套息高墙，是当前阻碍私人资金回流的头号阻力。`
-    },
-    {
-      title: '换仓强度与市场恐慌度',
-      badge: `月度代理 + VIX 日频`,
-      num: sgn(worldLast?.intensity, 2) + '%',
-      unit: '占持仓/月',
-      color: tc.cyan,
-      sub: `VIX 波动率 ${fmt(vix, 2)} 点 · 美元六币指数 ${fmt(ck.dxy, 2)}`,
-      spark: sparkline(worldHist.slice(-24).map(x => x.intensity), tc.cyan),
-      verdict: `VIX 处于 ${vix < 22 ? '常态区间（未触发流动性恐慌挤兑）' : vix >= 30 ? '高波动挤兑警报区' : '偏高警惕区'}，当前资金流向受利差与避险流动性双重约束。`
-    },
-    {
-      title: '主体分化：官方周度托管 vs 私人盘',
-      badge: `H.4.1 周报 · ${obs.sources.fed_h41_custody?.period || holdLast?.period || '—'}`,
-      num: ncMonths.length ? sgn(ck.h41CumDrop, 0) : `${sgn(dOff1m, 0)} / ${sgn(dPriv1m, 0)}`,
-      unit: ncMonths.length ? `亿美元(${pm.ncStartMon}来官方托管变动)` : '亿美元(单月存量变动)',
-      color: tc.purple,
-      sub: `${pm.ticMon}官方/私人变动 ${sgn(dOff1m, 0)} / ${sgn(dPriv1m, 0)} 亿 · 内地存量 ${fmt(holdLast?.cn, 0)} 亿`,
-      spark: sparkline((obs.sources.fed_h41_custody?.history || []).map(x => x.ust), tc.purple),
-      verdict: ck.h41CumDrop <= 0
-        ? `美联储周报证实 ${pm.ncRange}外国央行托管美债持续净减持（${sgn(ck.h41CumDrop, 0)} 亿），官方降久期与私人吃票息持续背离。`
-        : `美联储周报显示 ${pm.ncRange}外国央行托管美债小幅回补（${sgn(ck.h41CumDrop, 0)} 亿），持续跟踪官方与私人仓位分化。`
-    }
-  ].map(c => `<article class="big-card" style="--c:${c.color}"><div class="big-card-top"><span>${c.title}</span><span class="big-card-badge">${esc(c.badge)}</span></div><div class="big-num">${c.num}<small>${c.unit}</small></div><div class="big-sub">${c.sub}</div><div class="spark-wrap">${c.spark}</div><div class="big-verdict">${c.verdict}</div></article>`).join('');
-
-  // Section 2: Same-Chart Nowcast Panel (Solid Realized + Dashed 80% Interval)
-  renderNowcastPanel(tc, worldHist, holdH);
-
-  // Section 3: 6-Condition Checklist
-  const okPct = (ck.okCount / ck.totalCount) * 100, watchPct = (ck.watchCount / ck.totalCount) * 100, badPct = (ck.badCount / ck.totalCount) * 100;
-  $('#checklist-summary').innerHTML = `
-    <div class="progress-box">
-      <b>已满足 ${ck.okCount} / ${ck.totalCount} 项 · 半松动 ${ck.watchCount} 项</b>
-      <div class="progress-track">
-        <span style="width:${okPct}%;background:${tc.cyan}"></span>
-        <span style="width:${watchPct}%;background:${tc.amber}"></span>
-        <span style="width:${badPct}%;background:${tc.red}"></span>
-      </div>
-      <div class="progress-legend">
-        <span>🟢 已具备 ${ck.okCount}</span>
-        <span>🟡 半松动 ${ck.watchCount}</span>
-        <span>🔴 未达标 ${ck.badCount}</span>
-      </div>
-    </div>
-    <div class="bottleneck-box">
-      <strong>一句话看懂当前卡在哪：</strong>人民币汇率定力（${fmt(ck.cnyNow, 4)}）与官方储备调降美债（${pm.ncStartMon}来联储托管${h41Verb} ${h41Abs} 亿）已就位，${pm.ncRange}外资总净买也较 ${pm.peakMon}峰值显著降温；但<strong>中美 10Y 利差仍倒挂 ${fmt(Math.abs(ck.spreadBp ?? 0), 1)} bp</strong>、隔夜美元现金仍有 <strong>${fmt(ck.sofr, 2)}%</strong>${Number.isFinite(vix) && vix >= 22 ? `（且 VIX ${fmt(vix, 1)} 仍处警惕区）` : ''}，私人套息买盘尚未彻底熄火。
-    </div>`;
-
-  const stateTag = s => s === 'ok'
-    ? '<span class="tag tag-ok">🟢 已具备</span>'
-    : s === 'watch'
-      ? '<span class="tag tag-warn">🟡 半松动 / 观察</span>'
-      : '<span class="tag tag-bad">🔴 未达标（卡点）</span>';
-  const briefTag = s => s === 'ok'
-    ? '<span class="tag tag-ok">🟢 已具备</span>'
-    : s === 'watch'
-      ? '<span class="tag tag-warn">🟡 半松动</span>'
-      : '<span class="tag tag-bad">🔴 未达标</span>';
-
-  $('#checklist-rows').innerHTML = ck.items.map(it => `
-    <div class="check-row">
-      <div>${stateTag(it.state)}</div>
-      <div class="check-title"><b>${esc(it.name)}</b><small>${esc(it.why)}</small></div>
-      <div class="check-reading"><b>${esc(it.reading)}</b><small>${esc(it.sub)}</small></div>
-      <div class="check-target">${esc(it.target)}<small>${esc(it.detail)}</small></div>
-    </div>`).join('');
-
+  const ctx = evidenceContext(), {ck,worldLast,latest,usPeriod}=ctx;
+  const tc=themeColors(), pm=periodMeta(), worldHist=regionData('world'), holdH=obs.sources.tic_holdings?.history||[];
+  const holdLast=holdH.at(-1), spreadSeries=buildDailySpreadSeries(), cnLast=regionData('cn').at(-1), hkLast=regionData('hk').at(-1);
+  const ncMonths=ck.ncMonths,ncLatest=latest, ncAvgTotal=ncMonths.length?ncMonths.reduce((a,x)=>a+x.total,0)/ncMonths.length:null;
+  const vix=ck.vix,vixHist=(obs.sources.cboe_vix?.history||[]).map(x=>x.vix);
+  const dailyDate=obs.sources.us_treasury_yield?.period||'—',ticDate=usPeriod;
+  $('#regime-text').textContent='观察条件 '+ck.okCount+'/'+ck.totalCount+' · 非逆转概率';
+  $('#hero-dates').textContent='TIC 观测期 '+usPeriod+(usPeriod==='2026-09'?'（11 月 18 日披露）':'（公布日见原表）')+' · '+(snapInfo.mode==='fixed'?'固定引用':'本次快照')+' '+beijing(obs.generated_at);
+  $('#hero-title').textContent=worldLast&&Number.isFinite(worldLast.total)?fmtMonthLabel(usPeriod)+'，外资'+flowWords(worldLast.total)+'美国长期证券 '+fmt(Math.abs(worldLast.total),0)+' 亿美元。':'本期缺少可比的美国长期证券净交易。';
+  $('#hero-desc').textContent=latest?fmtMonthLabel(latest.period)+'整月模型估算 '+sgn(latest.total,0)+' 亿美元/月，80% 模型区间 ['+sgn(latest.total_low80,0)+', '+sgn(latest.total_high80,0)+']。两侧汇总数不能识别美中双边资金去向。':'近月没有可展示的合格估算。单侧净买卖不能识别美中双边资金去向。';
+  $('#hero-side').innerHTML=[
+    ['官方实测',usPeriod+' · '+sgn(worldLast?.total,2)+' 亿美元/月'],
+    ['桥接估算',latest?latest.period+' · 高频观测至 '+latest.through_date:'缺可用估算'],
+    ['双边方向','未识别 · 不以利差代替资金交易']
+  ].map(([k,v])=>'<div class="hero-kv"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join('');
+  const cards=[
+    ['流量','已观测 · 净额',sgn(worldLast?.total,0),'亿美元/月',usPeriod+' 外国居民对美国长期证券净买卖，不是全市场毛交易。','真实资金账','observed?panel=ledger',tc.blue],
+    ['流向','双边未识别','不能判向','','美国账看谁买美国证券，中国账看谁配置中国资产。不能据两侧净额追踪同一笔资金。','双边识别','observed?panel=identify',tc.amber],
+    ['流速','实测代理',sgn(worldLast?.intensity,2),'%/月','净买入 ÷ 期初期末平均持仓；不是毛换手率。主动与强售流速只在条件情景中给出。','情景工作台','model',tc.cyan]
+  ];
+  $('#overview-cards').innerHTML=cards.map(([k,tag,v,unit,caption,link,route,col])=>`<article class="big-card evidence-card" style="--c:${col}"><div class="big-card-top"><strong>${esc(k)}</strong><span class="big-card-badge">${esc(tag)}</span></div><div class="big-num">${esc(v)} <small>${esc(unit)}</small></div><p>${esc(caption)}</p><div class="evidence-actions"><a href="#${route}">${esc(link)} →</a><button type="button" class="link-btn ask-evidence" data-ask-evidence="${esc(k)}" aria-label="追问${esc(k)}的证据">问这项</button></div></article>`).join('');
+  renderNowcastPanel(tc,worldHist,holdH);
+  const countText='达到观察线 '+ck.okCount+' 项 · 观察中 '+ck.watchCount+' 项 · 未达 '+ck.badCount+' 项 · 缺数 '+ck.missingCount+' 项';
+  const tagText=s=>({ok:'达到观察线',watch:'观察中',bad:'未达',missing:'缺可比数据'}[s]||'未知');
+  const stateTag=s=>'<span class="tag '+({ok:'tag-ok',watch:'tag-warn',bad:'tag-bad',missing:'tag-neutral'}[s]||'tag-neutral')+'">'+esc(tagText(s))+'</span>';
+  $('#checklist-summary').innerHTML='<div class="progress-box"><b>'+esc(countText)+'</b><p class="micro">六项经验条件分别解释；其数量不是概率、也不证明实际资本流向。</p></div><div class="bottleneck-box"><b>利差观察</b><br>'+esc(spreadWords(ck.spreadBp))+'：'+sgn(ck.spreadBp,1)+' 基点（中债减美债）；不含外汇套保与交易成本。</div>';
+  $('#checklist-rows').innerHTML=ck.items.map(it=>`<div class="check-row"><div>${stateTag(it.state)}</div><div class="check-title"><b>${esc(it.name)}</b><small>${esc(it.why)}</small></div><div class="check-reading"><b>${esc(it.reading)}</b><small>${esc(it.sub)}</small></div><div class="check-target">${esc(it.target)}<small>${esc(it.detail)}</small></div></div>`).join('');
   // Section 4: 8 Daily & Weekly Market Thermometer Cards + Spread Chart + Pool Bars
   const usH = obs.sources.us_treasury_yield?.history || [];
   const cnH = obs.sources.cn_gov_yield?.history || [];
@@ -791,7 +747,7 @@ function renderOverviewAndBrief() {
     ['美元 / 人民币', fmt(ck.cnyNow, 4), '', `港币 ${fmt(getMetric('ecb_fx', 'usd_hkd')?.value, 4)}`, obs.sources.ecb_fx?.period, fxH.map(x => x.usd_cny), tc.cyan],
     ['VIX 恐慌 / 美元指数', fmt(vix, 2), '点', `美元指数 ${fmt(ck.dxy, 1)}`, obs.sources.cboe_vix?.period, vixHist, tc.purple],
     ['联储托管官方美债', fmt(h41Ust, 0), '亿', `近4周 ${sgn(h41Chg4w, 0)} 亿`, obs.sources.fed_h41_custody?.period, h41W.map(x => x.ust), tc.cyan],
-    ['美债拍卖间接获配', fmt(aucShare, 1), '%', aucLastM ? `${aucLastM.period.slice(5)}月已拍 ${aucLastM.auction_count} 场` : '一级外资占比', obs.sources.ust_auctions?.period, aucM.slice(-24).map(x => x.indirect_share), tc.blue]
+    ['美债拍卖间接获配', fmt(aucShare, 1), '%', aucLastM ? `${aucLastM.period.slice(5)}月已拍 ${aucLastM.auction_count} 场` : '一级市场间接获配占比', obs.sources.ust_auctions?.period, aucM.slice(-24).map(x => x.indirect_share), tc.blue]
   ];
   $('#market-cards').innerHTML = miniSpecs.map(([name, val, unit, sub, pd, arr, col]) =>
     `<div class="mini-card"><span>${esc(name)}</span><b>${val}<small>${esc(unit)}</small></b><div class="mini-spark">${sparkline(arr, col, 28)}</div><div class="mini-meta"><span>${esc(sub)}</span><span>${esc((pd || '').slice(5))}</span></div></div>`
@@ -811,36 +767,13 @@ function renderOverviewAndBrief() {
     $('#overview-spread-caption').innerHTML = `<span style="--c:${tc.red};margin-right:16px">中美 10Y 利差（最新 ${sgn(ck.spreadBp, 1)} bp）</span><span style="--c:${tc.amber}">-200 bp 利差阻力松动观察线</span>`;
   }
 
-  const totalLtTrillion = (worldLast?.position ?? 0) / 10000; // 亿美元 -> 万亿美元
-  const worldTreas = holdLast?.world ?? 0, offTreas = holdLast?.official ?? 0, privTreas = holdLast?.private ?? 0;
-  const offPct = worldTreas > 0 ? (offTreas / worldTreas) * 100 : 0;
-  const privPct = Math.max(0, 100 - offPct);
-  const cnShare = worldTreas > 0 ? ((holdLast?.cn ?? 0) / worldTreas) * 100 : 0;
-  const hkShare = worldTreas > 0 ? ((holdLast?.hk ?? 0) / worldTreas) * 100 : 0;
-
-  $('#overview-pool-bars').innerHTML = `
-    <div class="pool-item">
-      <div class="pool-head"><span>外国投资者持有美国长期证券总盘子（${esc(worldLast?.period || '—')}）</span><b>${fmt(totalLtTrillion, 2)} 万亿美元</b></div>
-      <div class="pool-bar"><span style="width:100%;background:linear-gradient(90deg,${tc.blue},${tc.cyan})"></span></div>
-      <div class="pool-note">${pm.ticMon}实测净买 ${sgn(worldLast?.total, 1)} 亿（市值重估 ${sgn(worldLast?.valuation, 1)} 亿）；${pm.ncRange}高频估算月均净买回落至 ~${sgn(ncAvgTotal, 0)} 亿美元。</div>
-    </div>
-    <div class="pool-item">
-      <div class="pool-head"><span>外资持有美国国债主体拆分（合计 ${fmt(worldTreas / 10000, 2)} 万亿美元）</span><b>官方 ${fmt(offPct, 1)}% · 私人 ${fmt(privPct, 1)}%</b></div>
-      <div class="pool-bar">
-        <span style="width:${offPct}%;background:${tc.cyan}" title="外国官方储备"></span>
-        <span style="width:${privPct}%;background:${tc.amber}" title="外国私人与托管部门"></span>
-      </div>
-      <div class="pool-note">🟢 ${pm.ticMon}官方存量 ${fmt(offTreas, 0)} 亿 → ${pm.ncEndMon} H.4.1 桥接估算 ~${fmt(ncLatest?.official_holdings ?? offTreas, 0)} 亿 ｜ 🟠 私人部门 ${fmt(privTreas, 0)} 亿美元。</div>
-    </div>
-    <div class="pool-item" style="margin-bottom:0">
-      <div class="pool-head"><span>中国内地与香港名义托管美债对照（${esc(holdLast?.period || '—')}）</span><b>内地 ${fmt(holdLast?.cn, 0)} 亿 · 香港 ${fmt(holdLast?.hk, 0)} 亿</b></div>
-      <div class="pool-bar">
-        <span style="width:${cnShare}%;background:${tc.cyan}"></span>
-        <span style="width:${hkShare}%;background:${tc.blue}"></span>
-      </div>
-      <div class="pool-note">合计占外资美债总盘 ${fmt(cnShare + hkShare, 1)}%；${pm.ticMon}内地对美长期证券净交易 ${sgn(cnLast?.total, 1)} 亿、香港 ${sgn(hkLast?.total, 1)} 亿（高频周报无分国别明细）。</div>
-    </div>`;
-
+  const fin=Number.isFinite;
+  const pool=(name,value,unit,caption)=>'<div class="pool-item"><div class="pool-head"><span>'+esc(name)+'</span><b>'+esc(value)+' '+esc(unit)+'</b></div><div class="pool-note">'+esc(caption)+'</div></div>';
+  const sh=ck.sector,holdPeriod=holdLast?.period||'—';
+  $('#overview-pool-bars').innerHTML=pool('外国居民持有美国长期证券 · '+usPeriod,fin(worldLast?.position)?fmt(worldLast.position/10000,2):'—','万亿美元','持仓是期末余额，不等于本月交易额。')+
+    pool('官方 / 非官方净买卖 · '+usPeriod,sh?sgn(sh.official,2)+' / '+sgn(sh.nonofficial,2):'缺同期分项','亿美元/月','两项是同一张交易表的分项；未据此推断任何主体的投资动机。')+
+    pool('美债持仓：官方 / 非官方 · '+holdPeriod,fmt(holdLast?.official,0)+' / '+fmt(holdLast?.private,0),'亿美元','美国财政部表 5：月末存量。非官方为总额减官方；存量增减不直接等于买卖。')+
+    '<a href="#observed?panel=ledger">查看美国、中国两本账及原表 →</a>';
   // Section 5: 4 Scenario Plain-Language Cards
   const presets = getPresetSummaries();
   const fmtM = m => m === null ? '36个月内不触发' : m === 0 ? '起点即满足' : `约第 ${m} 个月`;
@@ -869,56 +802,32 @@ function renderOverviewAndBrief() {
     location.hash = 'model';
   }));
 
-  // Render Page 2: Executive Briefing (#brief-content)
-  $('#brief-content').innerHTML = `
-    <article class="brief-card">
-      <h2><span class="sec-num">1</span> 当期定论：实测 ＋ 近月高频桥接</h2>
-      <p style="font-size:13px;color:var(--text-2);line-height:1.65">截至日频 <b>${esc(dailyDate)}</b>、周频托管/拍卖 <b>${esc(hfDate)}</b> 与 TIC 月报 <b>${esc(ticDate)}</b>：${pm.ncRange}外资对美净买入较 ${pm.peakMon}峰值<b>显著降温</b>，外国官方储备连续减持，但高利差下私人买盘尚未转负。</p>
-      <div class="brief-kpis">
-        <div class="brief-kpi"><span>${pm.ticMon}实测 → 近月估算</span><b style="color:${tc.blue}">${sgn(worldLast?.total, 0)} → ${sgn(ncAvgTotal, 0)}</b><small>亿美元/月 (${pm.ncRange}桥接均值)</small></div>
-        <div class="brief-kpi"><span>中美 10Y 利差</span><b style="color:${tc.red}">${sgn(ck.spreadBp, 0)} bp</b><small>中 ${fmt(ck.cn10, 2)}% / 美 ${fmt(ck.us10, 2)}%</small></div>
-        <div class="brief-kpi"><span>美元隔夜 SOFR</span><b style="color:${tc.amber}">${fmt(ck.sofr, 2)}%</b><small>汇率 ${fmt(ck.cnyNow, 4)} · VIX ${fmt(vix, 1)}</small></div>
-      </div>
-      <p class="micro">核心辨析：美债拍卖间接投标占比最新降至 ${aucShareTxt} 印证边际降温；但隔夜美元现金仍近 ${fmt(ck.sofr, 2)}%，卖出风险资产的资金优先停泊美元货币基金。</p>
-    </article>
+  const sector=ck.sector;
+  const shaShort = snapInfo.sha ? `${snapInfo.sha.slice(0, 12)}…${snapInfo.sha.slice(-6)}` : '待校验';
+  const pinnedMemoUrl = resolveSitePath(`?snapshot=${snapInfo.sha || DEFAULT_SNAP_SHA}#brief`).href;
+  $('#brief-content').innerHTML=`
+    <article class="brief-card"><h2>一、实测与近月估算</h2><p>${esc($('#hero-title').textContent)} ${esc($('#hero-desc').textContent)}</p><p class="micro">生成时间 ${esc(beijing(obs.generated_at))} · ${esc(syncModeText())}。月度实测、整月预测与条件情景不能相加。</p><a href="${TIC}" target="_blank" rel="noopener noreferrer">美国财政部原表 ↗</a></article>
+    <article class="brief-card"><h2>二、主体与双边识别</h2><p>${sector?'美国长期证券净买卖：外国官方 '+sgn(sector.official,2)+'、非官方 '+sgn(sector.nonofficial,2)+' 亿美元/月（'+esc(sector.period)+'）。':'本期没有与该快照匹配的美国主体交易分项。'} 托管余额不等于净交易；不能据此识别美中双边净流。</p><p>中国侧分别看证券投资资产与负债、银行代客涉外收付，不将不同频率、期间或机构口径直接对减。</p><a href="#observed?panel=ledger">打开双侧证据账 →</a></article>
+    <article class="brief-card"><h2>三、六项观察条件</h2><p>${esc(countText)}</p><div class="table-scroll"><table><thead><tr><th>条件</th><th>读数</th><th>状态</th></tr></thead><tbody>${ck.items.map(i=>'<tr><td>'+esc(i.name)+'</td><td>'+esc(i.reading)+'</td><td>'+stateTag(i.state)+'</td></tr>').join('')}</tbody></table></div></article>
+    <article class="brief-card"><h2>四、情景不是预测</h2><div class="table-scroll"><table><thead><tr><th>给定情景</th><th>广义美元出池</th><th>双边正向持续确认</th></tr></thead><tbody>${presets.map(s=>'<tr><td>'+esc(s.label)+'</td><td>'+esc(fmtM(s.e.broadConfirm))+'</td><td>'+esc(fmtM(s.e.confirm))+'</td></tr>').join('')}</tbody></table></div><p class="micro">只解释给定假设下的路径，不是现实日历或投资信号。</p><a href="#overview?panel=forecast">看封存预测与首发对账 →</a></article>`;
 
-    <article class="brief-card">
-      <h2><span class="sec-num">2</span> 逆转六项条件进度表（${ck.okCount}/${ck.totalCount} 已具备）</h2>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th>条件项</th><th>最新实测 / 估算</th><th>参考观察线</th><th>判定</th></tr></thead>
-          <tbody>
-            ${ck.items.map(it => `<tr><td>${esc(it.name)}</td><td>${esc(it.reading)}</td><td>${esc(it.target.replace('经验松动线：', '').replace('观察标尺：', ''))}</td><td>${briefTag(it.state)}</td></tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
-    </article>
-
-    <article class="brief-card">
-      <h2><span class="sec-num">3</span> 存量与周度追踪：官方降久期 vs 私人追高息</h2>
-      <div class="driver"><span>外资持有美国长期证券总规模（${esc(ticDate)}）</span><b>${fmt(totalLtTrillion, 2)} 万亿美元</b></div>
-      <div class="driver"><span>外国官方持有美债（${pm.ticMon}实测 → ${pm.ncEndMon}估算）</span><b>${fmt(offTreas, 0)} → ~${fmt(ncLatest?.official_holdings ?? offTreas, 0)} 亿美元</b></div>
-      <div class="driver"><span>美联储 H.4.1 官方托管美债（截至 ${esc(obs.sources.fed_h41_custody?.period || '—')}）</span><b>${fmt(h41Ust, 0)} 亿美元（${pm.ncStartMon}来 ${sgn(ck.h41CumDrop, 0)} 亿）</b></div>
-      <div class="driver"><span>中国内地 / 香港名义托管美债存量（${esc(ticDate)}）</span><b>${fmt(holdLast?.cn, 0)} 亿 / ${fmt(holdLast?.hk, 0)} 亿美元</b></div>
-      <div class="driver"><span>内地 / 香港 ${pm.ticMon}对美长期证券净买卖</span><b>${sgn(cnLast?.total, 1)} 亿 / ${sgn(hkLast?.total, 1)} 亿美元</b></div>
-      <p class="micro" style="margin-top:8px">口径提示：联储 H.4.1 与美债拍卖仅披露全球外国合计，不披露分国别明细；因此不伪造内地或香港 ${pm.ncRange}单月净买卖点估计。</p>
-    </article>
-
-    <article class="brief-card">
-      <h2><span class="sec-num">4</span> 四种未来条件推演一表速查</h2>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th>假设情景</th><th>初期冲击表现</th><th>广义美元出池</th><th>中美直连持续回流</th></tr></thead>
-          <tbody>
-            ${presets.map(s => `<tr><td><b>${esc(s.label)}</b></td><td>${esc(s.phase1)}</td><td>${fmtM(s.e.broadConfirm)}</td><td>${fmtM(s.e.confirm)}</td></tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
-      <p class="micro" style="margin-top:10px">由七资产二阶守恒耦合模型同源算出（初值 100 指数点，36 个月窗口）；点击顶部「03 模型工作台」可任意调整利差、汇率与摩擦参数复算。</p>
-    </article>`;
+  const memoHead = $('#print-memo-head');
+  if (memoHead) {
+    memoHead.innerHTML = `<h1>中美资本三流 · 证据账与条件推演精简汇报单</h1><div class="print-memo-meta"><span>版本：V${esc(RELEASE.ui)} (${esc(RELEASE.edition)})</span><span>TIC 观测期：${esc(usPeriod)}</span><span>日频截至：${esc(dailyDate)}</span><span>快照生成：${esc(beijing(obs.generated_at))}</span><span>SHA-256：${esc(shaShort)}</span></div>`;
+  }
+  const memoFoot = $('#print-memo-foot');
+  if (memoFoot) {
+    memoFoot.innerHTML = `<div><b>口径声明：</b>严格区分官方已交割实测、美联储 H.4.1/国债拍卖高频桥接估算（80% 留一预测带）与七资产守恒情景推演；两侧汇总净额不能识别中美双边直连方向，托管余额变动不等于央行买卖或缩短久期。仅供研究交流，不构成任何投资建议。</div><div><b>永久核验链接：</b>${esc(pinnedMemoUrl)}</div>`;
+  }
 }
 
-$('#print-brief')?.addEventListener('click', () => window.print());
+$('#print-brief')?.addEventListener('click', () => {
+  if (state.page !== 'brief') {
+    state.page = 'brief';
+    showPage();
+  }
+  window.print();
+});
 
 /* ==================== Interactive Simulator (#page-model) ==================== */
 function scheduleSensitivity() {
@@ -953,7 +862,11 @@ function renderModel() {
   $('#month').value = m;
   $('#month-label').textContent = `第 ${m} / ${p.months} 月`;
   $('#selected-badge').textContent = `推演 +${m} 月`;
-  $$('[data-chart]').forEach(b => b.classList.toggle('active', b.dataset.chart === state.chart));
+  $$('[data-chart]').forEach(b => {
+    const active = b.dataset.chart === state.chart;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
 
   let series, unit;
   if (state.chart === 'J') {
@@ -988,7 +901,7 @@ function renderModel() {
   }
 
   chart('#main-chart', series, { unit, selection: m, windows: ev.windows, height: 260 });
-  $('#main-legend').innerHTML = series.map(s => `<span style="--c:${s.color};margin-right:18px">${esc(s.name)}</span>`).join('');
+  $('#main-legend').innerHTML = series.map(s => `<span style="--c:${s.color};margin-right:18px">${esc(s.id === 'ust_auctions' ? '美国财政部附息国债拍卖（间接投标渠道）' : s.name)}</span>`).join('');
   chart('#state-chart', [
     { name: 'H 通道流动性', color: tc.cyan, values: rows.map(r => r.H) },
     { name: 'P 融资压力（含外流反哺）', color: tc.amber, values: rows.map(r => r.P) },
@@ -1051,8 +964,10 @@ function renderParams() {
     `<tr><td>${esc(lookup[k]?.[0] || k)}</td><td>${fmt(v, 4)}</td><td>${esc(lookup[k]?.[1] || ({ months: '月 · 演算长度', step: '月 · RK2 步长' })[k] || '情景系数')}</td></tr>`
   ).join('');
   $('#fixed-params').textContent = JSON.stringify({
-    site_version: '2.3.0',
-    model_core: '2.1.0-coupled-rk2',
+    site_version: RELEASE.ui,
+    edition: RELEASE.edition,
+    model_core: `${RELEASE.model}-coupled-rk2`,
+    bridge_version: RELEASE.bridge,
     integrator: '2nd-order positivity-preserving conservative Heun (RK2)',
     initial_capital_index: INITIAL,
     assets: ASSETS,
@@ -1065,53 +980,331 @@ function renderParams() {
 }
 
 /* ==================== Partial Identification & Observed Page ==================== */
-function syncIdControls() {
-  for (const [k, , , , step, u] of ID_SPECS) {
-    const el = $('#id-' + k), out = $('#o-id-' + k);
-    if (el) el.value = idState[k];
-    if (out) out.textContent = (k === 'nU' || k === 'nC' ? sgn(idState[k], 0) : fmt(idState[k], step < 1 ? 1 : 0)) + unitSuffix(u);
+function idValueText(k, v, unit) {
+  if (v === null || v === undefined) return '缺值';
+  const num = (k === 'nU' || k === 'nC') ? fmtSignedExact(v) : fmtExact(v);
+  return num + unitSuffix(unit);
+}
+
+function renderIdControls() {
+  const host = $('#id-controls');
+  if (!host) return;
+  host.innerHTML = ID_SPECS.map(([k, label, min, max, step, unit, desc]) => {
+    const v = idState[k];
+    const missing = v === null || v === undefined;
+    const over = !missing && (v < min || v > max);
+    return `<div class="control id-control${missing ? ' id-missing' : ''}${over ? ' over-range' : ''}" data-idrow="${k}">
+      <label for="id-${k}">${label}<output id="o-id-${k}">${missing ? '<span class="id-missing-tag">缺值</span>' : esc(idValueText(k, v, unit))}</output></label>
+      <input id="id-${k}" data-id="${k}" type="range" min="${min}" max="${max}" step="${step}" value="${missing ? 0 : clamp(v, min, max)}" aria-label="${esc(label)}（滑块粗调）">
+      <div class="id-exact"><span>精确值</span><input id="id-num-${k}" data-idnum="${k}" type="number" step="0.01" inputmode="decimal" value="${missing ? '' : esc(String(v))}" placeholder="${k === 'nU' || k === 'nC' ? '缺值/手动情景值' : '必填'}" aria-label="${esc(label)}（精确值输入，单位：${esc(unit)}）"><span>${esc(unit)}</span></div>
+      <div class="ends"><span>${min} ${esc(unit)}</span><span>${max}</span></div>
+      <p>${esc(desc)}</p>
+    </div>`;
+  }).join('');
+}
+
+function applyIdentNumber(k, raw) {
+  const spec = ID_SPECS.find(r => r[0] === k);
+  if (!spec) return;
+  const text = String(raw ?? '').trim();
+  if (text === '') {
+    if (k === 'nU' || k === 'nC') {
+      idState[k] = null;
+      idState[k === 'nU' ? 'nUSource' : 'nCSource'] = k === 'nC' ? 'missing_scenario' : 'missing';
+      idState.mode = 'scenario';
+      if (k === 'nU') { idState.observedPeriod = null; idState.observed = null; }
+      renderIdentification();
+      return;
+    }
+    toast('误差界与通道上限不能留空；本次未改动，已保留原值。');
+    syncIdControls();
+    return;
   }
+  const n = Number(text);
+  if (!Number.isFinite(n)) {
+    toast('请输入有限数值；本次未改动。');
+    syncIdControls();
+    return;
+  }
+  const guard = (k === 'nU' || k === 'nC') ? IDENT_FLOW_LIMIT : IDENT_CAP_LIMIT;
+  if (Math.abs(n) > guard) {
+    toast(`数值超出安全护栏（|值| ≤ ${guard}）；本次未改动。`);
+    syncIdControls();
+    return;
+  }
+  if ((k === 'tol' || k === 'capR' || k === 'capUC') && n < 0) {
+    toast('误差界与通道上限须为非负数值；本次未改动。');
+    syncIdControls();
+    return;
+  }
+  idState[k] = n;
+  if (k === 'nU') { idState.nUSource = 'manual'; idState.mode = 'scenario'; idState.observedPeriod = null; idState.observed = null; }
+  if (k === 'nC') { idState.nCSource = 'manual'; idState.mode = 'scenario'; }
+  renderIdentification();
+}
+
+function syncIdControls() {
+  for (const [k, , min, max, , unit] of ID_SPECS) {
+    const row = $(`[data-idrow="${k}"]`);
+    const range = $('#id-' + k), out = $('#o-id-' + k), num = $('#id-num-' + k);
+    const v = idState[k];
+    const missing = v === null || v === undefined;
+    const over = !missing && (v < min || v > max);
+    if(range){range.hidden=missing;range.min=String(missing?min:Math.min(min,v));range.max=String(missing?max:Math.max(max,v));range.step=over?'any':String(ID_SPECS.find(x=>x[0]===k)?.[4]||1);range.value=String(missing?0:v);range.setAttribute('aria-valuetext',missing?'缺可比数据':String(v)+' '+unit);}
+    if (row){const ends=row.querySelector('.ends');if(ends){ends.hidden=missing;if(ends.children.length>1){ends.children[0].textContent=range.min+' '+unit;ends.children[1].textContent=range.max;}}}
+    if (num && document.activeElement !== num) num.value = missing ? '' : String(v);
+    if (out) out.innerHTML = missing ? '<span class="id-missing-tag">缺值</span>' : esc(idValueText(k, v, unit));
+    if (row) {
+      row.classList.toggle('id-missing', missing);
+      row.classList.toggle('over-range', over);
+      row.title = over ? `精确输入 ${fmtExact(v)} 超出原演示范围 [${min}, ${max}]，本次已扩展量程` : '';
+    }
+  }
+  const restoreBtn = $('#id-restore');
+  if (restoreBtn) restoreBtn.disabled = !idSnapshot;
+  const latestBtn = $('#id-latest');
+  if (latestBtn) {
+    const active = idState.mode === 'observed';
+    latestBtn.setAttribute('aria-pressed', String(active));
+    latestBtn.classList.toggle('active', active);
+  }
+  renderIdModeBar();
+}
+
+function renderIdModeBar() {
+  const bar = $('#id-modebar');
+  if (!bar) return;
+  const observed = idState.mode === 'observed';
+  const parts = [];
+  parts.push(`<span class="id-mode ${observed ? 'observed' : 'scenario'}">${observed ? `真实观测 · TIC 表 1${idState.observedPeriod ? ' · ' + esc(idState.observedPeriod) : ''}` : '情景演示 · 非实测'}</span>`);
+  if (observed) {
+    parts.push(`<span>n_U = ${idState.nU === null ? '<b>缺值</b>' : `<b>${esc(fmtExact(idState.nU))}</b>`} 亿美元/月（原值，未取整）</span>`);
+    parts.push('<span class="id-missing-tag">n_C：缺少可比观测</span>');
+  } else {
+    parts.push('<span>n_U / n_C 均为输入假设，不是官方实测</span>');
+  }
+  parts.push('<span>δ / capR / capUC：情景假设</span>');
+  bar.innerHTML = parts.join('<span class="id-sep">·</span>');
+}
+
+function idAssumptionsHtml(obsMeta) {
+  const ticLine = obsMeta.available
+    ? `n_U 实测来源：TIC 表 1 · ${esc(obsMeta.period)} · 全球外国居民净买入美国长期证券 <b>${esc(fmtExact(obsMeta.nU))}</b> 亿美元/月（原值未取整；仅长期证券、仅美国一侧，非全口径净流）。`
+    : 'n_U 实测来源：TIC 表 1（观测快照尚未加载或缺少全球合计行，暂无可代入的实测值）。';
+  return `<div class="id-assumptions"><b>输入来源、单位与通道假设</b><ul>
+    <li>${ticLine}</li>
+    <li>n_C：中国侧缺少同期同口径月度实测（SAFE 为季度/居民口径；TIC 中国内地行为单侧子通道）；缺值时不判向、不填数。</li>
+    <li>δ = ${esc(fmtExact(idState.tol))} 亿美元/月：情景假设，对称作用于 n_U 与 n_C。</li>
+    <li>capR = ${esc(fmtExact(idState.capR))} 亿美元/月/腿：情景假设，离岸枢纽、第三地与美元现金池的单向吞吐上限。</li>
+    <li>capUC = capCU = ${esc(fmtExact(idState.capUC))} 亿美元/月：情景假设，中美直连双向共用同一上限；不是官方统计。</li>
+    <li>模型：三区域（美国 U / 中国 C / 第三地与美元现金池 R）流量守恒，J_UC = f_UC − f_CU；引擎算法未改动。</li>
+  </ul></div>`;
+}
+
+function formatConstraintGap(c, tol) {
+  if (typeof c.message === 'string' && c.message.includes('违约缺口')) return '';
+  const gap = Number.isFinite(c.deficit) ? c.deficit : (Number.isFinite(c.gap) ? c.gap : (Number.isFinite(c.value) && Number.isFinite(c.limit) ? Math.abs(c.value - c.limit) : null));
+  const minCap = Number.isFinite(c.min_capacity) ? c.min_capacity : (Number.isFinite(c.minRequiredCap) ? c.minRequiredCap : (Number.isFinite(c.value) ? Math.abs(c.value) : null));
+  if (!Number.isFinite(gap)) return '';
+  const capHint = Number.isFinite(minCap) && (c.key === 'usInflow' || c.key === 'usOutflow' || c.key === 'cnInflow' || c.key === 'cnOutflow')
+    ? `；若保持误差界 δ=${fmtExact(tol)} 不变，对应方向直连与中转通道容量之和至少需 ≥ ${fmtExact(minCap)} 亿美元/月`
+    : '';
+  return `（违约缺口：超限 ${fmtExact(gap)} 亿美元/月${capHint}）`;
+}
+
+function renderObservedMissing(calc, obsMeta) {
+  const nU = calc.input.nU;
+  const aux = idState.observed?.auxiliary || obsMeta.auxiliary || {};
+  const auxTxt = Number.isFinite(aux.cnTotal)
+    ? `同期 TIC「中国内地」行净买卖为 ${fmtSignedExact(aux.cnTotal)} 亿美元/月（${esc(aux.cnPeriod || '同期')}），它只反映中国居民买卖美国证券，是单侧子通道而非中国吸收的外资净流入；「中国香港」行 ${Number.isFinite(aux.hkTotal) ? fmtSignedExact(aux.hkTotal) : '—'} 亿美元/月为托管地口径，可能包含第三地中转。`
+    : '';
+  const conflicts = (calc.oneSided || []).filter(c => !c.ok);
+  const conflictHtml = conflicts.length
+    ? `<div class="id-warn"><b>⚠ 实测值不截断保护 · 单侧通道容量对比提示（未修改任何输入）：</b><ul class="id-conflicts">${conflicts.map(c => `<li>${esc(c.message)}${esc(formatConstraintGap(c, calc.input.tol))}。</li>`).join('')}</ul><p>说明：美国侧已交割实测 <b>${nU === null ? '该观测' : esc(fmtSignedExact(nU))}</b> 亿美元/月原样保留、绝不静默截断为滑块演示上限（±600）。因 TIC 长期证券全球单侧口径与本模型情景通道容量不同源，请勿将其直接当作全口径双边净流；若需试算机制边界，可在入口 B 选择情景或显式上调 capUC / capR。</p></div>`
+    : '';
+  return `<span class="id-status unk">缺少可比观测 · 不能判向</span>
+    <div class="id-bounds">J_UC：无法由单侧观测识别</div>
+    <p>已从【入口 A · 真实观测】代入美国侧 <b>n_U = ${nU === null ? '缺值' : esc(fmtSignedExact(nU))} 亿美元/月</b>（${esc(idState.observedPeriod || obsMeta.period || '当期')} TIC 表 1 全球合计，原值未截断取整）。该口径仅覆盖<b>长期证券、美国一侧</b>，不含短期票据、银行跨境流与直接投资，<b>不是全口径净流</b>，也不是中美双边净流。</p>
+    <p>中国侧没有同期、同口径、同频率的经验证月度实测：SAFE 组合投资为季度且居民方定义不同，TIC 中国内地行只记录中国居民买卖美国证券的单侧子通道。<b>因此本工具严格标示“不能判向”，绝不以默认值填补 n_C，也不据单侧数据推断双边方向。</b>${auxTxt ? ' ' + esc(auxTxt) : ''}</p>
+    <p>下一步可操作：① 保持当前真实观测状态核对口径边界；② 在 n_C 精确值框输入假设值（或点上方【入口 B】预设）转入假设情景试算。</p>
+    ${conflictHtml}`;
+}
+
+function renderInfeasible(calc) {
+  const { nU, nC, tol, capR, capUC } = calc.input;
+  const violated = calc.constraints?.violated || [];
+  const range = `n_U ∈ [${fmtSignedExact(nU - tol)}, ${fmtSignedExact(nU + tol)}]，n_C ∈ [${fmtSignedExact(nC - tol)}, ${fmtSignedExact(nC + tol)}] 亿美元/月`;
+  const noClipNote = Math.abs(nU) > 600
+    ? `<div class="id-gap-box"><b>防截断保护已生效：</b>输入 <b>n_U = ${esc(fmtSignedExact(nU))}</b> 亿美元/月超出常规演示滑块粗调范围 [-600, +600]，系统原样代入精确值求解并诚实报告<b>约束不可行</b>，绝不静默截断为 ±600（若静默截断会伪造出假可行区间）。</div>`
+    : '';
+  return `<span class="id-status neg">约束不可行 · 可行集为空</span>
+    <div class="id-bounds">无可行双边网络</div>
+    ${noClipNote}
+    <p>按当前输入（${range}；δ = ${esc(fmtExact(tol))}，capR = ${esc(fmtExact(capR))}，capUC = capCU = ${esc(fmtExact(capUC))}），以下守恒不等式被违反：</p>
+    <ul class="id-conflicts">${violated.map(c => `<li><b>${esc(c.label)}</b>：${esc(c.message)}${esc(formatConstraintGap(c, tol))}。</li>`).join('') || '<li>引擎判定不可行，但诊断未定位到单项冲突；请检查输入。</li>'}</ul>
+    ${calc.constraints?.minFeasible?.hint ? `<p class="micro"><b>${esc(calc.constraints.minFeasible.hint)}</b></p>` : ''}
+    <p>处理方式只有三种：按上方缺口提示上调对应通道容量上限（capUC / capR）、调整误差界 δ、或点击「① 代入最新美国净额」退回纯实测观测态。本工具不会自动篡改或截断输入。</p>`;
+}
+
+function renderIdentified(calc) {
+  const map = {
+    positive_identified: ['pos', '仅在本组假设下 · 美→中（J_UC > 0）'],
+    negative_identified: ['neg', '仅在本组假设下 · 中→美（J_UC < 0）'],
+    unidentified_spans_zero: ['unk', '跨零未识别 · 仅凭净额无法锁定双边方向']
+  }[calc.status] || ['unk', '未识别'];
+  const wMin = calc.result.witnessMin, wMax = calc.result.witnessMax;
+  const nR = -(calc.input.nU + calc.input.nC);
+  const src = idState.nUSource === 'tic_table1_world'
+    ? `n_U 沿用 TIC 表 1 实测值 ${esc(fmtExact(calc.input.nU))}（原值）；n_C 为情景假设 ${esc(fmtSignedExact(calc.input.nC))}；δ / capR / capUC 均为情景假设。整体按情景演示呈现，不是实测。`
+    : `n_U 与 n_C 均为情景假设（${esc(fmtSignedExact(calc.input.nU))} / ${esc(fmtSignedExact(calc.input.nC))}）；δ / capR / capUC 亦为情景假设。整体按情景演示呈现，不是实测。`;
+  const passCount = calc.constraints ? calc.constraints.checks.length - calc.constraints.violated.length : 0;
+  const total = calc.constraints ? calc.constraints.checks.length : 0;
+  return `<span class="id-status ${map[0]}">${map[1]}</span>
+    <div class="id-bounds">J_UC ∈ [${fmtSignedExact(calc.result.minJ, 1)}, ${fmtSignedExact(calc.result.maxJ, 1)}] <small style="font-size:12px;color:var(--muted)">亿美元/月（区间宽 ${esc(fmtExact(calc.result.width, 1))}）</small></div>
+    <p class="id-src-line">${src}</p>
+    <p>点位隐含第三地/现金池净吸收 n_R ≈ ${fmtSignedExact(nR)} 亿美元/月（未计误差带）。${calc.result.status === 'unidentified_spans_zero' ? '由于离岸枢纽与现金池中转容量充足，同一组美中净额既可由正向直连生成，也可由反向绕道生成。' : '在当前通道上限与误差界下，绕道流量不足以翻转中美直接净迁移符号。'}</p>
+    <p class="micro">约束自检：${passCount}/${total} 项通道/中转约束通过（全部通过 ⇔ 引擎判定可行）。</p>
+    <div class="id-witness">
+    <div><b>下界见证网络（J_UC = ${fmtSignedExact(wMin.J, 1)}）</b><code>U→C ${fmtExact(wMin.flows.fUC, 1)} · C→U ${fmtExact(wMin.flows.fCU, 1)}<br>U→R ${fmtExact(wMin.flows.fUR, 1)} · R→U ${fmtExact(wMin.flows.fRU, 1)}<br>R→C ${fmtExact(wMin.flows.fRC, 1)} · C→R ${fmtExact(wMin.flows.fCR, 1)}</code></div>
+    <div><b>上界见证网络（J_UC = ${fmtSignedExact(wMax.J, 1)}）</b><code>U→C ${fmtExact(wMax.flows.fUC, 1)} · C→U ${fmtExact(wMax.flows.fCU, 1)}<br>U→R ${fmtExact(wMax.flows.fUR, 1)} · R→U ${fmtExact(wMax.flows.fRU, 1)}<br>R→C ${fmtExact(wMax.flows.fRC, 1)} · C→R ${fmtExact(wMax.flows.fCR, 1)}</code></div>
+    </div>`;
 }
 
 function renderIdentification() {
   syncIdControls();
-  const res = identifyBounds({
-    nU: idState.nU, nC: idState.nC,
-    tolU: idState.tol, tolC: idState.tol,
-    capUC: idState.capUC, capCU: idState.capUC,
-    capR: idState.capR
-  });
   const box = $('#id-result');
   if (!box) return;
-  if (!res.feasible) {
-    box.innerHTML = `<span class="id-status neg">约束冲突 · 集合为空</span><div class="id-bounds">无可行双边网络</div><p>给定净流量超出了直连通道与第三地中转容量之和（|n_U + n_C| &gt; 2·capR 或单侧净额超通道总和），须放宽误差界 δ 或通道上限。</p>`;
+  const calc = identifyIdent({ ...idState });
+  const obsMeta = identObservedFromSnapshot(obs);
+  const assumptions = idAssumptionsHtml(obsMeta);
+  let html;
+  if (calc.status === 'invalid') {
+    const fields = (calc.invalidAssumptions || []).join('、');
+    html = `<span class="id-status neg">输入无效 · 未计算</span><div class="id-bounds">无可行区间</div><p>${esc(calc.error || `以下输入缺值或不是有效数值：${fields || '—'}。`)} 请用精确值输入框修正；本工具不会用默认值悄悄替代。</p>`;
+  } else if (calc.status === 'observed_missing_nC') {
+    html = renderObservedMissing(calc, obsMeta);
+  } else if (calc.status === 'missing_input') {
+    const miss = calc.missing.map(m => m.label).join('、');
+    html = `<span class="id-status unk">缺少输入 · 无法计算</span><div class="id-bounds">J_UC：待输入</div><p>情景演示需要同时给出 ${esc(miss)}。请用精确值输入框补齐，或点击「代入最新美国净额」查看真实观测口径。</p>`;
+  } else if (calc.status === 'infeasible') {
+    html = renderInfeasible(calc);
+  } else {
+    html = renderIdentified(calc);
+  }
+  box.innerHTML = html + assumptions;
+  renderIdentPhase($('#id-phase-root'), idState, {
+    obsMeta,
+    onSelectScenario: ({ nC, capR }) => {
+      idSnapshot = JSON.parse(JSON.stringify(idState));
+      idState = { ...idState, mode: 'scenario', nC, capR, nCSource: 'scenario', observed: null };
+      renderIdentification();
+      toast('已从二维识别相图载入假设点（非实测）；可点复原恢复。');
+    }
+  });
+}
+
+function idShareHash() {
+  return 'observed?' + new URLSearchParams({ id: encodeIdentShare(idState) }).toString();
+}
+
+function restoreIdSnapshot() {
+  if (!idSnapshot) return false;
+  idState = idSnapshot;
+  idSnapshot = null;
+  renderIdentification();
+  return true;
+}
+
+async function copyIdentShare(){await share();}
+
+$('#id-export')?.addEventListener('click', () => {
+  try {
+    download(identExportJSON(idState), `ident-inputs-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+    toast('已导出识别输入 JSON（含来源标记、缺值标记与识别结果）。');
+  } catch {
+    toast('导出失败：当前识别输入存在无效数值。');
+  }
+});
+$('#id-share')?.addEventListener('click', copyIdentShare);
+
+$$('[data-idpreset]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.idpreset;
+  if (k === 'restore') {
+    toast(restoreIdSnapshot() ? '已复原代入前的输入。' : '没有可复原的历史输入。');
     return;
   }
-  const map = {
-    positive_identified: ['pos', '方向可识别 · 稳健美→中（J_UC > 0）'],
-    negative_identified: ['neg', '方向可识别 · 稳健中→美（J_UC < 0）'],
-    unidentified_spans_zero: ['unk', '跨零未识别 · 仅凭净额无法锁定双边方向']
-  }[res.status];
-  const wMin = res.witnessMin, wMax = res.witnessMax;
-  box.innerHTML =
-    `<span class="id-status ${map[0]}">${map[1]}</span>` +
-    `<div class="id-bounds">J_UC ∈ [${sgn(res.minJ, 1)}, ${sgn(res.maxJ, 1)}] <small style="font-size:12px;color:var(--muted)">亿美元/月（区间宽 ${fmt(res.width, 1)}）</small></div>` +
-    `<p>隐含第三地/现金池净吸收 n_R ≈ ${sgn(-(idState.nU + idState.nC), 1)} 亿美元/月。${res.status === 'unidentified_spans_zero' ? '由于离岸枢纽与现金池中转容量充足，同一组美中净额既可由正向直连生成，也可由反向绕道生成。' : '在当前通道上限与误差界下，绕道流量不足以翻转中美直接净迁移符号。'}</p>` +
-    `<div class="id-witness">` +
-    `<div><b>下界见证网络（J_UC = ${sgn(wMin.J, 1)}）</b><code>U→C ${fmt(wMin.flows.fUC, 1)} · C→U ${fmt(wMin.flows.fCU, 1)}<br>U→R ${fmt(wMin.flows.fUR, 1)} · R→U ${fmt(wMin.flows.fRU, 1)}<br>R→C ${fmt(wMin.flows.fRC, 1)} · C→R ${fmt(wMin.flows.fCR, 1)}</code></div>` +
-    `<div><b>上界见证网络（J_UC = ${sgn(wMax.J, 1)}）</b><code>U→C ${fmt(wMax.flows.fUC, 1)} · C→U ${fmt(wMax.flows.fCU, 1)}<br>U→R ${fmt(wMax.flows.fUR, 1)} · R→U ${fmt(wMax.flows.fRU, 1)}<br>R→C ${fmt(wMax.flows.fRC, 1)} · C→R ${fmt(wMax.flows.fCR, 1)}</code></div>` +
-    `</div>`;
-}
+  if (k === 'latest') {
+    const o = identObservedFromSnapshot(obs);
+    if (!o.available || obs?.sources?.tic_transactions?.status!=='ok') {
+      toast('观测快照尚未加载或缺少 TIC 全球合计行，未代入任何数值。');
+      return;
+    }
+    idSnapshot = JSON.parse(JSON.stringify(idState));
+    idState = {
+      ...idState,
+      mode: 'observed',
+      nU: o.nU,
+      nC: null,
+      observedPeriod: o.period,
+      nUSource: 'tic_table1_world',
+      nCSource: 'missing_comparable',
+      observed: o
+    };
+    renderIdentification();
+    toast(`已代入 ${o.period || ''} TIC 表 1 美国净额 ${fmtExact(o.nU)} 亿美元/月（原值未取整）；中国侧无同期同口径实测，保持缺值。`);
+    return;
+  }
+  if (k === 'nullspace' || k === 'identified' || k === 'conflict') {
+    idSnapshot = JSON.parse(JSON.stringify(idState));
+    const o = identObservedFromSnapshot(obs);
+    const realNu = (o.available && Number.isFinite(o.nU)) ? o.nU : 1867.07;
+    if (k === 'conflict') {
+      idState = {
+        ...idState,
+        mode: 'scenario',
+        nU: realNu,
+        nC: 20,
+        tol: 40,
+        capR: 450,
+        capUC: 400,
+        observedPeriod: o.period || '2026-09',
+        nUSource: 'tic_table1_world',
+        nCSource: 'scenario',
+        observed: null
+      };
+      renderIdentification();
+      toast(`已载入「实测 n_U (${fmtSignedExact(realNu)}) + 假设 n_C (+20)」不可行冲突检验；可点复原恢复。`);
+      return;
+    }
+    idState = {
+      ...idState,
+      mode: 'scenario',
+      nU: k === 'nullspace' ? -100 : -280,
+      nC: k === 'nullspace' ? 100 : 240,
+      tol: k === 'nullspace' ? 0 : 20,
+      capR: k === 'nullspace' ? 300 : 120,
+      capUC: k === 'nullspace' ? 300 : 500,
+      observedPeriod: null,
+      nUSource: 'scenario',
+      nCSource: 'scenario',
+      observed: null
+    };
+    renderIdentification();
+    toast('已载入情景演示输入（非实测）；可点「复原代入前输入」恢复。');
+  }
+}));
 
 for (const b of $$('[data-preset]')) b.addEventListener('click', () => {
   stop(); state.preset = b.dataset.preset; state.p = config(state.preset); state.month = 1;
   if ($('#calibration-note')) $('#calibration-note').hidden = true;
   recompute();
+  syncUrlState();
 });
 $('#reset').addEventListener('click', () => {
   stop(); state.p = config(state.preset); state.month = 1;
   if ($('#calibration-note')) $('#calibration-note').hidden = true;
   recompute();
+  syncUrlState();
 });
 $('#calibrate-live')?.addEventListener('click', () => {
   if (!obs?.sources) return toast('请等待实时观测快照加载完成后再校准。');
@@ -1137,34 +1330,20 @@ $$('[data-p]').forEach(el => el.addEventListener('input', () => {
   redrawTimer = setTimeout(recompute, 60);
 }));
 
-$$('[data-id]').forEach(el => el.addEventListener('input', () => {
-  const spec = ID_SPECS.find(r => r[0] === el.dataset.id);
-  idState[el.dataset.id] = clamp(Number(el.value), spec[2], spec[3]);
-  renderIdentification();
-}));
-
-$$('[data-idpreset]').forEach(b => b.addEventListener('click', () => {
-  const k = b.dataset.idpreset;
-  if (k === 'nullspace') {
-    idState = { nU: -100, nC: 100, tol: 0, capR: 300, capUC: 300 };
-  } else if (k === 'identified') {
-    idState = { nU: -280, nC: 240, tol: 20, capR: 120, capUC: 500 };
-  } else if (k === 'latest') {
-    const w = regionData('world').at(-1);
-    const uVal = clamp(Math.round((w?.total ?? 300) / 10) * 10, -600, 600);
-    idState = { nU: uVal, nC: 20, tol: 40, capR: 450, capUC: 400 };
-  }
-  renderIdentification();
-}));
-
 $$('[data-htab]').forEach(b => b.addEventListener('click', () => {
   state.htab = b.dataset.htab;
-  $$('[data-htab]').forEach(x => x.classList.toggle('active', x.dataset.htab === state.htab));
+  $$('[data-htab]').forEach(x => {
+    const active = x.dataset.htab === state.htab;
+    x.classList.toggle('active', active);
+    x.setAttribute('aria-selected', String(active));
+  });
   renderHoldings();
+  syncUrlState();
 }));
 
 $('#month').addEventListener('input', e => { stop(); state.month = Number(e.target.value); renderModel(); });
-$$('[data-chart]').forEach(b => b.addEventListener('click', () => { state.chart = b.dataset.chart; renderModel(); }));
+$('#month').addEventListener('change', () => syncUrlState());
+$$('[data-chart]').forEach(b => b.addEventListener('click', () => { state.chart = b.dataset.chart; renderModel(); syncUrlState(); }));
 $('#play').addEventListener('click', () => {
   if (timer) { stop(); return; }
   if (state.month >= state.p.months) state.month = 0;
@@ -1180,6 +1359,75 @@ function renderActiveCharts() {
   if (state.page === 'observed' && obs) renderObserved();
 }
 
+const PANEL_MAP = {
+  cards: '#overview-cards-section',
+  nowcast: '#nowcast-section',
+  forecast: '#forward-panel',
+  checklist: '#checklist-section',
+  market: '#market-section',
+  scenarios: '#scenarios-section',
+  summary: '#brief-content',
+  simulator: '.main-chart',
+  events: '#events-panel',
+  params: '#method-params-panel',
+  ledger: '#ledger-panel',
+  flows: '#observed-flow-panel',
+  holdings: '#holdings-panel',
+  'custody-residual': '#custody-residual-panel',
+  identify: '#ident-panel',
+  'ident-phase': '#id-phase-root',
+  archive: '#archive-editions-panel',
+  officialArchive: '#official-archive-panel',
+  sources: '#sources-panel',
+  bridge: '#method-bridge-panel',
+  equations: '#method-eq-panel',
+  decoder: '#guide-decoder',
+  routes: '#guide-routes',
+  examples: '#guide-examples',
+  pitfalls: '#guide-pitfalls',
+  glossary: '#guide-glossary',
+  quiz: '#guide-quiz'
+};
+
+function syncVersionLabels() {
+  if ($('#brand-sub')) $('#brand-sub').textContent = `CAPITAL THREE-FLOWS DASHBOARD · V${RELEASE.ui}`;
+  if ($('#edition-label')) $('#edition-label').textContent = `网页 V${RELEASE.ui} · ${RELEASE.edition}`;
+  if ($('#footer-version-text')) $('#footer-version-text').textContent = `中美资本三流 V${RELEASE.ui} (${RELEASE.edition}) · 官方交易、托管残差、交互导读与可控 AI 问答`;
+  if ($('#cite-version-tag')) $('#cite-version-tag').textContent = `V${RELEASE.ui} · ${RELEASE.edition}`;
+}
+
+function buildStateQuery(includeFullModel = false) {
+  const existing = new URLSearchParams(location.hash.split('?')[1] || '');
+  const q = new URLSearchParams();
+  if (existing.has('panel')) q.set('panel', existing.get('panel'));
+  if (state.page === 'model') {
+    if (state.preset !== 'base' || includeFullModel) q.set('preset', state.preset);
+    if (includeFullModel) q.set('p', JSON.stringify(state.p));
+    if (state.month !== 1 || includeFullModel) q.set('m', String(state.month));
+    if (state.chart !== 'J' || includeFullModel) q.set('chart', state.chart);
+  } else if (state.page === 'observed') {
+    const month = document.querySelector('#sector-ledger select[aria-label="交易月份"]')?.value;
+    if (month) q.set('ledgerMonth', month);
+    const reg = $('#region')?.value || 'world';
+    if (reg !== 'world' || includeFullModel) q.set('region', reg);
+    if (state.htab !== 'cnhk' || includeFullModel) q.set('hold', state.htab);
+    if (!state.showNowcast || includeFullModel) q.set('est', reg === 'world' && state.showNowcast ? '1' : '0');
+    if (includeFullModel && typeof encodeIdentShare === 'function') {
+      try { q.set('id', encodeIdentShare(idState)); } catch { /* ignore invalid */ }
+    }
+  }
+  return q;
+}
+
+function syncUrlState() {
+  const q = buildStateQuery(false);
+  const nextHash = '#' + state.page + (q.size ? '?' + q.toString() : '');
+  if (location.hash !== nextHash) {
+    try { history.replaceState(null, '', nextHash); } catch { /* ignore */ }
+  }
+  refreshCitationPreviews();
+}
+
 function showPage() {
   const page = state.page;
   $$('.page').forEach(el => el.hidden = el.id !== 'page-' + page);
@@ -1192,13 +1440,20 @@ function showPage() {
     brief: '一屏精简汇报',
     model: '模型推演工作台',
     observed: '真实资金账与识别',
-    method: '原理与说明'
+    method: '原理与说明',
+    guide: '看懂本站 · 交互式读图导览'
   };
-  document.title = `${titles[page] || '今日看板'} · 中美资本三流看板 V2.3`;
+  document.title = `${titles[page] || '今日看板'} · 中美资本三流 V${RELEASE.ui}`;
+  if(page==='overview'){mountOverviewGuideStrip();mountExtra('forecast');}if(page==='observed'){mountExtra('ledger');mountCustodyResidual();}if(page==='guide'){mountTutorialPage();}
   if (page !== 'model') stop();
   if ((page === 'overview' || page === 'brief') && obs) renderOverviewAndBrief();
   if (page === 'observed') { if (obs) renderObserved(); renderIdentification(); renderArchive(); }
   if (page === 'model') { renderModel(); if (!sens) scheduleSensitivity(); }
+  if (page === 'method') renderEditionArchive();
+  updateSnapshotBanner();
+  refreshCitationPreviews();
+  renderAiPresetsForPage();
+  refreshAiContextPreview();
 }
 
 function readURL() {
@@ -1206,9 +1461,50 @@ function readURL() {
   const [pagePart = '', query = ''] = raw.split('?');
   state.page = PAGES.includes(pagePart) ? pagePart : 'overview';
   const q = new URLSearchParams(query);
-  if (q.has('preset') || q.has('p')) {
+  if (state.page === 'observed') {
+    const reg = ['world', 'cn', 'hk'].includes(q.get('region')) ? q.get('region') : 'world';
+    if ($('#region')) $('#region').value = reg;
+    if (q.has('est')) state.showNowcast = q.get('est') !== '0';
+    const htab = ['sector', 'cnhk'].includes(q.get('hold')) ? q.get('hold') : state.htab;
+    state.htab = htab;
+    $$('[data-htab]').forEach(b => {
+      const active = b.dataset.htab === state.htab;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    if (q.has('ledgerMonth')) {
+      const sel = document.querySelector('#sector-ledger select[aria-label="交易月份"]');
+      if (sel && [...sel.options].some(o => o.value === q.get('ledgerMonth')) && sel.value !== q.get('ledgerMonth')) {
+        sel.value = q.get('ledgerMonth');
+        sel.dispatchEvent(new Event('change'));
+      }
+    }
+  }
+  if (state.page === 'model') {
+    if ($$('[data-chart]').some(x => x.dataset.chart === q.get('chart'))) {
+      state.chart = q.get('chart');
+    }
+  }
+
+  if (q.has('id')) {
     try {
-      const preset = Object.hasOwn(PRESETS, q.get('preset')) ? q.get('preset') : 'base';
+      const dec = decodeIdentShare(q.get('id'));
+      idState = {
+        mode: dec.mode,
+        nU: dec.nU, nC: dec.nC, tol: dec.tol, capR: dec.capR, capUC: dec.capUC,
+        observedPeriod: dec.observedPeriod,
+        nUSource: dec.nUSource,
+        nCSource: dec.nCSource,
+        observed: null
+      };
+      idSnapshot = null;
+    } catch {
+      toast('识别输入链接无效，已保留安全默认输入。');
+    }
+  }
+  if (q.has('preset') || q.has('p') || q.has('m')) {
+    try {
+      const preset = Object.hasOwn(PRESETS, q.get('preset')) ? q.get('preset') : state.preset;
       const extra = {};
       if (q.has('p')) {
         const o = JSON.parse(q.get('p'));
@@ -1217,35 +1513,203 @@ function readURL() {
         }
       }
       state.preset = preset;
-      state.p = config(preset, extra);
-      state.month = Math.round(clamp(Number(q.get('m') || 1), 0, state.p.months));
+      if (q.has('preset') || q.has('p')) state.p = config(preset, extra);
+      state.month = Math.round(clamp(Number(q.get('m') ?? state.month), 0, state.p.months));
       if (!Number.isFinite(state.month)) state.month = 1;
       recompute();
     } catch {
       toast('情景参数无效，已恢复安全默认参数。');
     }
   }
-  showPage();
+  if(obs)rebindRealId();showPage();
 }
 
-window.addEventListener('hashchange', () => { readURL(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+function resolvePanelTarget(key) {
+  if (!key) return null;
+  if (key === 'params' && state.page === 'model') return $('.parameter-panel');
+  if (key === 'archive' && state.page === 'observed') return $('#official-archive-panel');
+  const sel = PANEL_MAP[key];
+  return sel ? $(sel) : null;
+}
 
-async function share() {
-  const u = new URL(location.href);
-  if (state.page === 'model') {
-    u.hash = 'model?' + new URLSearchParams({ preset: state.preset, p: JSON.stringify(state.p), m: state.month });
-  } else {
-    u.hash = state.page;
-  }
-  try {
-    await navigator.clipboard.writeText(u.href);
-    toast(state.page === 'model' ? '已复制可复算工作台链接（含当前参数）。' : '已复制当前看板页面分享链接。');
-  } catch {
-    location.hash = u.hash;
-    toast('链接已写入地址栏，可直接复制分享。');
+function anchorPanel(flash = true) {
+  const key = new URLSearchParams(location.hash.split('?')[1] || '').get('panel');
+  const target = resolvePanelTarget(key);
+  if (target && !target.closest('[hidden]')) {
+    requestAnimationFrame(() => {
+      target.scrollIntoView({ block: 'start' });
+      if (flash) {
+        target.classList.remove('panel-focus-flash');
+        void target.offsetWidth;
+        target.classList.add('panel-focus-flash');
+      }
+    });
   }
 }
 
+window.addEventListener('hashchange',()=>{readURL();$('.site-header').classList.remove('nav-open');$('#mobile-menu').setAttribute('aria-expanded','false');const hasPanel=new URLSearchParams(location.hash.split('?')[1]||'').has('panel');if(!hasPanel)window.scrollTo({top:0,behavior:'instant'});anchorPanel();});
+$('#mobile-menu').addEventListener('click',()=>{$('#mobile-menu').setAttribute('aria-expanded',String($('.site-header').classList.toggle('nav-open')));});
+$('#download-snapshot').addEventListener('click',()=>{if(snapInfo.bytes)download(snapInfo.bytes,'three-flows-'+snapInfo.sha+'.json','application/json');else toast('尚无快照可下载');});
+
+function updateSnapshotBanner() {
+  const liveHref = siteRootURL().href + (location.hash || '');
+  const unpinEl = $('#unpin');
+  const bannerUnpin = $('#banner-unpin');
+  if (unpinEl) unpinEl.href = liveHref;
+  if (bannerUnpin) bannerUnpin.href = liveHref;
+  const banner = $('#snapshot-banner');
+  if (!banner) return;
+  const isPinned = fixedID !== null || inEditionPath;
+  if (!isPinned) {
+    banner.hidden = true;
+    return;
+  }
+  banner.hidden = false;
+  if (unpinEl) unpinEl.hidden = false;
+  const sha = snapInfo?.sha || fixedID || '';
+  const shaDisp = sha ? `${sha.slice(0, 12)}…${sha.slice(-6)}` : '校验中';
+  const genTime = obs?.generated_at ? beijing(obs.generated_at) : '核验中';
+  const tagEl = $('#snapshot-banner-tag');
+  if (tagEl) tagEl.textContent = fixedID !== null ? '📌 固定历史快照锁定' : `📦 历史封存版 (${RELEASE.edition})`;
+  const txtEl = $('#snapshot-banner-text');
+  if (txtEl) {
+    txtEl.innerHTML = `当前浏览版次 <b>V${esc(RELEASE.ui)} (${esc(RELEASE.edition)})</b> · 快照生成 <b>${esc(genTime)}</b> · 指纹 <code>SHA-256: ${esc(shaDisp)}</code>（只读不随更新源覆盖）。`;
+  }
+}
+
+async function computePinnedShareURL() {
+  const selected = new URL(location.href);
+  const q = buildStateQuery(true);
+  selected.hash = state.page + (q.size ? '?' + q.toString() : '');
+  const u = await pinURL(snapInfo, selected);
+  u.pathname = resolveSitePath('').pathname;
+  return u;
+}
+
+function buildCitationPayload(customUrl = null) {
+  const sha = snapInfo?.sha || DEFAULT_SNAP_SHA;
+  const q = buildStateQuery(false);
+  const hashStr = state.page + (q.size ? '?' + q.toString() : '');
+  const fallbackPinned = resolveSitePath(`?snapshot=${sha}#${hashStr}`).href;
+  const url = customUrl || fallbackPinned;
+  const ticPeriod = obs?.sources?.tic_transactions?.period || '2026-09';
+  const genDate = obs?.generated_at ? obs.generated_at.slice(0, 10) : '2026-11-30';
+  const pageNames = { overview: '今日看板与预测留档', brief: '一屏精简汇报单', model: '七资产耦合条件推演工作台', observed: '真实跨境资金账与双边部分识别', method: '方法论与版本档案', guide: '交互式读图与核验导读教程' };
+  const subTitle = pageNames[state.page] || '证据账与预测对账';
+  const zh = `从简 Clarvy 宏观研究组. 中美资本三流看板（V${RELEASE.ui} · 版次 ${RELEASE.edition}｜${subTitle}）[EB/OL]. 官方 TIC 实测期 ${ticPeriod}，快照生成日 ${genDate}，SHA-256: ${sha}. 固定核验链接：${url}`;
+  const en = `Clarvy Macro Research. US-China Capital Three-Flows Dashboard (V${RELEASE.ui}, Edition ${RELEASE.edition}: ${state.page}) [Dataset & Interactive Model]. TIC Realized Period: ${ticPeriod}; Snapshot Date: ${genDate}; SHA-256: ${sha}. Pinned URL: ${url}\n\n@misc{three_flows_${RELEASE.edition.replace(/[^a-z0-9]/gi, '_')},\n  author = {{Clarvy Macro Research}},\n  title = {US-China Capital Three-Flows Dashboard (V${RELEASE.ui}, Edition ${RELEASE.edition})},\n  year = {2026},\n  note = {TIC Period ${ticPeriod}, Snapshot SHA-256 ${sha.slice(0, 16)}...},\n  howpublished = {\\url{${url}}}\n}`;
+  return { zh, en, url, sha };
+}
+
+function refreshCitationPreviews(customUrl = null) {
+  const { zh, en } = buildCitationPayload(customUrl);
+  if ($('#cite-zh-preview')) $('#cite-zh-preview').textContent = zh;
+  if ($('#cite-en-preview')) $('#cite-en-preview').textContent = en;
+}
+
+function renderEditionArchive() {
+  const items = getEditionArchive();
+  const curHash = location.hash || '#overview?panel=forecast';
+  const renderHtml = items.map(it => {
+    const methodHref = it.methodDoc ? resolveSitePath(it.methodDoc).href : '';
+    const shaShort = it.snapshot ? `${it.snapshot.slice(0, 12)}…${it.snapshot.slice(-6)}` : '—';
+    const badgeHtml = it.current
+      ? `<span class="tag tag-ok">当前线上版 · V${esc(it.ui)}</span>`
+      : `<span class="tag tag-neutral">历史演进 · 离线归档 · V${esc(it.ui)}</span>`;
+    let linksHtml = '';
+    if (it.online && it.pinnedPath) {
+      const pinnedHref = resolveSitePath(it.pinnedPath).href;
+      const sameViewHref = resolveSitePath(`?snapshot=${it.snapshot}${curHash}`).href;
+      linksHtml = `<a href="${esc(pinnedHref)}">打开当期固定快照 ↗</a>
+        <a href="${esc(sameViewHref)}">携带本页视图锁定快照 →</a>`;
+    } else {
+      linksHtml = `<span class="micro">旧版页面已精简移出主站以提升同步与访问速度（底层数据与哈希链保留）</span>`;
+    }
+    if (methodHref) {
+      linksHtml += `\n        <a href="${esc(methodHref)}" download>方法说明 (.md) ↓</a>`;
+    }
+    return `<div class="edition-card${it.current ? ' is-current' : ''}">
+      <div class="edition-card-top">
+        <b>${esc(it.label || it.edition)} <small style="font-weight:400;color:var(--muted)">(${esc(it.date)})</small></b>
+        ${badgeHtml}
+      </div>
+      <p>${esc(it.summary)}</p>
+      <div class="micro">绑定观测快照 SHA-256：<code>${esc(shaShort)}</code></div>
+      <div class="edition-card-links">
+        ${linksHtml}
+      </div>
+    </div>`;
+  }).join('');
+  if ($('#edition-archive-list')) $('#edition-archive-list').innerHTML = renderHtml;
+  if ($('#method-edition-list')) $('#method-edition-list').innerHTML = renderHtml;
+}
+
+function initEditionModal() {
+  const modal = $('#edition-modal');
+  const backdrop = $('#edition-backdrop');
+  if (!modal) return;
+  let lastTrigger = null;
+
+  const openModal = (triggerEl = null) => {
+    lastTrigger = triggerEl || document.activeElement;
+    renderEditionArchive();
+    refreshCitationPreviews();
+    if (obs && snapInfo?.sha) {
+      computePinnedShareURL().then(u => refreshCitationPreviews(u.href)).catch(() => {});
+    }
+    modal.hidden = false;
+    if (backdrop) backdrop.hidden = false;
+    document.body.classList.add('modal-open');
+    $('#edition-close-btn')?.focus();
+  };
+
+  const closeModal = () => {
+    modal.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+  };
+
+  ['#open-edition-btn', '#open-edition-top', '#footer-edition-btn', '#banner-open-editions', '#method-open-cite'].forEach(sel => {
+    $(sel)?.addEventListener('click', e => openModal(e.currentTarget));
+  });
+  $('#edition-close-btn')?.addEventListener('click', closeModal);
+  backdrop?.addEventListener('click', closeModal);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  const copyStandardCite = async (kind = 'zh') => {
+    let pinnedUrl = null;
+    if (obs && snapInfo?.sha) {
+      try { pinnedUrl = (await computePinnedShareURL()).href; } catch { /* fallback to deterministic URL */ }
+    }
+    const payload = buildCitationPayload(pinnedUrl);
+    const textToCopy = kind === 'en' ? payload.en : kind === 'url' ? payload.url : payload.zh;
+    const ok = await copyTextSafe(textToCopy);
+    toast(ok
+      ? (kind === 'url' ? '已复制固定快照直达 URL。' : '已复制带 SHA-256 指纹与版次号的标准固定引用格式。')
+      : '浏览器未授予剪贴板权限，请直接在引用弹窗中选中复制。');
+    if (!ok && modal.hidden) openModal();
+  };
+
+  $('#copy-cite-zh')?.addEventListener('click', () => copyStandardCite('zh'));
+  $('#copy-cite-en')?.addEventListener('click', () => copyStandardCite('en'));
+  $('#copy-cite-url')?.addEventListener('click', () => copyStandardCite('url'));
+  $('#banner-copy-cite')?.addEventListener('click', () => copyStandardCite('zh'));
+  $('#brief-copy-cite')?.addEventListener('click', () => copyStandardCite('zh'));
+}
+
+async function share(){
+ if(!obs){toast('没有已核验快照可分享。');return;}
+ try{
+  const u=await computePinnedShareURL();
+  const link=$('#visible-share');link.href=u.href;link.textContent='打开或长按复制固定快照';link.hidden=false;
+  refreshCitationPreviews(u.href);
+  try{await navigator.clipboard.writeText(u.href);toast('已复制固定快照链接，含本页筛选条件。');}
+  catch{const a=$('#visible-share');a.href=u.href;a.textContent='打开或长按复制固定快照';a.hidden=false;toast('浏览器未授权剪贴板，请打开顶部的固定快照链接。');}
+ }catch(e){toast(e.message);const a=$('#visible-share');a.hidden=false;a.removeAttribute('href');a.textContent='未取得可核验的永久链接；可下载当前快照留存。';}
+}
 $('#share').addEventListener('click', share);
 
 function download(text, name, type) {
@@ -1259,12 +1723,12 @@ function download(text, name, type) {
 $('#export-csv').addEventListener('click', () => {
   const head = 'month,flow_L,voluntary_L,forced_L,direct_J,Je,Jb,Jcross,NC_total,NU_sec,NUSD_broad,velocity_v,velocity_vol,velocity_forced,H,P,R,W,cost_drag,cum_cost,mark_G,' + ASSETS.map((_, i) => 'K_' + i).join(',');
   const lines = rows.map(r => [r.month, r.L, r.Lvol, r.forced, r.J, r.Je, r.Jb, r.Jcross, r.NC, r.NU, r.NUSD, r.v, r.vVol, r.vForced, r.H, r.P, r.R, r.W, r.costDrag, r.cumCost, r.G, ...r.K].join(','));
-  download('\ufeff' + [head, ...lines].join('\r\n'), 'three-flow-v2.3-conditional-path.csv', 'text/csv;charset=utf-8');
+  download('\ufeff' + [head, ...lines].join('\r\n'), `three-flow-v${RELEASE.ui}-conditional-path.csv`, 'text/csv;charset=utf-8');
   toast('逐月三流分解数据已导出 CSV。');
 });
 
 $('#export-json').addEventListener('click', () => download(JSON.stringify({
-  model: 'capital-three-flow-v2.3',
+  site_version: RELEASE.ui, edition: RELEASE.edition, model: 'capital-three-flow-engine-'+RELEASE.model, observation_sha256:snapInfo.sha,
   kind: 'conditional_coupled_not_fitted',
   units: 'capital index W0=100; month',
   initial: INITIAL,
@@ -1273,7 +1737,7 @@ $('#export-json').addEventListener('click', () => download(JSON.stringify({
   rows,
   events: ev,
   sensitivity: sens
-}, null, 2), 'three-flow-v2.3-reproducible.json', 'application/json'));
+}, null, 2), `three-flow-v${RELEASE.ui}-reproducible.json`, 'application/json'));
 
 function beijing(s) {
   try {
@@ -1281,53 +1745,159 @@ function beijing(s) {
   } catch { return '未取得'; }
 }
 
-async function sync(manual = false) {
-  if (busy) return;
-  busy = true;
-  $('#refresh').disabled = true;
-  try {
-    const r = await fetch('data/observations.json', { cache: 'no-store', signal: AbortSignal.timeout(25000) });
-    if (!r.ok) throw Error(r.status);
-    let d = await r.json();
-    if (d.schema_version !== 1 || !d.sources) throw Error('schema');
-    obs = d;
-    renderSnapshot();
-    renderOverviewAndBrief();
-    if (state.page === 'observed') renderObserved();
-    refreshAiContextPreview();
-
-    // When hosted on *.congjianai.com, also check the CORS-enabled 6h cloud feed in background
-    // and upgrade seamlessly if a newer official snapshot has been published since static deploy.
-    if (location.hostname.endsWith('.congjianai.com')) {
-      try {
-        const up = await fetch('https://bigwhaleman.github.io/capital-three-flows/data/observations.json', {
-          cache: 'no-store',
-          signal: AbortSignal.timeout(4500)
-        });
-        if (up.ok) {
-          const cand = await up.json();
-          if (cand?.schema_version === 1 && cand?.sources && String(cand.generated_at || '') > String(obs.generated_at || '')) {
-            obs = cand;
-            renderSnapshot();
-            renderOverviewAndBrief();
-            if (state.page === 'observed') renderObserved();
-            refreshAiContextPreview();
-          }
-        }
-      } catch { /* keep bundled domestic snapshot silently */ }
-    }
-
-    if (manual) toast('已同步最新快照；刷新页面不代表上游刚刚披露新一期数据。');
-  } catch {
-    $('#data-dot').classList.add('warn');
-    $('#sync-status').textContent = obs ? '同步失败，保留原快照及原观测期。' : '无法获取观测快照；未以模拟值代替真实值。';
-    if (manual) toast('快照暂不可读，已保留原快照或缺口。');
-  } finally {
-    busy = false;
-    $('#refresh').disabled = false;
-  }
+function syncModeText(){return ({fixed:'固定快照（已校验，不跟随更新）',mirror:'镜像更新快照',bundled:'随版快照',verified:'随版快照（已对照镜像）',fallback:'更新源不可用 · 随版快照',retained:'更新失败 · 保留已读快照',checking:'随版快照 · 正在检查更新'})[snapInfo.mode]||'等待读取';}
+function rebindRealId(){
+ if(idState.mode!=='observed')return;
+ const o=identObservedFromSnapshot(obs),valid=obs?.sources?.tic_transactions?.status==='ok'&&o.available;
+ Object.assign(idState,{nU:valid?o.nU:null,nC:null,nUSource:valid?'tic_table1_world':'missing',nCSource:'missing_comparable',observedPeriod:valid?o.period:null,observed:valid?o:null});
 }
-
+function commitPack(p,mode){
+ snapInfo={...p,mode};obs=p.o;
+ const targetHash=obs?.sources?.tic_transactions?.sha256;
+ if(bundledSectors?.source_sha256===targetHash)sectorCatalog=bundledSectors;
+ if(targetHash&&targetHash!==sectorCatalog?.source_sha256&&lastAttemptSector!==targetHash){lastAttemptSector=targetHash;
+  alignSector(obs,bundledSectors).then(d=>{if(d&&obs?.sources?.tic_transactions?.sha256===targetHash){sectorCatalog=d;renderOverviewAndBrief();if(state.page==='observed')renderObserved();mountTutorialPage();refreshAiContextPreview();}}).catch(()=>{});
+ }
+ rebindRealId();renderSnapshot();renderOverviewAndBrief();if(state.page==='observed')renderObserved();
+ mountCustodyResidual();mountOverviewGuideStrip();mountTutorialPage();
+ syncVersionLabels();renderEditionArchive();updateSnapshotBanner();refreshCitationPreviews();refreshAiContextPreview();
+ if(fixedID)$('#unpin').hidden=false;
+ if(state.page==='overview')mountExtra('forecast');if(state.page==='observed')mountExtra('ledger');
+}
+const mounts={};
+let custodyData=null,custodyDataPromise=null,guideStripHandle=null,tutorialHandle=null,guidedTour=null,tutorialRenderSeq=0;
+function ensureCustodyData(){
+ if(custodyData)return Promise.resolve(custodyData);
+ if(!custodyDataPromise){
+  custodyDataPromise=fetch(new URL('./data/custody-residual.json',import.meta.url),{cache:'no-cache'})
+   .then(r=>r.ok?r.json():null)
+   .then(d=>{if(d){custodyData=d;refreshAiContextPreview();}return custodyData;})
+   .catch(()=>{custodyDataPromise=null;return null;});
+ }
+ return custodyDataPromise;
+}
+function getTutorialObs(){
+ if(!obs)return null;
+ if(sectorCatalog&&sectorCatalog.source_sha256===obs?.sources?.tic_transactions?.sha256){
+  return {...obs,tic_sectors:sectorCatalog};
+ }
+ return obs;
+}
+function navigateToAppHash(rawHash){
+ const safeHash=sanitizeHash(rawHash,'#overview');
+ $('.site-header')?.classList.remove('nav-open');
+ $('#mobile-menu')?.setAttribute('aria-expanded','false');
+ if(location.hash!==safeHash){
+  location.hash=safeHash;
+ }
+ readURL();
+ const hasPanel=new URLSearchParams(safeHash.split('?')[1]||'').has('panel');
+ if(!hasPanel)window.scrollTo({top:0,behavior:'instant'});
+ anchorPanel(false);
+}
+function ensureGuidedTour(){
+ if(!guidedTour&&document.body){
+  guidedTour=initGuidedTour({
+   getModel:()=>buildTutorialModel(getTutorialObs(),custodyData),
+   onNavigate:(h)=>navigateToAppHash(h)
+  });
+ }
+ return guidedTour;
+}
+function startGuidedTour(idx=0){
+ ensureCustodyData();
+ return ensureGuidedTour()?.start(idx);
+}
+function mountOverviewGuideStrip(){
+ const box=document.getElementById('overview-guide-strip');
+ if(!box||guideStripHandle)return;
+ guideStripHandle=renderOverviewGuideStrip(box,{
+  onOpenGuide:()=>navigateToAppHash('#guide'),
+  onStartTour:(idx=0)=>startGuidedTour(idx)
+ });
+}
+async function mountTutorialPage(force=false){
+ const box=document.getElementById('tutorial-root');
+ if(!box)return null;
+ await ensureCustodyData();
+ const curObs=getTutorialObs();
+ const token=`${snapInfo?.sha||'init'}:${curObs?.tic_sectors?.source_sha256||''}:${custodyData?'1':'0'}`;
+ const activePanel=state.page==='guide'?new URLSearchParams(location.hash.split('?')[1]||'').get('panel'):null;
+ if(!force&&mounts.tutorial===token&&tutorialHandle){
+  if(state.page==='guide')tutorialHandle.focusSection(activePanel,Boolean(activePanel));
+  return tutorialHandle;
+ }
+ const seq=++tutorialRenderSeq;
+ try{
+  const handle=await renderTutorialPage(box,{
+   obs:curObs,
+   custodyData,
+   activeSection:activePanel,
+   onNavigate:(h)=>navigateToAppHash(h),
+   onStartTour:(idx=0)=>startGuidedTour(idx)
+  });
+  if(seq!==tutorialRenderSeq)return tutorialHandle;
+  mounts.tutorial=token;
+  tutorialHandle=handle;
+  if(state.page==='guide'&&activePanel)anchorPanel(false);
+  return tutorialHandle;
+ }catch{
+  if(mounts.tutorial===token)delete mounts.tutorial;
+  return null;
+ }
+}
+$('#open-guide-top')?.addEventListener('click',()=>navigateToAppHash('#guide'));
+function mountCustodyResidual(force=false){
+ const box=document.getElementById('custody-residual-root');
+ if(!box)return;
+ const token=snapInfo?.sha||'init';
+ if(!force&&mounts.custodyResidual===token)return;
+ mounts.custodyResidual=token;
+ renderCustodyResidual(box,{
+  obs,
+  onExport:({format})=>toast(`已导出托管估值剥离残差明细（${String(format||'').toUpperCase()}）。`)
+ }).then(()=>{
+  const activePanel=new URLSearchParams(location.hash.split('?')[1]||'').get('panel');
+  if(activePanel==='custody-residual')anchorPanel(false);
+ }).catch(()=>{if(mounts.custodyResidual===token)delete mounts.custodyResidual;});
+}
+function mountExtra(key){
+ if(!obs)return;
+ const box=document.getElementById(key==='ledger'?'sector-ledger':'forward-ledger');
+ if(!box||mounts[key]===snapInfo.sha)return;
+ const token=snapInfo.sha;mounts[key]=token;
+ const wrap=document.createElement('div');box.replaceChildren(wrap);
+ const fn=key==='ledger'?renderLedger:renderForecast;
+ Promise.resolve().then(()=>fn(wrap,obs)).then(()=>{
+  if(key==='ledger'){
+   const sel=box.querySelector('select[aria-label="交易月份"]');
+   sel?.addEventListener('change',()=>syncUrlState());
+  }
+  const activePanel=new URLSearchParams(location.hash.split('?')[1]||'').get('panel');
+  if(activePanel===key)anchorPanel(false);
+ }).catch(()=>{if(mounts[key]===token){wrap.textContent='这份资料暂不可读，请查看原表或重新同步。';delete mounts[key];}});
+}
+async function sync(manual=false){
+ if(busy)return;busy=true;$('#refresh').disabled=true;
+ try{
+  try{if(!bundledSectors)bundledSectors=sectorCatalog=await fetch(new URL('./data/tic-sectors.json',import.meta.url),{cache:'no-cache'}).then(r=>r.json());}catch{}
+  if(fixedID!==null){const fixed=await fixedPack(new URL(location.href));commitPack(fixed,'fixed');if(manual)toast('已重新核验固定快照，不替换为更新数据。');return;}
+  const current=snapInfo.o?snapInfo:null;
+  let base=null,up=null;
+  try{base=await installed();}catch{}
+  const remote=location.hostname.endsWith('.congjianai.com')||location.hostname.endsWith('.github.io');
+  if(base&&!current){commitPack(base,remote?'checking':'bundled');}
+  if(remote){try{up=await mirror();}catch{}}
+  const candidates=[current,base,up].filter(Boolean).sort((a,b)=>Date.parse(b.o.generated_at)-Date.parse(a.o.generated_at));
+  const best=candidates[0]; if(!best)throw Error('无法读取本地或更新源的数据');
+  const mode=!remote?'bundled':!up?(best.sha===base?.sha?'fallback':'retained'):best.sha===base?.sha?'verified':best.sha===up.sha?'mirror':'retained';
+  commitPack(best,mode);if(manual)toast(syncModeText()+' · '+beijing(obs.generated_at));
+ }catch(e){
+  $('#data-dot').classList.add('warn');const note=(fixedID!==null?'固定快照未载入：':'同步未完成：')+e.message;
+  $('#sync-status').textContent=note;$('#hero-title').textContent=note;$('#hero-desc').textContent='本页不会以模拟值或其他日期的读数替代。';$('#unpin').hidden=fixedID===null;
+  if(manual)toast(note);
+ }finally{$('#refresh').disabled=false;busy=false;}
+}
 async function loadArchive() {
   try {
     const r = await fetch('data/research-archive.json', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
@@ -1362,7 +1932,7 @@ function renderSnapshot() {
   const spread = (us10 && cn10) ? (cn10.value - us10.value) * 100 : null;
   const bad = Object.values(obs.sources).some(s => s.status !== 'ok');
   const aged = Date.now() - new Date(obs.generated_at) > 86400000;
-  $('#data-dot').classList.toggle('warn', bad || aged);
+  $('#data-dot').classList.toggle('warn', bad || aged || ['fallback','retained'].includes(snapInfo.mode));
   $('#obs-period').textContent = `日频 ${obs.sources.us_treasury_yield?.period || '—'} · 月频 ${src?.period || '—'}`;
   $('#tickers').innerHTML = [
     ['全球对美长期证券', sgn(world?.total, 2), '亿美元/月'],
@@ -1374,7 +1944,10 @@ function renderSnapshot() {
   const okSrcCount = Object.values(obs.sources).filter(s => s.status === 'ok').length;
   const totalSrcCount = Object.keys(obs.sources).length;
   const hfDate = obs.nowcast?.latest_auction_date || obs.nowcast?.latest_h41_date || '—';
-  $('#sync-status').textContent = `${bad ? `注意：${totalSrcCount - okSrcCount} 个来源暂用旧值；` : `公开源 ${okSrcCount}/${totalSrcCount} 正常 · `}日频期 ${obs.sources.us_treasury_yield?.period || obs.sources.ecb_fx?.period || '—'} · 高频托管/拍卖期 ${hfDate} · TIC 月报期 ${src?.period || '—'} · 快照 ${beijing(obs.generated_at)}`;
+  const dateDaily=obs.sources.us_treasury_yield?.period||'—';
+  $('#sync-status').textContent=syncModeText()+' · 生成 '+beijing(obs.generated_at)+' · 源状态 '+okSrcCount+'/'+totalSrcCount+' · 日频 '+dateDaily+' / 托管 '+(obs.sources.fed_h41_custody?.period||'—')+' / 拍卖 '+(obs.sources.ust_auctions?.period||'—')+' / 交易 '+(src?.period||'—')+(aged?' · 快照已超过 24 小时（以各源日历为准）':'');
+
+
 }
 
 function renderHoldings() {
@@ -1393,7 +1966,7 @@ function renderHoldings() {
     const padAnchor = h.map((_, i) => i === h.length - 1 ? last.official : null);
     chart('#holdings-chart', [
       { name: '外国官方储备机构持有美债', color: tc.cyan, values: [...h.map(r => r.official), ...offMs.map(m => m.official_holdings)] },
-      { name: '外国私人与托管机构持有美债', color: tc.amber, values: [...h.map(r => r.private), ...offMs.map(() => null)] }
+      { name: '外国非官方机构持有美债', color: tc.amber, values: [...h.map(r => r.private), ...offMs.map(() => null)] }
     ], {
       unit: '亿美元 · 月末存量',
       labels,
@@ -1408,8 +1981,8 @@ function renderHoldings() {
       }] : []
     });
     const dOff = last.official - first.official, dPriv = (last.private ?? 0) - (first.private ?? 0);
-    const ncNote = offMs.length ? ` 叠加美联储 H.4.1 周报桥接后，${esc(offMs.at(-1).period)} 外国官方美债存量估算进一步降至 <b>${fmt(offMs.at(-1).official_holdings, 0)}</b> 亿美元（80% 区间 [${fmt(offMs.at(-1).official_low80, 0)}, ${fmt(offMs.at(-1).official_high80, 0)}]）。` : '';
-    $('#holdings-summary').innerHTML = `结构对照（${esc(first.period)} → ${esc(last.period)} 实测）：外国官方机构存量 <b>${sgn(dOff, 1)}</b> 亿美元（月末 ${fmt(last.official, 1)} 亿），私人与托管部门 <b>${sgn(dPriv, 1)}</b> 亿美元（月末 ${fmt(last.private, 1)} 亿）。${ncNote}`;
+    const ncNote = offMs.length ? ` 叠加美联储 H.4.1 周报桥接后，${esc(offMs.at(-1).period)} 外国官方美债存量估算为 <b>${fmt(offMs.at(-1).official_holdings, 0)}</b> 亿美元（80% 区间 [${fmt(offMs.at(-1).official_low80, 0)}, ${fmt(offMs.at(-1).official_high80, 0)}]）。` : '';
+    $('#holdings-summary').innerHTML = `结构对照（${esc(first.period)} → ${esc(last.period)} 实测）：外国官方机构存量 <b>${sgn(dOff, 1)}</b> 亿美元（月末 ${fmt(last.official, 1)} 亿），非官方部门 <b>${sgn(dPriv, 1)}</b> 亿美元（月末 ${fmt(last.private, 1)} 亿）。${ncNote}`;
   } else {
     const labels = h.map(r => r.period.slice(2));
     chart('#holdings-chart', [
@@ -1426,7 +1999,7 @@ function renderObserved() {
   const tc = themeColors();
   const key = $('#region').value, rs = regionData(key), r = rs.at(-1);
   const label = ({ world: '全球外国居民', cn: '中国内地居民', hk: '中国香港居民' })[key];
-  const ncMs = obs?.nowcast?.months || [];
+  const ncMs=evaluateChecklist().ncMonths;
   const canOverlay = key === 'world' && ncMs.length > 0;
   const useOverlay = canOverlay && state.showNowcast;
 
@@ -1449,9 +2022,7 @@ function renderObserved() {
   $('#history-count').textContent = `${rs.length} 个月实测${useOverlay ? ` + ${ncMs.length} 个月高频估算` : ''} · ${label}`;
   const world = regionData('world').at(-1), cn = regionData('cn').at(-1), hk = regionData('hk').at(-1);
   const ncAvg = ncMs.length ? ncMs.reduce((a, m) => a + m.total, 0) / ncMs.length : null;
-  $('#observation-verdict').innerHTML = world
-    ? `<strong>${esc(world.period)} 官方实测净买 ${sgn(world.total, 0)} 亿美元${ncAvg !== null ? `；${pm.ncRange}高频桥接估算降温至月均 ~${sgn(ncAvg, 0)} 亿美元` : ''}。</strong><p>${pm.ticMon}全球对美长期证券净交易 ${sgn(world.total)} 亿美元（内地 ${sgn(cn?.total)}、香港 ${sgn(hk?.total)} 亿）；美联储 H.4.1 周度托管与附息美债拍卖显示 ${pm.ncRange}官方储备持续减仓、海外拍卖认购边际回落，但分国别明细须待财政部后续 TIC 月报正式披露。</p>`
-    : '官方序列尚不可用；不生成替代结论。';
+  $('#observation-verdict').textContent=world?'美国财政部表 1 · '+world.period+' / 全球对美国长期证券净交易 '+sgn(world.total,2)+' 亿美元/月。地区筛选是居民/报告口径，不能追踪同一笔资金跨越美中。':'交易原表尚不可用，不生成替代结论。';
 
   const ncLast = ncMs.at(-1);
   $('#observed-metrics').innerHTML =
@@ -1501,11 +2072,11 @@ function renderObserved() {
 
   $('#region-table').innerHTML = ['world', 'cn', 'hk'].map(k => {
     const v = regionData(k).at(-1);
-    return v ? `<tr><td>${({ world: '全球外国居民', cn: '中国内地居民', hk: '中国香港居民' })[k]}</td>${['total', 'equity', 'treasury', 'agency', 'corporate'].map(x => `<td class="${v[x] >= 0 ? 'positive' : 'negative'}">${sgn(v[x])}</td>`).join('')}<td>${esc(v.period)}</td></tr>` : '';
+    return v ? `<tr><td>${({ world: '全球外国居民', cn: '中国内地居民', hk: '中国香港居民' })[k]}</td>${['total', 'equity', 'treasury', 'agency', 'corporate'].map(x => `<td class="${!Number.isFinite(v[x])?'':v[x] >= 0 ? 'positive' : 'negative'}">${sgn(v[x])}</td>`).join('')}<td>${esc(v.period)}</td></tr>` : '';
   }).join('');
 
   $('#source-log').innerHTML = Object.values(obs.sources).map(s =>
-    `<div class="source"><span class="badge">${s.status === 'ok' ? '🟢 成功读取' : s.status === 'stale' ? '🟡 暂败 · 保留旧值' : '🔴 暂不可用'}</span><b>${esc(s.name)}</b>观测期 ${esc(s.period || '—')} · ${esc(s.frequency)}<br>最近成功 ${beijing(s.last_success_at)}<br>最近尝试 ${beijing(s.last_attempt_at)}${s.error ? '<p>' + esc(s.error) + '</p>' : ''}<code>SHA-256 ${esc(s.sha256 || '—')}</code><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">原始官方来源 ↗</a></div>`
+    `<div class="source"><span class="badge">${s.status === 'ok' ? '🟢 成功读取' : s.status === 'stale' ? '🟡 暂败 · 保留旧值' : '🔴 暂不可用'}</span><b>${esc(s.id === 'ust_auctions' ? '美国财政部附息国债拍卖（间接投标渠道）' : s.name)}</b>观测期 ${esc(s.period || '—')} · ${esc(s.frequency)}<br>最近成功 ${beijing(s.last_success_at)}<br>最近尝试 ${beijing(s.last_attempt_at)}${s.error ? '<p>' + esc(s.error) + '</p>' : ''}<code>SHA-256 ${esc(s.sha256 || '—')}</code><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">原始官方来源 ↗</a></div>`
   ).join('');
 }
 
@@ -1513,38 +2084,89 @@ $('#toggle-nowcast')?.addEventListener('click', () => {
   if ($('#region')?.value !== 'world') return;
   state.showNowcast = !state.showNowcast;
   renderObserved();
+  syncUrlState();
 });
-$('#region').addEventListener('change', renderObserved);
+$('#region').addEventListener('change', () => {
+  renderObserved();
+  syncUrlState();
+});
 $('#refresh').addEventListener('click', () => sync(true));
 $('#export-observed').addEventListener('click', () => {
   if (!obs) return toast('尚无可导出的观测');
   const cols = ['period', 'total', 'equity', 'bond', 'treasury', 'agency', 'corporate', 'position', 'valuation', 'intensity', 'residual'];
   const out = ['region,' + cols.join(',')];
   for (const k of ['world', 'cn', 'hk']) for (const r of regionData(k)) out.push([k, ...cols.map(c => r[c] ?? '')].join(','));
-  download('\ufeff' + out.join('\r\n'), 'tic-official-net-transactions.csv', 'text/csv;charset=utf-8');
+  download('\ufeff' + out.join('\r\n'), `tic-official-net-transactions-v${RELEASE.ui}.csv`, 'text/csv;charset=utf-8');
 });
 
 $('#reference-link').href = 'https://wbapp-wmbv2t6xmnfyoinbr26r7j.app.workbuddy.host/?sharecode=HASTKAG67H&shareId=80a6844c7a72455b80a8bc7ac9923217';
 
-/* ==================== V2.4 从简 Clarvy · 双模站内 AI 宏观问答控制器 ==================== */
-const AI_ONBOARD_KEY = 'three_flows_clarvy_onboarded_v1';
-const AI_CFG_KEY = 'three_flows_ai_cfg_v1';
-const AI_HIST_KEY = 'three_flows_ai_hist_v1';
+/* ==================== V2.12 从简 AI · 模型可控与 Token 透明流式宏观问答控制器 ==================== */
+const AI_HIST_KEY = 'three_flows_ai_hist_v210';
 
-const AI_PROVIDERS = {
-  custom: { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
-  deepseek: { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
-  siliconflow: { baseUrl: 'https://api.siliconflow.cn/v1', model: 'deepseek-ai/DeepSeek-V3' },
-  openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: 'deepseek/deepseek-chat-v3-0324:free' }
+const AI_PAGE_LABELS = {
+  overview: '01 今日看板',
+  brief: '02 精简汇报版',
+  model: '03 模型工作台',
+  observed: '04 真实资金账',
+  method: '05 原理与说明',
+  guide: '06 看懂本站'
+};
+
+const AI_PAGE_SHORT_SUMMARIES = {
+  overview: '今日看板汇总最新 TIC 实测、近月高频桥接、六项观察条件与日频利差汇率。',
+  brief: '精简汇报页浓缩三层证据（实测/估算/识别边界）与六项观察条件供一屏汇报。',
+  model: '七资产耦合仿真工作台，区分滞留美元现金与实质出池回流的条件演化路径。',
+  observed: '真实资金账展示 TIC 表 1/表 5、托管估值剥离残差与 (n_C, capR) 二维识别相图。',
+  method: '原理与说明页列出高频桥接、托管残差恒等式与七资产动力学方程骨架。',
+  guide: '看懂本站页提供三层证据色标解码、案例拆解与六大误读避坑导读。'
+};
+
+const AI_PAGE_PRESETS = {
+  overview: [
+    { label: '解读证据与缺口', q: '请分别列出当前看板最新实测、近月桥接估算、尚未识别的部分及各自原始来源。' },
+    { label: '查主体交易', q: '最新 TIC 月报中，外国官方与非官方各净买了多少美国长期证券？哪部分不能由托管数据证明？' },
+    { label: '解释桥接估算边界', q: '近月高频桥接估算的 80% 区间是怎么来的？为什么 H.4.1 托管变动不能直接等同于央行抛售？' },
+    { label: '怎样验预测', q: '对照当时封存预测与首次公布值应遵守什么核验规则？没有首发数据时为何不计算准确率？' }
+  ],
+  brief: [
+    { label: '提炼 3 条核心结论', q: '请基于当前一屏汇报页数据，提炼 3 条严格区分「官方实测 / 高频估算 / 识别边界」的汇报要点。' },
+    { label: '核对六项观察条件', q: '当前六项跨境配置观察条件的达标与观察状态说明了什么？为什么它们不等于逆转概率？' },
+    { label: '查主体与存量口径', q: '在向管理层汇报时，如何用两句话讲清「美债名义存量涨跌」与「真金白银净买卖」的区别？' },
+    { label: '说明固定快照溯源', q: '这份精简汇报页的 SHA-256 指纹和封存链接如何保证数据可复算且不随更新漂移？' }
+  ],
+  model: [
+    { label: '解读当前滑块推演', q: '请结合我现在模型工作台的参数设置与四步节点，解读这套情景下资金演化路径的核心驱动力。' },
+    { label: '真回流 vs 滞留美元现金', q: '模型如何区分「卖出美股却囤在美元高息现金（假逆转）」与「真正离开广义美元池回流中国」？' },
+    { label: '外流反哺压力机制', q: '如果调高「美资外流→压力内生反馈（flowFeedback）」或「美元现金需求冲击」，路径会发生什么非线性变化？' },
+    { label: '实测校准边界', q: '点击「用今日实测校准起点」改变了哪些初始条件，又刻意保留了哪些主观远端假设？' }
+  ],
+  observed: [
+    { label: '解读托管估值剥离残差', q: '请结合当前最新一期托管估值剥离残差 ΔH = T_UST + V(D) + R(D)，解读中港单域与中港+比卢广义托管篮子的差异与口径边界。' },
+    { label: '解释二维相图与 capR*', q: '在当前识别参数下，临界中转容量 capR* 和 (n_C, capR) 二维相图说明了什么？为什么单侧实测只能画水平切片线？' },
+    { label: '为何单侧实测不能判向', q: '代入 TIC 表 1 最新实测 n_U（原值不截断）而中国侧缺同口径月度值时，为什么严格结论是「不能判向」？' },
+    { label: '查中美双侧证据账', q: '美国 TIC 证券交易、中国 SAFE 季度组合投资与银行代客涉外收付各自能证明什么，为什么不能直接相减？' }
+  ],
+  method: [
+    { label: '三层证据防误读纪律', q: '请总结本看板严格区分「官方实测 / 高频桥接估算 / 条件情景推演」的三条研究红线。' },
+    { label: '七资产方程核心升级', q: '七资产耦合动力学方程如何通过三角不等式和字典序强售，避免「借道美元现金绕摩擦」与「清零失真」？' },
+    { label: '托管残差恒等式含义', q: '托管估值剥离恒等式 ΔH ≡ T_UST + V(D) + R(D) 中，久期 D 敏感性区间 [3.5, 6.5] 年的作用是什么？' },
+    { label: 'SHA-256 哈希链如何自查', q: '如果我想独立复验本看板的数据快照 SHA-256 哈希链与预测账首发值，应该按什么步骤核对？' }
+  ],
+  guide: [
+    { label: '3 分钟速读重点', q: '我是第一次看资本三流看板，请基于今天的真实数据，用 3 分钟白话带我读懂最关键的 3 个数字。' },
+    { label: '六大高频误读避坑', q: '普通读者看跨境资金新闻时最容易踩哪几个口径误区？请用当前看板数据举例说明。' },
+    { label: '实线与虚线的本质区别', q: '看板里实线圆点和虚线阴影扇形分别代表什么？为什么不能把虚线估算当成已发生的成交？' },
+    { label: '托管变化≠央行卖出', q: '为什么看到中国或外国官方美债托管存量下降时，不能直接下结论说央行在大幅抛售美债？' }
+  ]
 };
 
 const aiState = {
   open: false,
-  mode: 'direct',
   busy: false,
   aborter: null,
-  cfg: { provider: 'deepseek', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat', apiKey: '' },
-  messages: []
+  messages: [],
+  lastActiveCtxMode: 'full'
 };
 
 function renderMdSafe(text) {
@@ -1552,7 +2174,7 @@ function renderMdSafe(text) {
   const codeBlocks = [];
   const withPlaceholders = safe.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, _lang, code) => {
     const idx = codeBlocks.length;
-    codeBlocks.push(`<pre style="margin:6px 0;padding:8px 10px;border-radius:6px;background:rgba(15,23,42,.08);overflow-x:auto;font-size:11px"><code>${code.trim()}</code></pre>`);
+    codeBlocks.push(`<pre style="margin:6px 0;padding:8px 10px;border-radius:6px;background:rgba(15,23,42,.08);overflow-x:auto;max-width:100%;font-size:11px"><code>${code.trim()}</code></pre>`);
     return `@@CODEBLOCK_${idx}@@`;
   });
 
@@ -1583,97 +2205,590 @@ function renderMdSafe(text) {
   return htmlBlocks.join('').replace(/@@CODEBLOCK_(\d+)@@/g, (_, i) => codeBlocks[Number(i)] || '');
 }
 
+function summarizeCustodyResidualBrief() {
+  if (!custodyData?.regions || !custodyData?.baskets) return '';
+  try {
+    const dur = Number(custodyData.default_duration || DEFAULT_DURATION || 5.2);
+    const pickLatest = (obj) => {
+      if (!obj?.series?.length) return null;
+      const decomp = decomposeCustodySeries(obj.series, dur);
+      return decomp.at(-1) || null;
+    };
+    const cnRow = pickLatest(custodyData.regions.cn);
+    const cnhkRow = pickLatest(custodyData.baskets.cnhk);
+    const beluRow = pickLatest(custodyData.baskets.cnhk_belu);
+    const parts = [];
+    if (cnRow) {
+      parts.push(`中国内地(${cnRow.period}): 存量变动 ΔH=${sgn(cnRow.dh, 1)}亿 = 长期美债净买 ${sgn(cnRow.t_ust, 1)}亿 + 久期估值 V(${dur}Y)=${sgn(cnRow.valuation, 1)}亿 + 剥离残差 R=${sgn(cnRow.residual, 1)}亿`);
+    }
+    if (cnhkRow) {
+      parts.push(`中港合计: ΔH=${sgn(cnhkRow.dh, 1)}亿, T_UST=${sgn(cnhkRow.t_ust, 1)}亿, R=${sgn(cnhkRow.residual, 1)}亿`);
+    }
+    if (beluRow) {
+      parts.push(`广义托管篮子(中+港+比+卢): ΔH=${sgn(beluRow.dh, 1)}亿, T_UST=${sgn(beluRow.t_ust, 1)}亿, R=${sgn(beluRow.residual, 1)}亿`);
+    }
+    if (!parts.length) return '';
+    return `- 【V2.8 托管估值剥离残差（D_eff=${dur} 年，ΔH ≡ T_UST + V(D) + R(D)）】：${parts.join('；')}。边界提醒：残差同时包含短期国库券净变动、久期偏离与跨托管地转托管，属于托管重分配异动线索，不直接证明单一主权账户买卖。`;
+  } catch {
+    return '';
+  }
+}
+
+function summarizeIdentPhaseBrief() {
+  try {
+    const calc = identifyIdent(idState);
+    const tip = computeTippingThresholds(idState);
+    const modeLabel = idState.mode === 'observed' ? '真实观测单侧态' : '试算假设情景态';
+    const nUStr = idState.nU === null ? '缺值' : `${fmtSignedExact(idState.nU)}亿`;
+    const nCStr = idState.nC === null ? '缺值（中国侧无可比同频实测）' : `${fmtSignedExact(idState.nC)}亿`;
+    let statusStr = calc.status;
+    if (calc.status === 'observed_missing_nC') {
+      statusStr = '不能判向（二维相图仅绘水平切片线，绝不伪造 n_C 点值）';
+    } else if (calc.status === 'infeasible') {
+      statusStr = '约束不可行（不截断实测值触发通道容量冲突）';
+    } else if (calc.bounds) {
+      statusStr = `可行区间 J_UC ∈ [${fmtSignedExact(calc.bounds.minJ)}, ${fmtSignedExact(calc.bounds.maxJ)}] 亿/月`;
+    }
+    const capParts = [];
+    if (tip?.valid) {
+      if (Number.isFinite(tip.minFeasibleCapR)) capParts.push(`最小可行中转上限 capR_min=${fmtExact(tip.minFeasibleCapR, 2)}亿`);
+      if (Number.isFinite(tip.activeTippingCapR)) capParts.push(`锁向临界上限 capR*=${fmtExact(tip.activeTippingCapR, 2)}亿`);
+    }
+    return `- 【V2.8 二维部分识别与相图边界（${modeLabel}）】：n_U=${nUStr}，n_C=${nCStr}，误差界 ±${fmtExact(idState.tol, 1)}亿，中转容量 capR=${fmtExact(idState.capR, 1)}亿，直连上限 capUC=${fmtExact(idState.capUC, 1)}亿；结论：${statusStr}${capParts.length ? `；反推临界值：${capParts.join('，')}` : ''}。`;
+  } catch {
+    return '';
+  }
+}
+
 function buildAiDataBrief() {
   const lines = [];
+  const pageName = AI_PAGE_LABELS[state.page] || '01 今日看板';
   if (obs?.sources) {
     const ck = evaluateChecklist();
     const pm = periodMeta();
     const dailyDate = obs.sources.us_treasury_yield?.period || obs.sources.ecb_fx?.period || '—';
     const hfDate = obs.nowcast?.latest_auction_date || obs.nowcast?.latest_h41_date || '—';
-    const vix = getMetric('cboe_vix', 'vix')?.value;
-    const worldLast = regionData('world').at(-1);
+    const vix = ck.vix;
+    const worldLast = ck.worldTx;
     const cnLast = regionData('cn').at(-1);
     const hkLast = regionData('hk').at(-1);
-    const holdLast = (obs.sources.tic_holdings?.history || []).at(-1);
+    const holdLast = ck.holdLast;
 
-    lines.push(`[中美资本三流看板 V2.5 实时观测摘要]`);
-    lines.push(`- 数据时点：日频 ${dailyDate} ｜ 周频联储托管/国债拍卖 ${hfDate} ｜ 美国财政部 TIC 月报实测 ${pm.ticPeriod || '—'}`);
-    lines.push(`- 利率与汇率阻力：10Y美债 ${fmt(ck.us10, 2)}%，10Y中债 ${fmt(ck.cn10, 2)}%，中美10Y利差 ${sgn(ck.spreadBp, 1)} bp；美元隔夜 SOFR ${fmt(ck.sofr, 2)}%；USD/CNY 参考价 ${fmt(ck.cnyNow, 4)}；美元六币指数 ${fmt(ck.dxy, 2)}；VIX 波动率 ${fmt(vix, 2)} 点`);
+    lines.push(`[中美资本三流看板 V2.12（观测内核 V${RELEASE.ui} · ${RELEASE.edition}）实时证据与口径边界摘要]`);
+    lines.push(`- 当前浏览页面：${pageName}（Hash: ${location.hash || '#' + state.page}）`);
+    lines.push(`- 快照溯源：生成时间 ${obs.generated_at} ｜ SHA-256 ${snapInfo.sha || '—'} ｜ 模式 ${syncModeText()}`);
+    lines.push(`- 数据时点：日频 ${dailyDate} ｜ 周频联储托管/国债拍卖 ${hfDate} ｜ 美国财政部 TIC 月报已交割实测 ${pm.ticPeriod || '—'}`);
+    lines.push(`- 【第一层 · 官方已交割实测】利率与汇率：10Y美债 ${fmt(ck.us10, 2)}%，10Y中债 ${fmt(ck.cn10, 2)}%，中美10Y名义利差 ${sgn(ck.spreadBp, 1)} bp；美元隔夜 SOFR ${fmt(ck.sofr, 2)}%；USD/CNY 参考价 ${fmt(ck.cnyNow, 4)}；美元六币指数 ${fmt(ck.dxy, 2)}；VIX 波动率 ${fmt(vix, 2)} 点`);
     if (worldLast) {
-      lines.push(`- TIC 月度实测（${worldLast.period}）：全球外资净买入美国长期证券 ${sgn(worldLast.total, 1)} 亿美元（美股 ${sgn(worldLast.equity, 1)} 亿 / 美债 ${sgn(worldLast.bond, 1)} 亿；近12月峰值 ${pm.peakMon} ${sgn(pm.peakVal, 0)} 亿）；内地净交易 ${sgn(cnLast?.total, 1)} 亿，香港 ${sgn(hkLast?.total, 1)} 亿`);
+      lines.push(`- 【第一层 · TIC 表 1 净交易实测（${worldLast.period}）】：全球外国居民净买入美国长期证券 ${sgn(worldLast.total, 2)} 亿美元（原值不截断；其中美股 ${sgn(worldLast.equity, 1)} 亿 / 美国长期债券合计 ${sgn(worldLast.bond, 1)} 亿；近12月峰值 ${pm.peakMon} ${sgn(pm.peakVal, 0)} 亿）；内地首次对手/托管口径净交易 ${sgn(cnLast?.total, 1)} 亿，香港 ${sgn(hkLast?.total, 1)} 亿`);
+    }
+    if (ck.sector) {
+      lines.push(`- 同月主体拆分：外国官方净买卖 ${sgn(ck.sector.official, 2)} 亿美元/月、外国非官方 ${sgn(ck.sector.nonofficial, 2)} 亿美元/月（二者相加严格等于全球总额 ${sgn(ck.sector.total, 2)} 亿；非官方为原表机构分类，不等于套息动机）。`);
     }
     if (holdLast) {
-      lines.push(`- 美债存量结构（${holdLast.period}）：外资合计 ${fmt(holdLast.world, 0)} 亿美元（外国官方储备 ${fmt(holdLast.official, 0)} 亿 / 私人部门 ${fmt(holdLast.private, 0)} 亿；中国内地托管存量 ${fmt(holdLast.cn, 0)} 亿、香港 ${fmt(holdLast.hk, 0)} 亿）`);
+      lines.push(`- 美债存量结构（TIC 表 5 · ${holdLast.period}）：外资合计 ${fmt(holdLast.world, 0)} 亿美元（外国官方持仓 ${fmt(holdLast.official, 0)} 亿 / 非官方持仓 ${fmt(holdLast.private, 0)} 亿；中国内地托管存量 ${fmt(holdLast.cn, 0)} 亿、香港 ${fmt(holdLast.hk, 0)} 亿；存量增减受估值重估影响，不等于净买卖）`);
     }
     if (ck.ncMonths?.length) {
-      const ncStr = ck.ncMonths.map(m => `${m.period}(总净买估算 ${sgn(m.total, 0)}亿, 80%区间[${sgn(m.total_low80, 0)}, ${sgn(m.total_high80, 0)}], 官方美债存量估算 ${fmt(m.official_holdings, 0)}亿, 拍卖间接获配 ${fmt(m.indirect_share, 1)}%, H.4.1托管月变动 ${sgn(m.h41_d_ust, 0)}亿)`).join('；');
-      lines.push(`- 高频桥接估算（${pm.ncRange}）：${ncStr}`);
+      const ncStr = ck.ncMonths.map(m => `${m.period}(总净买估算 ${sgn(m.total, 0)}亿, 80%区间[${sgn(m.total_low80, 0)}, ${sgn(m.total_high80, 0)}], 官方美债存量估算 ${fmt(m.official_holdings, 0)}亿, 拍卖间接获配 ${fmt(m.indirect_share, 1)}%, H.4.1外国官方托管余额变动 ${sgn(m.h41_d_ust, 0)}亿)`).join('；');
+      lines.push(`- 【第二层 · 高频桥接估算（${pm.ncRange}，非已披露交易）】：${ncStr}。红线提醒：联储 H.4.1 仅反映托管余额增加/减少，严禁外推为央行净卖出或缩短久期；拍卖间接投标人是投标渠道而非国籍；LOOCV 历史覆盖率 ≠ 未来首发准确率。`);
     }
-    lines.push(`- 逆转六条件核对进度：已具备 ${ck.okCount}/${ck.totalCount} 项 · 半松动 ${ck.watchCount} 项 · 未达标 ${ck.badCount} 项`);
+    const custodyLine = summarizeCustodyResidualBrief();
+    if (custodyLine) lines.push(custodyLine);
+    const identLine = summarizeIdentPhaseBrief();
+    if (identLine) lines.push(identLine);
+    lines.push(`- 【观察条件标尺】：六项观察条件当前达到 ${ck.okCount}/${ck.totalCount} 项 · 观察中 ${ck.watchCount} 项 · 未达 ${ck.badCount} 项 · 缺数 ${ck.missingCount} 项（研究标尺，非逆转概率）。原表出处：${TIC}`);
   }
   if (ev && state.p) {
     const fmtM = m => m === null ? '36个月内未触发' : `第${m}个月`;
-    lines.push(`- 当前「03 模型工作台」情景参数（预设 ${state.preset}）：远端股票回报差 gapEnd=${state.p.gapEnd}%/年，时间常数 tau=${state.p.tau}月，汇率预期 fx=${state.p.fx}%/年，现金冲击 cashShock=${state.p.cashShock}；推演节点：边际开关 T_S=${fmtM(ev.switch)}，直连翻正 T_flip=${fmtM(ev.flip)}，直连持续确认 T_confirm=${fmtM(ev.confirm)}，广义美元出池确认=${fmtM(ev.broadConfirm)}`);
+    lines.push(`- 【第三层 · 03 模型工作台滑块参数（预设 ${state.preset}，当前查看第 ${state.month} 月）】：gapEnd=${state.p.gapEnd}%/年，tau=${state.p.tau}月，fx=${state.p.fx}%/年，flowFeedback=${state.p.flowFeedback}，ratePass=${state.p.ratePass}，speed=${state.p.speed}，cashShock=${state.p.cashShock}，access=${state.p.access}，confirm=${state.p.confirm}月；推演节点：边际开关 T_S=${fmtM(ev.switch)}，直连翻正 T_flip=${fmtM(ev.flip)}，直连持续确认 T_confirm=${fmtM(ev.confirm)}，广义美元出池确认=${fmtM(ev.broadConfirm)}`);
   }
   return lines.join('\n');
 }
 
+function buildAiDataBriefCompact() {
+  const lines = [];
+  const pageName = AI_PAGE_LABELS[state.page] || '01 今日看板';
+  const pageSummary = AI_PAGE_SHORT_SUMMARIES[state.page] || AI_PAGE_SHORT_SUMMARIES.overview;
+  lines.push(`[资本三流看板 V2.12 精简指标 · ${pageName}] ${pageSummary}`);
+  if (obs?.sources) {
+    const ck = evaluateChecklist();
+    const pm = periodMeta();
+    const dailyDate = obs.sources.us_treasury_yield?.period || obs.sources.ecb_fx?.period || '—';
+    const worldLast = ck.worldTx;
+    if (worldLast) {
+      const secPart = ck.sector ? `（官方 ${sgn(ck.sector.official, 1)} / 非官方 ${sgn(ck.sector.nonofficial, 1)} 亿）` : '';
+      lines.push(`- TIC表1实测(${worldLast.period})：外资净买美国长期证券 ${sgn(worldLast.total, 2)} 亿${secPart}，美股 ${sgn(worldLast.equity, 1)} 亿 / 长债 ${sgn(worldLast.bond, 1)} 亿。`);
+    }
+    const ncLast = ck.ncMonths?.at(-1);
+    if (ncLast) {
+      lines.push(`- 高频桥接(${pm.ncRange}，最新${ncLast.period})：点估 ${sgn(ncLast.total, 0)} 亿，80%区间 [${sgn(ncLast.total_low80, 0)}, ${sgn(ncLast.total_high80, 0)}] 亿，非已披露交易。`);
+    }
+    lines.push(`- 日频市场(${dailyDate})：10Y美债 ${fmt(ck.us10, 2)}% / 中债 ${fmt(ck.cn10, 2)}%（利差 ${sgn(ck.spreadBp, 0)}bp），SOFR ${fmt(ck.sofr, 2)}%，USD/CNY ${fmt(ck.cnyNow, 4)}，VIX ${fmt(ck.vix, 1)}；观察条件达标 ${ck.okCount}/${ck.totalCount}。`);
+  }
+  if (state.page === 'model' && ev && state.p) {
+    const fmtM = m => m === null ? '未触发' : `第${m}月`;
+    lines.push(`- 工作台(${state.preset} 第${state.month}月)：gapEnd=${state.p.gapEnd}%, fx=${state.p.fx}%, T_flip=${fmtM(ev.flip)}, T_confirm=${fmtM(ev.confirm)}。`);
+  }
+  lines.push('- 口径边界：严格区分实测/估算/推演；缺中国侧同口径月度值故双边不能判向；联储托管变动≠央行抛售。');
+  return lines.join('\n');
+}
+
+function getActiveAiDataBrief(mode = loadAiModelPrefs().contextMode) {
+  if (mode === 'none') return '';
+  if (mode === 'compact') return buildAiDataBriefCompact();
+  return buildAiDataBrief();
+}
+
+function getEffectiveAiModel(prefs = loadAiModelPrefs()) {
+  return String(prefs?.model || '').trim();
+}
+
+function formatModelPresetHint(preset) {
+  if (!preset) return '';
+  const base = String(preset.hint || '').trim();
+  if (Number.isFinite(preset.inPerK) && Number.isFinite(preset.outPerK) && !base.includes('积分')) {
+    return `${base} · 费率：入 ${preset.inPerK.toFixed(4)} / 出 ${preset.outPerK.toFixed(4)} 积分/ktok`;
+  }
+  return base;
+}
+
+function renderAiModelSelect() {
+  const sel = $('#ai-model-select');
+  const hintEl = $('#ai-model-hint');
+  const authBadge = $('#ai-auth-badge');
+  const prefs = loadAiModelPrefs();
+  const activeModel = getEffectiveAiModel(prefs);
+
+  if (authBadge) {
+    const badgeTxt = activeModel || '自动调度';
+    authBadge.textContent = badgeTxt;
+    authBadge.title = activeModel ? `当前指定模型：${activeModel}` : '由平台默认路由自动调度';
+  }
+
+  if (!sel) return;
+  const presets = Array.isArray(PLATFORM_MODEL_PRESETS) ? PLATFORM_MODEL_PRESETS : [];
+  const autoPreset = presets.find(p => p.tier === 'auto') || {
+    id: '',
+    label: '自动调度（平台默认路由）',
+    hint: '由从简平台自动路由当前可用模型；想控本建议优先选下方省费档或 Gemini 4 深度档'
+  };
+  const ecoPresets = presets.filter(p => p.tier === 'eco' || p.tier === 'balanced');
+  const deepPresets = presets.filter(p => p.tier === 'deep');
+  const presetIds = new Set(presets.map(p => String(p.id || '').trim()));
+
+  const extraMap = new Map();
+  for (const rawId of (prefs.recentModels || [])) {
+    const id = String(rawId || '').trim();
+    if (!id || id === 'gpt-6.2-astra' || presetIds.has(id) || extraMap.has(id)) continue;
+    extraMap.set(id, id);
+  }
+  if (activeModel && !presetIds.has(activeModel) && !extraMap.has(activeModel)) {
+    extraMap.set(activeModel, activeModel);
+  }
+
+  let html = `<option value="">${esc(autoPreset.label)}</option>`;
+  if (ecoPresets.length) {
+    html += `<optgroup label="省费 / 轻量档（≤0.5x，推荐日常）">${ecoPresets.map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('')}</optgroup>`;
+  }
+  if (deepPresets.length) {
+    html += `<optgroup label="深度研究档 · Gemini 4 优先（1.4x–2.7x）">${deepPresets.map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('')}</optgroup>`;
+  }
+  if (extraMap.size) {
+    html += `<optgroup label="最近实测可用 / 自定义">${[...extraMap.entries()].map(([id, lbl]) => `<option value="${esc(id)}">${esc(lbl)}</option>`).join('')}</optgroup>`;
+  }
+  html += `<option value="__custom__">自定义模型 ID…</option>`;
+
+  sel.innerHTML = html;
+  sel.value = activeModel || '';
+  if (sel.value !== (activeModel || '')) sel.value = '';
+
+  if (hintEl) {
+    const matchedPreset = presets.find(p => p.id === activeModel);
+    if (matchedPreset) {
+      hintEl.textContent = formatModelPresetHint(matchedPreset) || autoPreset.hint || '';
+    } else if (activeModel) {
+      hintEl.textContent = `当前自定义模型：${activeModel}（${prefs.allowAutoFallback ? '不可用时自动回落平台默认' : '不可用时暂停发送以防意外走高价模型'}）`;
+    } else {
+      hintEl.textContent = formatModelPresetHint(autoPreset) || '由从简平台自动路由当前可用模型';
+    }
+  }
+}
+
+function renderAiUsageBar() {
+  const stats = loadAiUsageStats();
+  const totalEl = $('#ai-usage-total');
+  const promptEl = $('#ai-usage-prompt');
+  const compEl = $('#ai-usage-completion');
+  const reqsEl = $('#ai-usage-reqs');
+  const extraEl = $('#ai-usage-extra');
+  const badgeEl = $('#ai-usage-source-badge');
+
+  if (totalEl) totalEl.textContent = formatTokenCount(stats.totalTokens || 0);
+  if (promptEl) promptEl.textContent = formatTokenCount(stats.promptTokens || 0);
+  if (compEl) compEl.textContent = formatTokenCount(stats.completionTokens || 0);
+  if (reqsEl) reqsEl.textContent = String(stats.requests || 0);
+
+  if (extraEl) {
+    const extras = [];
+    if (stats.reasoningTokens > 0) extras.push(`思考 ${formatTokenCount(stats.reasoningTokens)}`);
+    if (stats.cachedTokens > 0) extras.push(`缓存 ${formatTokenCount(stats.cachedTokens)}`);
+    if (extras.length) {
+      extraEl.textContent = `(${extras.join(' · ')})`;
+      extraEl.hidden = false;
+    } else {
+      extraEl.textContent = '';
+      extraEl.hidden = true;
+    }
+  }
+
+  if (badgeEl) {
+    badgeEl.classList.remove('is-empty', 'is-api', 'is-est');
+    if (!stats.requests) {
+      badgeEl.textContent = '尚无记录';
+      badgeEl.classList.add('is-empty');
+    } else if (stats.estimatedCount > 0) {
+      badgeEl.textContent = '含本地估算';
+      badgeEl.classList.add('is-est');
+    } else {
+      badgeEl.textContent = 'API 实报';
+      badgeEl.classList.add('is-api');
+    }
+  }
+}
+
+function getAiHistoryForRequest(turns = loadAiModelPrefs().historyTurns) {
+  const maxTurns = Number(turns) || 0;
+  if (maxTurns <= 0) return [];
+  const valid = [];
+  const msgs = aiState.messages;
+  for (let i = 0; i < msgs.length; i++) {
+    const m = msgs[i];
+    if (!m || (m.role !== 'user' && m.role !== 'assistant')) continue;
+    if (m.streaming || m.isError || m.offerLogin || m.offerReauth || m.modelRejected || m.lengthTruncated) continue;
+    if (!String(m.content || '').trim()) continue;
+    if (m.role === 'user') {
+      const next = msgs[i + 1];
+      if (next && next.role === 'assistant' && (next.streaming || next.isError || next.offerLogin || next.offerReauth || next.modelRejected || next.lengthTruncated)) {
+        continue;
+      }
+    }
+    valid.push({ role: m.role, content: m.content });
+  }
+  return valid.slice(-(maxTurns * 2));
+}
+
+function buildAiSystemPrompt(mode = loadAiModelPrefs().contextMode) {
+  const ctxBrief = getActiveAiDataBrief(mode);
+  return [
+    `你是「中美资本三流看板 V2.12（观测内核 V${RELEASE.ui} · ${RELEASE.edition}）」（由从简 Clarvy · claudeai.chat 原生驱动）的宏观与跨境资本研究助手。`,
+    '回答纪律：优先直接输出结构化中文结论，避免冗长内部推演耗尽输出上限。逐个标明来源、观测期和事实/代理/假设。历史留一覆盖率不是未来准确率。缺少可比对手方时明确未识别（不能判向），严禁把联储托管余额下降等同于央行出售或缩短久期。',
+    '1. 严格区分三层口径：「官方已交割实测（美国财政部 TIC 表1/表5、日频收益率、SOFR、ECB 汇率、VIX）」、「高频桥接估算（美联储 H.4.1 周度外国官方托管 + 国债拍卖间接投标桥接的近月 80% 预测区间）」与「七资产守恒动力学条件情景推演」，绝不混同。',
+    '2. 托管估值剥离残差 R(D) 同时包含短期国库券净变动、久期偏离与跨托管地转托管，属于托管重分配异动线索而非单一主权账户买卖证据；单侧实测态（n_C 缺值）不得编造中国侧点值。',
+    '3. 用简洁、结构化中文作答，关键数字标明时间与单位；结尾简短注明“仅供宏观机制研究交流，不构成投资建议”。',
+    ctxBrief ? `\n以下是用户当前看板实时加载的数据快照与工作台状态：\n${ctxBrief}` : ''
+  ].filter(Boolean).join('\n');
+}
+
+function updateAiPreflightTokens() {
+  const el = $('#ai-preflight-tok');
+  if (!el) return;
+  try {
+    const prefs = loadAiModelPrefs();
+    const mode = prefs.contextMode || 'full';
+    const sysPrompt = buildAiSystemPrompt(mode);
+    const hist = getAiHistoryForRequest(prefs.historyTurns);
+    const q = String($('#ai-input')?.value || '').trim();
+    const allMsgs = [
+      { role: 'system', content: sysPrompt },
+      ...hist,
+      ...(q ? [{ role: 'user', content: q }] : [])
+    ];
+    const totalEst = estimateMessagesTokens(allMsgs);
+    const ctxBrief = getActiveAiDataBrief(mode);
+    const ctxEst = ctxBrief ? estimateTextTokens(ctxBrief) : 0;
+    const histEst = hist.length ? estimateMessagesTokens(hist) : 0;
+    const qEst = q ? estimateMessagesTokens([{ role: 'user', content: q }]) : 0;
+    el.textContent = `预计本次输入 ≈ ${formatTokenCount(totalEst)} tok（看板约 ${formatTokenCount(ctxEst)} · 历史约 ${formatTokenCount(histEst)} · 提问约 ${formatTokenCount(qEst)}）`;
+  } catch { /* ignore */ }
+}
+
+function syncAiCostControlsUI() {
+  const prefs = loadAiModelPrefs();
+  const mode = prefs.contextMode || 'full';
+  if (mode === 'full' || mode === 'compact') {
+    aiState.lastActiveCtxMode = mode;
+  }
+  const ctxModeEl = $('#ai-ctx-mode');
+  const histEl = $('#ai-history-turns');
+  const maxTokEl = $('#ai-max-tokens');
+  const fbEl = $('#ai-allow-fallback');
+  const incEl = $('#ai-include-ctx');
+  const costSumEl = $('#ai-cost-summary');
+
+  const rawMaxTok = Number(prefs.maxTokens) || 0;
+  const validMaxToks = new Set([0, 1024, 2048, 4096, 8192]);
+  const uiMaxTok = validMaxToks.has(rawMaxTok) ? rawMaxTok : 0;
+
+  if (ctxModeEl) ctxModeEl.value = mode;
+  if (histEl) histEl.value = String(prefs.historyTurns ?? 4);
+  if (maxTokEl) maxTokEl.value = String(uiMaxTok);
+  if (fbEl) fbEl.checked = Boolean(prefs.allowAutoFallback);
+  if (incEl) incEl.checked = mode !== 'none';
+
+  if (costSumEl) {
+    const defaultTok = Number(DEFAULT_MAX_TOKENS) || 4096;
+    const ctxLabel = mode === 'compact' ? '精简数据' : mode === 'none' ? '不挂看板' : '完整数据';
+    const histLabel = `${prefs.historyTurns ?? 4}轮历史`;
+    const maxLabel = rawMaxTok > 0 ? `≤${rawMaxTok} tok` : `自动${defaultTok}`;
+    const fbLabel = prefs.allowAutoFallback ? '允许自动回落' : '禁自动回落';
+    costSumEl.textContent = `成本控制：${ctxLabel} · ${histLabel} · ${maxLabel} · ${fbLabel}`;
+  }
+
+  renderAiModelSelect();
+  refreshAiContextPreview();
+}
+
 function refreshAiContextPreview() {
+  const prefs = loadAiModelPrefs();
+  const mode = prefs.contextMode || 'full';
   const el = $('#ai-ctx-preview');
-  if (el) el.textContent = buildAiDataBrief() || '正在等待观测快照加载…';
+  if (el) {
+    if (mode === 'none') {
+      el.textContent = '已选择「不挂载看板（仅提问）」：本次请求不注入看板数据底稿，仅发送研究纪律与您的提问。';
+    } else {
+      el.textContent = getActiveAiDataBrief(mode) || '正在等待观测快照加载…';
+    }
+  }
+  const sum = $('#ai-ctx-summary');
+  if (sum) {
+    const pageLabel = AI_PAGE_LABELS[state.page] || '01 今日看板';
+    if (mode === 'none') {
+      sum.textContent = '未挂载看板数据（仅提问模式，勾选可恢复挂载）';
+    } else if (mode === 'compact') {
+      sum.textContent = `已挂载「${pageLabel}」精简核心指标（约省 60% 输入 Token）`;
+    } else {
+      sum.textContent = `已挂载「${pageLabel}」完整数据：9 路实测 · 桥接估算 · 托管残差 · 二维相图 · 模型参数`;
+    }
+  }
+  updateAiPreflightTokens();
+}
+
+function renderAiPresetsForPage() {
+  const box = $('#ai-presets');
+  if (!box) return;
+  const list = AI_PAGE_PRESETS[state.page] || AI_PAGE_PRESETS.overview;
+  box.innerHTML = list.map(item =>
+    `<button type="button" data-q="${esc(item.q)}">${esc(item.label)}</button>`
+  ).join('');
 }
 
 function saveAiHistory() {
   try {
-    localStorage.setItem(AI_HIST_KEY, JSON.stringify(aiState.messages.slice(-16)));
+    const sanitized = aiState.messages.slice(-16).map(m => {
+      const copy = { ...m };
+      delete copy.streaming;
+      delete copy.statusText;
+      if (typeof copy.reasoning === 'string' && copy.reasoning.length > 4000) {
+        copy.reasoning = copy.reasoning.slice(0, 4000) + '…';
+      }
+      return copy;
+    });
+    localStorage.setItem(AI_HIST_KEY, JSON.stringify(sanitized));
   } catch { /* ignore quota */ }
+}
+
+function showAiAuthExpired(msg) {
+  const box = $('#ai-auth-expired');
+  const txt = $('#ai-auth-expired-msg');
+  if (txt && msg) txt.textContent = msg;
+  if (box) box.hidden = false;
+}
+
+function hideAiAuthExpired() {
+  const box = $('#ai-auth-expired');
+  if (box) box.hidden = true;
+}
+
+function syncAiAuthUI() {
+  const st = getAiStatus();
+  const prefs = loadAiModelPrefs();
+  const effectiveModel = getEffectiveAiModel(prefs);
+  const authCard = $('#ai-auth-card');
+  const authStrip = $('#ai-auth-strip');
+  const authUser = $('#ai-auth-user');
+  const authBadge = $('#ai-auth-badge');
+  const logoutBtn = $('#ai-logout-btn');
+  const topBtn = $('#open-ai-btn');
+  const rememberSsoEl = $('#ai-sso-remember');
+
+  if (rememberSsoEl) rememberSsoEl.checked = Boolean(st.rememberSso ?? getPlatformSsoRemember());
+
+  if (st.ready || st.mode === 'sso') {
+    if (authCard) authCard.hidden = true;
+    if (authStrip) authStrip.hidden = false;
+    if (authUser) authUser.textContent = `从简已授权 · ${st.userDisplayName || '从简账号'}`;
+    if (authBadge) {
+      authBadge.textContent = effectiveModel || '自动调度';
+      authBadge.title = effectiveModel ? `当前指定模型：${effectiveModel}` : '平台自动调度';
+    }
+    if (logoutBtn) logoutBtn.textContent = '退出授权';
+    if (topBtn) {
+      topBtn.classList.add('ai-connected');
+      topBtn.title = `已连接从简账号（${st.userDisplayName || '从简账号'}），点击打开流式问答抽屉`;
+    }
+  } else {
+    if (authCard) authCard.hidden = false;
+    if (authStrip) authStrip.hidden = true;
+    if (topBtn) {
+      topBtn.classList.remove('ai-connected');
+      topBtn.title = '打开从简 AI 宏观问答抽屉（一键登录从简，支持模型选择、省费控制与实时 Token 统计）';
+    }
+  }
+}
+
+function triggerPlatformSsoLogin() {
+  const rememberEl = $('#ai-sso-remember');
+  if (rememberEl) setPlatformSsoRemember(rememberEl.checked);
+  const currentHash = location.hash || `#${state.page}`;
+  startPlatformOAuthLogin({ returnHash: currentHash, reopenDrawer: true }).catch(err => {
+    toast(`无法发起一键授权：${err?.message || '请稍后重试'}`);
+  });
+}
+
+function renderAiMsgUsageHtml(m) {
+  if (m.role !== 'assistant' || m.streaming || !m.usage) return '';
+  const u = m.usage;
+  const parts = [];
+  const modelName = m.actualModel || m.modelLabel || '自动调度';
+  parts.push(`<span class="ai-u-model">${esc(modelName)}</span>`);
+  const tokParts = [
+    `入 ${formatTokenCount(u.promptTokens || 0)}`,
+    `出 ${formatTokenCount(u.completionTokens || 0)}`,
+    `合 ${formatTokenCount(u.totalTokens || 0)}`
+  ];
+  if (u.reasoningTokens > 0) tokParts.push(`思考 ${formatTokenCount(u.reasoningTokens)}`);
+  if (u.cachedTokens > 0) tokParts.push(`缓存 ${formatTokenCount(u.cachedTokens)}`);
+  parts.push(`<span>${esc(tokParts.join(' · '))}</span>`);
+  const isApi = u.source === 'api';
+  parts.push(`<span class="ai-u-tag ${isApi ? 'is-api' : 'is-est'}">${isApi ? '[API 实报]' : '[本地估算]'}</span>`);
+  if (Number.isFinite(u.elapsedMs) && u.elapsedMs > 0) {
+    parts.push(`<span>${(u.elapsedMs / 1000).toFixed(1)}s</span>`);
+  }
+  if (m.boostedMaxTokens) {
+    parts.push(`<span class="ai-u-tag is-note">已自动放宽至 ${esc(m.boostedMaxTokens)} tok</span>`);
+  } else if (m.recoveredFromEmptyStream) {
+    parts.push(`<span class="ai-u-tag is-note">已自动重连恢复</span>`);
+  }
+  if (m.fellBackFrom) {
+    parts.push(`<span class="ai-u-tag is-note">由 ${esc(m.fellBackFrom)} 回落</span>`);
+  }
+  return `<div class="ai-msg-usage">${parts.join('')}</div>`;
 }
 
 function renderAiMessages() {
   const box = $('#ai-messages');
   if (!box) return;
   if (!aiState.messages.length) {
+    const st = getAiStatus();
+    const statusHint = st.ready
+      ? '您已就绪！可在上方自由切换模型与省费档位，点击快捷问题或直接输入即可<b>流式实时解读</b>。'
+      : '点击上方<b>「一键登录从简」</b>即可免填 API Key 免费流式追问；也可先在上方选择模型（轻量档 / Gemini 4 深度档）与省费档位。';
     box.innerHTML = `
       <div class="ai-msg assistant">
-        <div class="ai-msg-meta"><span>✦ 从简 Clarvy 宏观研究助手</span><span>实时挂载 V2.4</span></div>
+        <div class="ai-msg-meta"><span>✦ 从简 AI 宏观研究助手</span><span>V2.12 · 实时挂载</span></div>
         <div class="ai-msg-body">
-          <p>您好！我已经挂载当前看板的 <b>9 路官方实测、美联储周报+美债拍卖高频估算</b> 及您的 <b>工作台情景参数</b>。</p>
-          <p>您可以直接点击上方<b>快捷追问词</b>，或在下方输入任何问题。严格区分「官方实测 / 高频估算 / 条件推演」，所有结论仅供宏观机制交流，不构成投资建议。</p>
+          <p>您好！已自动挂载当期 <b>9 路官方实测、高频桥接估算、V2.8 托管残差与二维相图边界</b> 及您的 <b>工作台滑块参数</b>。</p>
+          <p>${statusHint}</p>
         </div>
       </div>`;
     return;
   }
+  const boostTok = Number(RETRY_BOOST_MAX_TOKENS) || 8192;
   box.innerHTML = aiState.messages.map((m, idx) => {
     const roleLabel = m.role === 'user' ? '我的提问' : `✦ ${esc(m.modelLabel || '从简 AI 助手')}`;
-    const fallbackBtn = m.offerJump && m.sourceQuestion
-      ? `<button type="button" class="ai-fallback-jump" data-jump-q="${esc(m.sourceQuestion)}">↗ 一键改用免 Key 模式打包跳往 claudeai.chat 作答</button>`
+    const streamingAttr = m.streaming ? ' data-streaming="1"' : '';
+    const statusHtml = m.streaming
+      ? `<div class="ai-stream-status"${m.statusText ? '' : ' hidden'}>${esc(m.statusText || '')}</div>`
       : '';
+    const reasoningText = String(m.reasoning || '');
+    const reasoningHtml = m.streaming
+      ? `<details class="ai-reasoning-box"${reasoningText ? '' : ' hidden'}><summary>查看思考过程（${reasoningText.length} 字）</summary><div class="ai-reasoning-content">${esc(reasoningText)}</div></details>`
+      : (reasoningText
+          ? `<details class="ai-reasoning-box"><summary>查看思考过程（${reasoningText.length} 字）</summary><div class="ai-reasoning-content">${esc(reasoningText)}</div></details>`
+          : '');
+    const actions = [];
+    const retryQAttr = esc(m.sourceQuestion || '');
+    if (m.lengthTruncated) {
+      actions.push(`<button type="button" class="ai-inline-cta" data-ai-action="retry-boost" data-retry-q="${retryQAttr}">⚡ 放宽上限 (${boostTok} tok) 重试</button>`);
+      actions.push(`<button type="button" class="ai-secondary-cta" data-ai-action="retry-eco" data-retry-q="${retryQAttr}">⚡ 切 DeepSeek 轻量快模型重试</button>`);
+    } else if (m.modelRejected) {
+      actions.push(`<button type="button" class="ai-inline-cta" data-ai-action="retry-auto" data-retry-q="${retryQAttr}">⚡ 改用平台自动调度重试</button>`);
+      actions.push(`<button type="button" class="ai-secondary-cta" data-ai-action="retry-eco" data-retry-q="${retryQAttr}">⚡ 切 DeepSeek 轻量档重试</button>`);
+    } else if (m.offerReauth || m.authExpired) {
+      actions.push(`<button type="button" class="ai-inline-cta" data-ai-action="reauth">✦ 一键重新授权</button>`);
+    } else if (m.offerLogin) {
+      actions.push(`<button type="button" class="ai-inline-cta" data-ai-action="login">✦ 一键登录从简（免费）</button>`);
+    } else if (m.offerRetry || (m.isError && m.sourceQuestion)) {
+      actions.push(`<button type="button" class="ai-inline-cta" data-ai-action="retry-same" data-retry-q="${retryQAttr}">↻ 重新发送</button>`);
+      actions.push(`<button type="button" class="ai-secondary-cta" data-ai-action="retry-eco" data-retry-q="${retryQAttr}">⚡ 切轻量快模型重试</button>`);
+    }
+    const actionsHtml = actions.length ? `<div class="ai-msg-actions">${actions.join('')}</div>` : '';
+    const usageHtml = renderAiMsgUsageHtml(m);
+    const diagHtml = (!m.streaming && m.diagnostics)
+      ? `<details class="ai-diag-box"><summary>查看技术诊断</summary><pre>${esc(JSON.stringify(m.diagnostics, null, 2))}</pre></details>`
+      : '';
+    const bodyContent = m.role === 'user'
+      ? `<p>${esc(m.content).replace(/\n/g, '<br>')}</p>`
+      : (m.content ? renderMdSafe(m.content) : '');
     return `
-      <div class="ai-msg ${m.role === 'user' ? 'user' : 'assistant'}" data-msg-idx="${idx}">
+      <div class="ai-msg ${m.role === 'user' ? 'user' : 'assistant'}" data-msg-idx="${idx}"${streamingAttr}>
         <div class="ai-msg-meta"><span>${roleLabel}</span><span>${esc(m.time || '')}</span></div>
-        <div class="ai-msg-body">${m.role === 'user' ? `<p>${esc(m.content).replace(/\n/g, '<br>')}</p>` : renderMdSafe(m.content)}${fallbackBtn}</div>
+        ${statusHtml}${reasoningHtml}
+        <div class="ai-msg-body">${bodyContent}</div>
+        ${actionsHtml}${usageHtml}${diagHtml}
       </div>`;
   }).join('');
-  box.querySelectorAll('[data-jump-q]').forEach(btn => {
-    btn.addEventListener('click', () => jumpToClarvyWithQuestion(btn.dataset.jumpQ));
-  });
-  box.scrollTop = box.scrollHeight;
+  const scroller = $('#ai-drawer-body');
+  if (scroller) scroller.scrollTop = scroller.scrollHeight;
 }
 
-function updateAiModeUI() {
-  const hasKey = Boolean(aiState.cfg.apiKey?.trim());
-  $('#ai-tab-direct')?.classList.toggle('active', aiState.mode === 'direct');
-  $('#ai-tab-jump')?.classList.toggle('active', aiState.mode === 'jump');
-  const statusEl = $('#ai-cfg-status');
-  if (statusEl) {
-    statusEl.textContent = hasKey ? `✓ 已配置 · ${aiState.cfg.model || '兼容模型'}` : '未保存密钥';
-    statusEl.classList.toggle('ready', hasKey);
+function updateStreamingBubble(assistantMsg) {
+  const el = $('#ai-messages .ai-msg[data-streaming="1"]');
+  if (!el) {
+    renderAiMessages();
+    return;
   }
-  const sendBtn = $('#ai-send-btn');
-  if (sendBtn) {
-    sendBtn.textContent = aiState.mode === 'direct'
-      ? (hasKey ? '⚡ 发送（站内流式作答）' : '⚡ 发送提问')
-      : '↗ 复制实时数据并跳往从简 Clarvy';
+  const scroller = $('#ai-drawer-body');
+  const nearBottom = !scroller || (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 100);
+
+  const statusEl = el.querySelector('.ai-stream-status');
+  if (statusEl) {
+    const stText = String(assistantMsg.statusText || '');
+    statusEl.textContent = stText;
+    statusEl.hidden = !stText;
+  }
+
+  const rBox = el.querySelector('.ai-reasoning-box');
+  if (rBox) {
+    const rText = String(assistantMsg.reasoning || '');
+    if (rText) {
+      rBox.hidden = false;
+      const sumEl = rBox.querySelector('summary');
+      const contentEl = rBox.querySelector('.ai-reasoning-content');
+      if (sumEl) sumEl.textContent = `查看思考过程（${rText.length} 字）`;
+      if (contentEl) contentEl.textContent = rText;
+    } else {
+      rBox.hidden = true;
+    }
+  }
+
+  const bodyEl = el.querySelector('.ai-msg-body');
+  if (bodyEl) {
+    bodyEl.innerHTML = assistantMsg.content ? renderMdSafe(assistantMsg.content) : '';
+  }
+
+  if (scroller && nearBottom) {
+    scroller.scrollTop = scroller.scrollHeight;
   }
 }
 
@@ -1697,75 +2812,47 @@ async function copyTextSafe(text) {
   }
 }
 
-async function jumpToClarvyWithQuestion(questionText) {
-  const includeCtx = $('#ai-include-ctx')?.checked !== false;
-  const ctx = includeCtx ? buildAiDataBrief() : '';
-  const fullPrompt = ctx
-    ? `${ctx}\n\n━━━━━━━━━━━━\n【请基于以上最新官方实测、高频桥接与模型状态回答（严格区分实测/估算/推演，附非投资建议说明）】：\n${questionText}`
-    : questionText;
-
-  const copied = await copyTextSafe(fullPrompt);
+async function sendAiQuestion(questionText, { overrideModel = null, overrideMaxTokens = null } = {}) {
+  const status = getAiStatus();
   const nowStr = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
-  aiState.messages.push(
-    { role: 'user', content: questionText, time: nowStr },
-    {
-      role: 'assistant',
-      modelLabel: '从简 Clarvy 联动回执',
-      time: nowStr,
-      content: `${copied ? '**✓ 已将「您的问题 ＋ 当期 9 源实时数据底稿」复制到剪贴板**' : '**已为您打包好提问与实时数据底稿**'}，并正在打开 **从简 Clarvy（claudeai.chat）**。\n\n进入对话页后直接 **粘贴（Ctrl+V / 长按粘贴）并发送**，即可调用本平台 24 款大模型（新注册账号每月赠 300 免费积分）获取完整深度解答。`
-    }
-  );
-  saveAiHistory();
-  renderAiMessages();
-  toast(copied ? '已复制完整提问与实时数据，正在打开 claudeai.chat…' : '正在打开 claudeai.chat…');
-  window.open('https://claudeai.chat', '_blank', 'noopener,noreferrer');
-}
 
-async function sendDirectChat(questionText) {
-  const cfg = aiState.cfg;
-  if (!cfg.apiKey?.trim()) {
-    const cfgBox = $('#ai-config-box');
-    if (cfgBox) cfgBox.hidden = false;
-    $('#ai-api-key')?.focus();
-    const nowStr = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+  if (!status.ready) {
     aiState.messages.push(
       { role: 'user', content: questionText, time: nowStr },
       {
         role: 'assistant',
-        modelLabel: '配置提示',
+        modelLabel: '一键授权引导',
         time: nowStr,
+        isError: true,
+        offerLogin: true,
         sourceQuestion: questionText,
-        offerJump: true,
-        content: '检测到您尚未保存站内直连 **API Key**。\n\n- **若您已有兼容 API Key**：请在上方展开的「接口设置」中粘贴保存一次，后续每次即可直接在看板内流式多轮问答；\n- **若您使用的是从简 Clarvy 普通免费积分账号（暂无 API Key）**：直接点下方按钮，一键带完整实时数据跳往本平台免费作答。'
+        content: '只需点一下 **「一键登录从简」**，即可直接用本人从简免费额度（每月 300 积分起）在站内流式作答。'
       }
     );
     saveAiHistory();
     renderAiMessages();
+    updateAiPreflightTokens();
     return;
   }
 
-  const baseUrl = (cfg.baseUrl || 'https://api.deepseek.com/v1').trim().replace(/\/+$/, '');
-  const endpoint = baseUrl.endsWith('/chat/completions') ? baseUrl : `${baseUrl}/chat/completions`;
-  const model = (cfg.model || 'deepseek-chat').trim();
-  const includeCtx = $('#ai-include-ctx')?.checked !== false;
+  const prefs = loadAiModelPrefs();
+  const requestedModel = overrideModel !== null ? String(overrideModel).trim() : getEffectiveAiModel(prefs);
+  const effectiveMaxTokens = overrideMaxTokens !== null && Number(overrideMaxTokens) > 0
+    ? Math.floor(Number(overrideMaxTokens))
+    : (Number(prefs.maxTokens) || 0);
+  const sysPrompt = buildAiSystemPrompt(prefs.contextMode || 'full');
+  const historyTurns = getAiHistoryForRequest(prefs.historyTurns);
 
-  const sysPrompt = [
-    '你是「中美资本三流看板 V2.4」（由从简 Clarvy · claudeai.chat 同源构建）的内置宏观与跨境资本研究助手。',
-    '回答纪律：',
-    '1. 严格区分三层口径：「官方已交割实测（如美国财政部 TIC 表1/表5、日频收益率、SOFR、ECB 汇率、VIX）」、「高频桥接估算（美联储 H.4.1 周度外国官方托管 + 国债拍卖间接投标桥接的近月 80% 预测区间）」与「七资产守恒动力学条件情景推演」，绝不混同。',
-    '2. 美联储 H.4.1 与美债拍卖不披露分国别明细，严禁编造中国内地或香港尚未披露月份的单月净买卖点估计。',
-    '3. 用简洁、结构化中文作答，关键数字标明时间与单位；结尾简短注明“仅供宏观机制研究交流，不构成投资建议”。',
-    includeCtx ? `\n以下是用户当前看板实时加载的数据快照与工作台状态：\n${buildAiDataBrief()}` : ''
-  ].filter(Boolean).join('\n');
-
-  const historyTurns = aiState.messages
-    .filter(m => (m.role === 'user' || m.role === 'assistant') && !m.offerJump && m.modelLabel !== '从简 Clarvy 联动回执' && m.modelLabel !== '配置提示')
-    .slice(-8)
-    .map(m => ({ role: m.role, content: m.content }));
-
-  const nowStr = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
   aiState.messages.push({ role: 'user', content: questionText, time: nowStr });
-  const assistantMsg = { role: 'assistant', modelLabel: model, time: nowStr, content: '正在思考并读取看板实时指标…' };
+  const assistantMsg = {
+    role: 'assistant',
+    modelLabel: `从简 AI · ${requestedModel || '自动调度'}`,
+    time: nowStr,
+    streaming: true,
+    statusText: '正在连接从简 AI 并准备看板上下文…',
+    reasoning: '',
+    content: ''
+  };
   aiState.messages.push(assistantMsg);
   renderAiMessages();
 
@@ -1773,74 +2860,126 @@ async function sendDirectChat(questionText) {
   aiState.aborter = new AbortController();
   $('#ai-send-btn').disabled = true;
   $('#ai-stop-btn').hidden = false;
+  hideAiAuthExpired();
+
+  let rafPending = false;
+  const schedulePatch = () => {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => {
+      rafPending = false;
+      updateStreamingBubble(assistantMsg);
+    });
+  };
 
   try {
-    const resp = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${cfg.apiKey.trim()}`
+    const res = await streamClarvyChat({
+      systemPrompt: sysPrompt,
+      historyMessages: historyTurns,
+      userMessage: questionText,
+      model: requestedModel,
+      allowAutoFallback: Boolean(prefs.allowAutoFallback),
+      maxTokens: effectiveMaxTokens,
+      temperature: 0.35,
+      signal: aiState.aborter.signal,
+      onStatus: (msg) => {
+        assistantMsg.statusText = String(msg || '');
+        schedulePatch();
       },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: 'system', content: sysPrompt }, ...historyTurns, { role: 'user', content: questionText }],
-        temperature: 0.35,
-        stream: true
-      }),
-      signal: aiState.aborter.signal
+      onReasoning: (_rDelta, rAcc) => {
+        assistantMsg.reasoning = rAcc;
+        if (!assistantMsg.content) {
+          assistantMsg.statusText = '模型思考中…';
+        }
+        schedulePatch();
+      },
+      onDelta: (_delta, acc) => {
+        assistantMsg.content = acc;
+        assistantMsg.statusText = '';
+        schedulePatch();
+      }
     });
 
-    if (!resp.ok) {
-      const errBody = await resp.text().catch(() => '');
-      throw new Error(`HTTP ${resp.status}${errBody ? ': ' + errBody.slice(0, 180) : ''}`);
-    }
+    assistantMsg.streaming = false;
+    assistantMsg.statusText = '';
 
-    const ctype = resp.headers.get('content-type') || '';
-    if (ctype.includes('text/event-stream') && resp.body) {
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder('utf-8');
-      let buf = '';
-      let acc = '';
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += decoder.decode(value, { stream: true });
-        const lines = buf.split('\n');
-        buf = lines.pop() || '';
-        for (const rawLine of lines) {
-          const line = rawLine.trim();
-          if (!line.startsWith('data:')) continue;
-          const payload = line.slice(5).trim();
-          if (!payload || payload === '[DONE]') continue;
-          try {
-            const j = JSON.parse(payload);
-            const delta = j.choices?.[0]?.delta?.content ?? j.choices?.[0]?.delta?.reasoning_content ?? '';
-            if (delta) {
-              acc += delta;
-              assistantMsg.content = acc;
-              renderAiMessages();
-            }
-          } catch { /* partial chunk */ }
-        }
+    if (res.ok) {
+      assistantMsg.content = res.text;
+      if (res.reasoning) assistantMsg.reasoning = res.reasoning;
+      const hitModel = String(res.model || requestedModel || '自动调度').trim();
+      assistantMsg.actualModel = hitModel;
+      assistantMsg.modelLabel = `从简 AI · ${hitModel}`;
+      assistantMsg.usage = res.usage || null;
+      assistantMsg.recoveredFromEmptyStream = Boolean(res.recoveredFromEmptyStream);
+      assistantMsg.boostedMaxTokens = Number(res.boostedMaxTokens) > 0 ? Number(res.boostedMaxTokens) : 0;
+      assistantMsg.fellBackFrom = res.fellBackFrom || '';
+
+      if (res.usage) {
+        recordAiUsage({ model: hitModel, usage: res.usage });
+        renderAiUsageBar();
       }
-      if (!acc.trim()) assistantMsg.content = '模型已返回，但内容为空；请检查模型名称是否匹配该接口。';
+      if (res.model && res.model !== '自动调度') {
+        recordRecentModel(res.model);
+        renderAiModelSelect();
+      }
+    } else if (res.authExpired) {
+      syncAiAuthUI();
+      showAiAuthExpired(res.error || '登录已过期，请点击一键重新授权。');
+      assistantMsg.modelLabel = '授权已过期';
+      assistantMsg.content = `**登录状态已过期**：${res.error || '已自动清理过期令牌，请点击下方按钮一键重新授权。'}`;
+      assistantMsg.isError = true;
+      assistantMsg.authExpired = true;
+      assistantMsg.offerReauth = true;
+      assistantMsg.sourceQuestion = questionText;
+      if (res.diagnostics) assistantMsg.diagnostics = res.diagnostics;
+    } else if (res.modelRejected) {
+      assistantMsg.modelLabel = '模型不可用（成本保护）';
+      assistantMsg.content = `**指定模型暂不可用**：${res.error || '当前账号不支持该模型。'}`;
+      assistantMsg.isError = true;
+      assistantMsg.modelRejected = true;
+      assistantMsg.rejectedModel = res.rejectedModel || requestedModel;
+      assistantMsg.sourceQuestion = questionText;
+      if (res.diagnostics) assistantMsg.diagnostics = res.diagnostics;
+    } else if (res.lengthTruncated) {
+      assistantMsg.modelLabel = '输出达上限（成本保护）';
+      assistantMsg.content = `**思考或输出触及长度上限**：${res.error || '当前输出上限不足以完成本次推理，可一键放宽上限或切换轻量快模型重试。'}`;
+      assistantMsg.isError = true;
+      assistantMsg.lengthTruncated = true;
+      assistantMsg.sentMaxTokens = res.sentMaxTokens || effectiveMaxTokens || 0;
+      assistantMsg.sourceQuestion = questionText;
+      if (res.reasoning) assistantMsg.reasoning = res.reasoning;
+      if (res.diagnostics) assistantMsg.diagnostics = res.diagnostics;
+      if (res.usage && res.usage.totalTokens > 0) {
+        assistantMsg.usage = res.usage;
+        recordAiUsage({ model: requestedModel || '自动调度', usage: res.usage });
+        renderAiUsageBar();
+      }
     } else {
-      const j = await resp.json();
-      const txt = j.choices?.[0]?.message?.content || j.reply || '';
-      assistantMsg.content = txt || '模型未返回有效文本。';
+      assistantMsg.modelLabel = '调用提示';
+      assistantMsg.content = `**本次问答未能完成**：${res.error || '请稍后重试'}`;
+      assistantMsg.isError = true;
+      if (res.reasoning) assistantMsg.reasoning = res.reasoning;
+      if (res.diagnostics) assistantMsg.diagnostics = res.diagnostics;
+      if (res.usage && res.usage.totalTokens > 0) {
+        assistantMsg.usage = res.usage;
+        recordAiUsage({ model: requestedModel || '自动调度', usage: res.usage });
+        renderAiUsageBar();
+      }
+      assistantMsg.sourceQuestion = questionText;
+      if (res.needsAuth) assistantMsg.offerLogin = true;
+      else assistantMsg.offerRetry = true;
     }
     saveAiHistory();
     renderAiMessages();
   } catch (err) {
+    assistantMsg.streaming = false;
+    assistantMsg.statusText = '';
     if (err?.name === 'AbortError') {
-      assistantMsg.content = (assistantMsg.content.startsWith('正在思考') ? '' : assistantMsg.content + '\n\n') + '*(已手动停止生成)*';
+      assistantMsg.content = (assistantMsg.content ? assistantMsg.content + '\n\n' : '') + '*(已手动停止生成)*';
     } else {
-      const msg = String(err?.message || err || '请求失败');
-      const corsHint = /Failed to fetch|NetworkError|Load failed/i.test(msg)
-        ? '（该接口地址未开放浏览器跨域 CORS 或网络不可达；注意 claudeai.chat 主站网页暂不支持无代理跨域直连，建议改用支持 CORS 的兼容网关或点下方免 Key 按钮跳往本平台作答）'
-        : '';
-      assistantMsg.content = `**站内直连请求未成功**：\`${msg}\` ${corsHint}`;
-      assistantMsg.offerJump = true;
+      assistantMsg.content = `**请求异常**：\`${err?.message || 'network_error'}\``;
+      assistantMsg.isError = true;
+      assistantMsg.offerRetry = true;
       assistantMsg.sourceQuestion = questionText;
     }
     saveAiHistory();
@@ -1850,54 +2989,59 @@ async function sendDirectChat(questionText) {
     aiState.aborter = null;
     $('#ai-send-btn').disabled = false;
     $('#ai-stop-btn').hidden = true;
+    updateAiPreflightTokens();
   }
 }
 
 function initAiAssistant() {
   const drawer = $('#ai-drawer');
   const backdrop = $('#ai-backdrop');
-  const onboardCard = $('#ai-onboard-card');
   if (!drawer) return;
 
+  // 清理历史残留的旧版 API Key 存储与陈旧配置键
   try {
-    const savedCfg = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null');
-    if (savedCfg && typeof savedCfg === 'object') {
-      aiState.cfg = { ...aiState.cfg, ...savedCfg };
+    purgeLegacyClarvyKeyStorage();
+  } catch { /* ignore */ }
+  try {
+    for (const oldKey of ['three_flows_ai_cfg_v1', 'three_flows_ai_cfg_v26', 'three_flows_ai_cfg_v27', 'three_flows_clarvy_onboarded_v1']) {
+      localStorage.removeItem(oldKey);
+    }
+    const initPrefs = loadAiModelPrefs();
+    if (initPrefs.model === 'gpt-6.2-astra' || (initPrefs.recentModels || []).includes('gpt-6.2-astra')) {
+      saveAiModelPrefs({
+        model: initPrefs.model === 'gpt-6.2-astra' ? '' : initPrefs.model,
+        recentModels: (initPrefs.recentModels || []).filter(m => m !== 'gpt-6.2-astra')
+      });
     }
     const savedHist = JSON.parse(localStorage.getItem(AI_HIST_KEY) || 'null');
-    if (Array.isArray(savedHist)) aiState.messages = savedHist.slice(-16);
+    if (Array.isArray(savedHist)) {
+      aiState.messages = savedHist.filter(Boolean).slice(-16);
+    }
   } catch { /* ignore */ }
 
-  // Populate config inputs
-  if ($('#ai-provider')) $('#ai-provider').value = aiState.cfg.provider || 'deepseek';
-  if ($('#ai-base-url')) $('#ai-base-url').value = aiState.cfg.baseUrl || AI_PROVIDERS.deepseek.baseUrl;
-  if ($('#ai-model')) $('#ai-model').value = aiState.cfg.model || AI_PROVIDERS.deepseek.model;
-  if ($('#ai-api-key')) $('#ai-api-key').value = aiState.cfg.apiKey || '';
-
-  // Default mode: if API Key already saved -> direct; else still show direct/jump clearly
-  aiState.mode = aiState.cfg.apiKey?.trim() ? 'direct' : 'jump';
-  updateAiModeUI();
+  syncAiAuthUI();
+  syncAiCostControlsUI();
+  renderAiUsageBar();
+  renderAiPresetsForPage();
   renderAiMessages();
-  refreshAiContextPreview();
+  updateAiPreflightTokens();
 
-  const isOnboarded = () => {
-    try { return localStorage.getItem(AI_ONBOARD_KEY) === '1'; } catch { return false; }
-  };
-  const markOnboarded = () => {
-    try { localStorage.setItem(AI_ONBOARD_KEY, '1'); } catch { /* ignore */ }
-    if (onboardCard) onboardCard.hidden = true;
-  };
+  let lastAiTrigger = null;
 
-  function openDrawer() {
+  function openDrawer(triggerEl = null) {
+    lastAiTrigger = triggerEl || document.activeElement;
     aiState.open = true;
     drawer.hidden = false;
     backdrop.hidden = false;
+    document.body.classList.add('ai-open');
     $('#ai-fab')?.setAttribute('aria-expanded', 'true');
-    refreshAiContextPreview();
-    if (onboardCard) onboardCard.hidden = isOnboarded();
+    syncAiAuthUI();
+    syncAiCostControlsUI();
+    renderAiUsageBar();
+    renderAiPresetsForPage();
+    ensureCustodyData().then(() => refreshAiContextPreview()).catch(() => {});
     setTimeout(() => {
-      if (!isOnboarded()) $('#ai-register-go')?.focus();
-      else $('#ai-input')?.focus();
+      $('#ai-input')?.focus();
     }, 50);
   }
 
@@ -1905,111 +3049,273 @@ function initAiAssistant() {
     aiState.open = false;
     drawer.hidden = true;
     backdrop.hidden = true;
+    document.body.classList.remove('ai-open');
     $('#ai-fab')?.setAttribute('aria-expanded', 'false');
+    if (lastAiTrigger && typeof lastAiTrigger.focus === 'function' && lastAiTrigger.offsetParent !== null) {
+      lastAiTrigger.focus();
+    }
   }
 
-  $('#open-ai-btn')?.addEventListener('click', openDrawer);
-  $('#ai-fab')?.addEventListener('click', () => (aiState.open ? closeDrawer() : openDrawer()));
+  // 一、模型选择与成本控制交互
+  function showCustomModelRow(prefill = '') {
+    const row = $('#ai-custom-model-row');
+    const inp = $('#ai-custom-model-input');
+    if (!row || !inp) return;
+    row.hidden = false;
+    inp.value = prefill;
+    inp.focus();
+    inp.select();
+  }
+
+  function hideCustomModelRow() {
+    const row = $('#ai-custom-model-row');
+    if (row) row.hidden = true;
+  }
+
+  function applyCustomModel() {
+    const inp = $('#ai-custom-model-input');
+    const val = String(inp?.value || '').trim();
+    if (!val) {
+      toast('请输入有效的模型 ID，或下拉选择「自动调度」。');
+      inp?.focus();
+      return;
+    }
+    saveAiModelPrefs({ model: val });
+    recordRecentModel(val);
+    hideCustomModelRow();
+    syncAiCostControlsUI();
+    syncAiAuthUI();
+    toast(`已切换模型：${val}`);
+  }
+
+  $('#ai-model-select')?.addEventListener('change', e => {
+    const val = String(e.target.value || '');
+    if (val === '__custom__') {
+      const cur = getEffectiveAiModel();
+      showCustomModelRow(cur);
+      return;
+    }
+    hideCustomModelRow();
+    saveAiModelPrefs({ model: val });
+    syncAiCostControlsUI();
+    syncAiAuthUI();
+    toast(val ? `已切换模型：${val}` : '已切换为平台自动调度。');
+  });
+
+  $('#ai-custom-model-btn')?.addEventListener('click', () => {
+    const row = $('#ai-custom-model-row');
+    if (!row) return;
+    if (row.hidden) {
+      showCustomModelRow(getEffectiveAiModel());
+    } else {
+      hideCustomModelRow();
+      renderAiModelSelect();
+    }
+  });
+
+  $('#ai-custom-model-apply')?.addEventListener('click', applyCustomModel);
+  $('#ai-custom-model-input')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyCustomModel();
+    } else if (e.key === 'Escape') {
+      e.stopPropagation();
+      hideCustomModelRow();
+      renderAiModelSelect();
+    }
+  });
+
+  $('#ai-ctx-mode')?.addEventListener('change', e => {
+    const mode = e.target.value;
+    saveAiModelPrefs({ contextMode: mode });
+    syncAiCostControlsUI();
+  });
+
+  $('#ai-include-ctx')?.addEventListener('change', e => {
+    const checked = Boolean(e.target.checked);
+    const nextMode = checked ? (aiState.lastActiveCtxMode || 'full') : 'none';
+    saveAiModelPrefs({ contextMode: nextMode });
+    syncAiCostControlsUI();
+  });
+
+  $('#ai-history-turns')?.addEventListener('change', e => {
+    saveAiModelPrefs({ historyTurns: Number(e.target.value) });
+    syncAiCostControlsUI();
+  });
+
+  $('#ai-max-tokens')?.addEventListener('change', e => {
+    saveAiModelPrefs({ maxTokens: Number(e.target.value) });
+    syncAiCostControlsUI();
+  });
+
+  $('#ai-allow-fallback')?.addEventListener('change', e => {
+    saveAiModelPrefs({ allowAutoFallback: Boolean(e.target.checked) });
+    syncAiCostControlsUI();
+  });
+
+  // 二、① 本会话 Token 统计重置
+  $('#ai-usage-reset-btn')?.addEventListener('click', () => {
+    resetAiUsageStats();
+    renderAiUsageBar();
+    toast('已重置本会话 Token 消耗统计。');
+  });
+
+  // 处理从简原生 PKCE S256 OAuth 回调：自动换票、恢复原 URL Hash/Panel 并打开抽屉
+  handlePlatformOAuthCallback().then(cb => {
+    if (!cb?.handled) return;
+    if (cb.returnHash) {
+      readURL();
+      anchorPanel(false);
+    }
+    syncAiAuthUI();
+    syncAiCostControlsUI();
+    renderAiUsageBar();
+    renderAiMessages();
+    if (cb.ok) {
+      hideAiAuthExpired();
+      if (cb.reopenDrawer) openDrawer();
+      toast(`✓ 已连接从简账号（${cb.displayName}），现在可直接免费问答！`);
+    } else {
+      showAiAuthExpired(cb.error || '授权未完成，请重新点击一键授权。');
+      if (cb.reopenDrawer) openDrawer();
+      toast(cb.error || '授权未完成，请重试。');
+    }
+  }).catch(() => {});
+
+  // 保留「流量/流向/流速」证据核查按钮
+  $('#overview-cards')?.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-ask-evidence]');
+    const metric = btn?.dataset.askEvidence;
+    if (!metric || !obs) return;
+    const s = evidenceContext(), p = s.usPeriod, v = s.worldLast, sec = s.ck?.sector;
+    const facts = {
+      '流量': `${p} 外国居民对美国长期证券净买卖 ${sgn(v?.total, 2)} 亿美元/月（其中官方 ${sgn(sec?.official, 2)}、非官方 ${sgn(sec?.nonofficial, 2)} 亿美元/月；缺值显示为 —）。请区分总额、外国官方与非官方分项，并说明为什么它不等于全口径资本净流入。`,
+      '流向': '两侧汇总净额不能识别同一笔中美双边资金（缺同口径月度对手方穿透，结论为不能判向）。请区分美国 TIC 对外证券交易、中国 SAFE 季度证券投资资产与负债、银行代客涉外收付；各自能证明什么，还缺什么证据？',
+      '流速': `${p} 净配置强度 ${sgn(v?.intensity, 2)} %/月（缺值显示为 —）。请说明净买卖除以期初期末平均持仓的口径，以及为什么不能把它当成市场毛换手率。`
+    };
+    if (!Object.hasOwn(facts, metric) || aiState.busy) return;
+    openDrawer(btn);
+    const box = $('#ai-input'), url = metric === '流向' ? 'https://three-flows.congjianai.com/data/evidence-ledger.json' : TIC;
+    box.value = `[V${RELEASE.ui} 证据核查 · ${metric}]｜${facts[metric]} 请引用原表，注明观测期、实测/估算分界与证据缺口。证据入口：${url}`;
+    updateAiPreflightTokens();
+    box.focus();
+    toast('已填入该指标的问题和出处，尚未发送。');
+  });
+
+  // 保留各模块「问这项 / 问边界」追问按钮
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-ask-topic]');
+    const topic = btn?.dataset.askTopic;
+    if (!topic || !obs || aiState.busy) return;
+    const s = evidenceContext(), latest = s.latest, p = s.usPeriod;
+    const topicPrompts = {
+      nowcast: `[V${RELEASE.ui} 桥接估算核查]｜当前 TIC 实测锚期为 ${p}（${sgn(s.worldLast?.total, 2)} 亿美元/月），近月高频桥接最新期 ${latest?.period || '—'} 整月点估为 ${sgn(latest?.total, 1)} 亿美元/月（80% 留一区间 [${sgn(latest?.total_low80, 0)}, ${sgn(latest?.total_high80, 0)}]）。请解释纽约联储 H.4.1 托管余额变动与附息国债拍卖间接投标各自能反映什么，为什么不能据此外推央行卖出美债或伪造分国别净买额？证据入口：${TIC}`,
+      forecast: `[V${RELEASE.ui} 预测留档核查]｜请说明本看板「可封存预测账」为什么只对冻结时点之后发布的官方首发实测（first release）计分，以及它与站内历史留一交叉验证（LOOCV 覆盖率）在样本时间结构上的根本差异。证据入口：https://three-flows.congjianai.com/data/forecast-ledger.json`,
+      identify: `[V${RELEASE.ui} 双边识别边界核查]｜在三区域守恒模型中，当美国侧代入 ${p} TIC 表 1 实测 n_U = ${fmtSignedExact(idState.nU ?? s.worldLast?.total)} 亿美元/月（原值不截断）而中国侧缺同口径月度实测时，为什么严格结论是「不能判向」？若强行代入较小通道容量假设为何会触发「约束不可行」？临界中转容量 capR* 又能证明什么？证据入口：${TIC}`,
+      'custody-residual': `[V${RELEASE.ui} 托管估值剥离残差核查]｜请解释 TIC 表 5 月末国债存量变动 ΔH = T_UST + V(D) + R(D) 的三元拆解口径：为什么在剥离长期国债净买卖 T_UST 与有效久期价格重估 V(D) 后，剥离残差 R(D) 与中港+比卢广义托管篮子的镜像现象仍属于「托管重分配异动线索」（同时含短期 T-Bills 净变动、久期偏离与转托管），而不能直接等同于单一主权账户买卖？证据入口：https://ticdata.treasury.gov/Publish/slt_table5.txt`
+    };
+    if (!topicPrompts[topic]) return;
+    openDrawer(btn);
+    const box = $('#ai-input');
+    box.value = topicPrompts[topic];
+    updateAiPreflightTokens();
+    box.focus();
+    toast('已填入该模块的口径边界问题与原表出处，尚未发送。');
+  });
+
+  // 抽屉开关
+  $('#open-ai-btn')?.addEventListener('click', e => openDrawer(e.currentTarget));
+  $('#ai-fab')?.addEventListener('click', e => (aiState.open ? closeDrawer() : openDrawer(e.currentTarget)));
   $('#ai-close-btn')?.addEventListener('click', closeDrawer);
   backdrop?.addEventListener('click', closeDrawer);
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape' && aiState.open) closeDrawer();
   });
 
-  // First-time registration actions
-  $('#ai-register-go')?.addEventListener('click', () => {
-    markOnboarded();
-    toast('已为您打开「从简 Clarvy」注册页；注册完成后返回本页即可直接提问！');
+  // 主通道：一键登录从简（PKCE S256 OAuth）& 记住设备 & 退出授权
+  $('#ai-sso-login-btn')?.addEventListener('click', triggerPlatformSsoLogin);
+  $('#ai-reauth-btn')?.addEventListener('click', triggerPlatformSsoLogin);
+  $('#ai-sso-remember')?.addEventListener('change', e => {
+    setPlatformSsoRemember(Boolean(e.target.checked));
   });
-  $('#ai-already-registered')?.addEventListener('click', () => {
-    markOnboarded();
+  $('#ai-logout-btn')?.addEventListener('click', () => {
+    clearPlatformVisitorSession();
+    hideAiAuthExpired();
+    syncAiAuthUI();
+    renderAiModelSelect();
+    renderAiMessages();
+    toast('已退出从简授权并彻底清除本地登录状态。');
+  });
+
+  // 消息内联快捷恢复操作（事件委托）
+  $('#ai-messages')?.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-ai-action]');
+    if (!btn) return;
+    const action = btn.dataset.aiAction;
+    if (action === 'login' || action === 'reauth') {
+      triggerPlatformSsoLogin();
+      return;
+    }
+    if (aiState.busy) return;
+    const retryQ = String(btn.dataset.retryQ || '').trim();
+    if (action === 'retry-boost') {
+      const boostTok = Number(RETRY_BOOST_MAX_TOKENS) || 8192;
+      if (retryQ) {
+        sendAiQuestion(retryQ, { overrideMaxTokens: boostTok });
+      } else {
+        toast(`请重新输入问题发送（将临时放宽上限至 ${boostTok} tok）。`);
+      }
+    } else if (action === 'retry-eco') {
+      const ecoModel = 'deepseek-v4-flash';
+      saveAiModelPrefs({ model: ecoModel });
+      syncAiCostControlsUI();
+      syncAiAuthUI();
+      if (retryQ) {
+        sendAiQuestion(retryQ, { overrideModel: ecoModel });
+      } else {
+        toast(`已切换至轻量快模型 ${ecoModel}，请重新发送您的问题。`);
+      }
+    } else if (action === 'retry-auto') {
+      saveAiModelPrefs({ model: '' });
+      syncAiCostControlsUI();
+      syncAiAuthUI();
+      if (retryQ) {
+        sendAiQuestion(retryQ, { overrideModel: '' });
+      } else {
+        toast('已切换为平台自动调度，请重新发送您的问题。');
+      }
+    } else if (action === 'retry-same') {
+      if (retryQ) {
+        sendAiQuestion(retryQ);
+      } else {
+        toast('请重新输入您的问题后发送。');
+      }
+    }
+  });
+
+  // 快捷问题（动态事件委托，随页签实时更新）
+  $('#ai-presets')?.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-q]');
+    const q = btn?.dataset.q || '';
+    if (!q || aiState.busy) return;
+    if ($('#ai-input')) $('#ai-input').value = q;
+    updateAiPreflightTokens();
     $('#ai-input')?.focus();
   });
-  $('#ai-show-onboard')?.addEventListener('click', () => {
-    if (onboardCard) onboardCard.hidden = !onboardCard.hidden;
-  });
 
-  // Mode tabs & config panel
-  $('#ai-tab-direct')?.addEventListener('click', () => {
-    aiState.mode = 'direct';
-    updateAiModeUI();
-    if (!aiState.cfg.apiKey?.trim() && $('#ai-config-box')) $('#ai-config-box').hidden = false;
-  });
-  $('#ai-tab-jump')?.addEventListener('click', () => {
-    aiState.mode = 'jump';
-    updateAiModeUI();
-  });
-  $('#ai-cfg-toggle')?.addEventListener('click', () => {
-    const box = $('#ai-config-box');
-    if (box) box.hidden = !box.hidden;
-  });
-
-  $('#ai-provider')?.addEventListener('change', e => {
-    const p = e.target.value;
-    const preset = AI_PROVIDERS[p];
-    if (preset && p !== 'custom') {
-      $('#ai-base-url').value = preset.baseUrl;
-      $('#ai-model').value = preset.model;
-    }
-  });
-
-  $('#ai-toggle-key-vis')?.addEventListener('click', e => {
-    const inp = $('#ai-api-key');
-    if (!inp) return;
-    const show = inp.type === 'password';
-    inp.type = show ? 'text' : 'password';
-    e.target.textContent = show ? '隐藏' : '显示';
-  });
-
-  $('#ai-save-cfg')?.addEventListener('click', () => {
-    aiState.cfg = {
-      provider: $('#ai-provider')?.value || 'custom',
-      baseUrl: ($('#ai-base-url')?.value || '').trim() || AI_PROVIDERS.deepseek.baseUrl,
-      model: ($('#ai-model')?.value || '').trim() || 'deepseek-chat',
-      apiKey: ($('#ai-api-key')?.value || '').trim()
-    };
-    try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(aiState.cfg)); } catch { /* ignore */ }
-    if (aiState.cfg.apiKey) {
-      aiState.mode = 'direct';
-      if ($('#ai-config-box')) $('#ai-config-box').hidden = true;
-      toast('已保存 API 配置到本地浏览器，现在可直接站内流式问答！');
-    } else {
-      toast('未填写 API Key，已切回免 Key 跳转模式。');
-      aiState.mode = 'jump';
-    }
-    updateAiModeUI();
-  });
-
-  $('#ai-clear-cfg')?.addEventListener('click', () => {
-    aiState.cfg.apiKey = '';
-    if ($('#ai-api-key')) $('#ai-api-key').value = '';
-    try { localStorage.removeItem(AI_CFG_KEY); } catch { /* ignore */ }
-    aiState.mode = 'jump';
-    updateAiModeUI();
-    toast('已从本地浏览器清除保存的 API Key。');
-  });
-
-  // Preset questions
-  $$('#ai-presets button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const q = btn.dataset.q || '';
-      if (!q || aiState.busy) return;
-      if ($('#ai-input')) $('#ai-input').value = q;
-      submitAiQuestion();
-    });
-  });
-
+  // 发送与停止 + 实时输入 Token 预估
   function submitAiQuestion() {
     if (aiState.busy) return;
     const inp = $('#ai-input');
     const q = (inp?.value || '').trim();
-    if (!q) return toast('请先输入您想追问的问题或点击上方快捷追问词。');
+    if (!q) return toast('请先输入您想追问的问题或点击上方快捷研究问题。');
     inp.value = '';
-    if (aiState.mode === 'jump') jumpToClarvyWithQuestion(q);
-    else sendDirectChat(q);
+    updateAiPreflightTokens();
+    sendAiQuestion(q);
   }
 
   $('#ai-send-btn')?.addEventListener('click', submitAiQuestion);
+  $('#ai-input')?.addEventListener('input', updateAiPreflightTokens);
   $('#ai-input')?.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
@@ -2024,6 +3330,8 @@ function initAiAssistant() {
     aiState.messages = [];
     try { localStorage.removeItem(AI_HIST_KEY); } catch { /* ignore */ }
     renderAiMessages();
+    updateAiPreflightTokens();
+    toast('已清空对话记录（本会话 Token 统计仍保留，可点上方「重置统计」清零）。');
   });
 }
 
@@ -2034,10 +3342,63 @@ window.addEventListener('resize', () => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 
+/* 分享/集成的简单接口：get 返回纯数据载荷；set 接受扁平或 buildIdentShare 对象；
+   loadToken 解码分享链接；shareUrl 生成含识别输入的链接；exportJSON 导出复算文件。 */
+window.ThreeFlowsIdent = {
+  version: 1,
+  get: () => buildIdentShare(idState),
+  set(payload = {}) {
+    const raw = coerceIdentPayload(payload);
+    const { value, issues } = sanitizeIdentInput(raw);
+    const invalid = ['tol', 'capR', 'capUC'].filter(k => value[k] === null);
+    if (invalid.length) throw Error(`缺少有效假设：${invalid.join('、')}`);
+    const mode = raw.mode === 'observed' && value.nC === null ? 'observed' : 'scenario';
+    idState = {
+      ...idState,
+      ...value,
+      mode,
+      observedPeriod: raw.observed_period || null,
+      nUSource: mode === 'observed' ? 'tic_table1_world' : (value.nU === null ? 'missing' : 'manual'),
+      nCSource: value.nC === null ? 'missing_comparable' : 'manual'
+    };
+    idSnapshot = null;
+    renderIdentification();
+    return { ...buildIdentShare(idState), issues };
+  },
+  loadToken(token) {
+    const dec = decodeIdentShare(token);
+    idState = {
+      mode: dec.mode,
+      nU: dec.nU, nC: dec.nC, tol: dec.tol, capR: dec.capR, capUC: dec.capUC,
+      observedPeriod: dec.observedPeriod,
+      nUSource: dec.nUSource,
+      nCSource: dec.nCSource,
+      observed: null
+    };
+    idSnapshot = null;
+    renderIdentification();
+    return buildIdentShare(idState);
+  },
+  shareUrl: () => {
+    const u = new URL(location.href);
+    u.hash = idShareHash();
+    return u.href;
+  },
+  exportJSON: () => identExportJSON(idState),
+  compute: () => identifyIdent(idState)
+};
+
+syncVersionLabels();
 recompute();
+mountOverviewGuideStrip();
+ensureGuidedTour();
 readURL();
 initAiAssistant();
-sync();
+initEditionModal();
+renderEditionArchive();
+sync().then(anchorPanel);
 loadArchive();
+mountCustodyResidual();
+mountTutorialPage();
 renderIdentification();
-setInterval(() => { if (!document.hidden) sync(); }, 300000);
+setInterval(() => { if (!document.hidden && fixedID===null) sync(); }, 300000);

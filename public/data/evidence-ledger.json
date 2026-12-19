@@ -1,0 +1,2877 @@
+{
+  "CN": {
+    "archive": {
+      "original_last_verified": "2026-11-13",
+      "rows": [
+        {
+          "indicator": "cn_foreign_equity_acquisition",
+          "jurisdiction": "中国内地",
+          "label": "来华股本证券投资净增加",
+          "observation_period": "2026H1",
+          "retrieved_beijing": "2026-11-13T11:16:30.340185+08:00",
+          "scope_and_limitations": "国际收支居民口径来华股本证券投资；不是纯A股通道数据",
+          "sign_convention": "净增持为正",
+          "source_id": "safe_h1",
+          "source_url": "https://www.safe.gov.cn/zhejiang/file/file/20261109/2b6ddcf2a69044e680cd059bea0b8b23.pdf",
+          "unit": "亿美元",
+          "value": "537"
+        },
+        {
+          "indicator": "cn_foreign_debt_acquisition",
+          "jurisdiction": "中国内地",
+          "label": "来华债务证券投资净增加",
+          "observation_period": "2026H1",
+          "retrieved_beijing": "2026-11-13T11:16:30.340185+08:00",
+          "scope_and_limitations": "国际收支居民口径来华债务证券投资；不能推断全部是美资",
+          "sign_convention": "净增持为正",
+          "source_id": "safe_h1",
+          "source_url": "https://www.safe.gov.cn/zhejiang/file/file/20261109/2b6ddcf2a69044e680cd059bea0b8b23.pdf",
+          "unit": "亿美元",
+          "value": "-420"
+        },
+        {
+          "indicator": "cn_foreign_portfolio_acquisition",
+          "jurisdiction": "中国内地",
+          "label": "来华证券投资净增加",
+          "observation_period": "2026H1",
+          "retrieved_beijing": "2026-11-13T11:16:30.340185+08:00",
+          "scope_and_limitations": "来华证券投资负债侧；537-420=117",
+          "sign_convention": "净增持为正",
+          "source_id": "safe_h1",
+          "source_url": "https://www.safe.gov.cn/zhejiang/file/file/20261109/2b6ddcf2a69044e680cd059bea0b8b23.pdf",
+          "unit": "亿美元",
+          "value": "117"
+        },
+        {
+          "indicator": "cn_outbound_portfolio_acquisition",
+          "jurisdiction": "中国内地",
+          "label": "境内对外证券投资净增加",
+          "observation_period": "2026H1",
+          "retrieved_beijing": "2026-11-13T11:16:30.340185+08:00",
+          "scope_and_limitations": "境内对外证券投资资产侧；不等于流向美国",
+          "sign_convention": "对外净购买为正",
+          "source_id": "safe_h1",
+          "source_url": "https://www.safe.gov.cn/zhejiang/file/file/20261109/2b6ddcf2a69044e680cd059bea0b8b23.pdf",
+          "unit": "亿美元",
+          "value": "1629"
+        },
+        {
+          "indicator": "cn_net_portfolio_inflow_derived",
+          "jurisdiction": "中国内地",
+          "label": "证券投资净流入（原研究计算）",
+          "observation_period": "2026H1",
+          "retrieved_beijing": "2026-11-13T11:16:30.340185+08:00",
+          "scope_and_limitations": "由117-1629计算；半年累计，非月度；不用于代替2026Q3现状",
+          "sign_convention": "净流入为正",
+          "source_id": "safe_h1",
+          "source_url": "https://www.safe.gov.cn/zhejiang/file/file/20261109/2b6ddcf2a69044e680cd059bea0b8b23.pdf",
+          "unit": "亿美元",
+          "value": "-1512"
+        },
+        {
+          "indicator": "cn_nonbank_crossborder_receipts_net",
+          "jurisdiction": "中国内地",
+          "label": "非银行部门跨境资金净流入",
+          "observation_period": "2026-09",
+          "retrieved_beijing": "2026-11-13T11:13:05.791250+08:00",
+          "scope_and_limitations": "企业个人等非银行部门，包含贸易等，不能当作证券净买入",
+          "sign_convention": "净流入为正",
+          "source_id": "safe_sep",
+          "source_url": "https://www.safe.gov.cn/fujian/2026/1020/2710.html",
+          "unit": "亿美元",
+          "value": "407"
+        }
+      ],
+      "source_id": "archive",
+      "source_map": {
+        "safe_h1": "safe-h1",
+        "safe_sep": "safe-sep"
+      }
+    },
+    "bank": {
+      "frequency": "month",
+      "latest_period": "2026-10",
+      "months": [
+        {
+          "evidence_level": "attributed_reprint_plus_spokesperson",
+          "net_receipts": 769,
+          "payments": 6867,
+          "period": "2026-10",
+          "primary_source_id": "bank-2026-10",
+          "receipts": 7636,
+          "source_ids": [
+            "bank-split-2026-10",
+            "bank-net-2026-10"
+          ]
+        }
+      ],
+      "unit": "亿美元"
+    },
+    "portfolio": {
+      "frequency": "quarter",
+      "latest_period": "2026-Q2",
+      "quarters": [
+        {
+          "asset_acquisition": 385.89444665,
+          "liability_incurrence": -134.69165879,
+          "net_inflow": -520.58610545,
+          "period": "2023-Q1",
+          "source_lines": {
+            "asset_acquisition": 2,
+            "assets_minus_liabilities": 30,
+            "liability_incurrence": 16
+          }
+        },
+        {
+          "asset_acquisition": 155.59549493,
+          "liability_incurrence": 101.54116329,
+          "net_inflow": -54.05433164,
+          "period": "2023-Q2",
+          "source_lines": {
+            "asset_acquisition": 3,
+            "assets_minus_liabilities": 31,
+            "liability_incurrence": 17
+          }
+        },
+        {
+          "asset_acquisition": 130.60046473,
+          "liability_incurrence": -214.1461824,
+          "net_inflow": -344.74664713,
+          "period": "2023-Q3",
+          "source_lines": {
+            "asset_acquisition": 4,
+            "assets_minus_liabilities": 32,
+            "liability_incurrence": 18
+          }
+        },
+        {
+          "asset_acquisition": 108.74387731,
+          "liability_incurrence": 449.97168287,
+          "net_inflow": 341.22780556,
+          "period": "2023-Q4",
+          "source_lines": {
+            "asset_acquisition": 5,
+            "assets_minus_liabilities": 33,
+            "liability_incurrence": 19
+          }
+        },
+        {
+          "asset_acquisition": 536.29697867,
+          "liability_incurrence": 335.94853909,
+          "net_inflow": -200.34843957,
+          "period": "2024-Q1",
+          "source_lines": {
+            "asset_acquisition": 6,
+            "assets_minus_liabilities": 34,
+            "liability_incurrence": 20
+          }
+        },
+        {
+          "asset_acquisition": 427.79314897,
+          "liability_incurrence": 374.97416993,
+          "net_inflow": -52.81897904,
+          "period": "2024-Q2",
+          "source_lines": {
+            "asset_acquisition": 7,
+            "assets_minus_liabilities": 35,
+            "liability_incurrence": 21
+          }
+        },
+        {
+          "asset_acquisition": 356.30698764,
+          "liability_incurrence": 258.11906207,
+          "net_inflow": -98.18792557,
+          "period": "2024-Q3",
+          "source_lines": {
+            "asset_acquisition": 8,
+            "assets_minus_liabilities": 36,
+            "liability_incurrence": 22
+          }
+        },
+        {
+          "asset_acquisition": 800.71569286,
+          "liability_incurrence": -640.32383803,
+          "net_inflow": -1441.0395309,
+          "period": "2024-Q4",
+          "source_lines": {
+            "asset_acquisition": 9,
+            "assets_minus_liabilities": 37,
+            "liability_incurrence": 23
+          }
+        },
+        {
+          "asset_acquisition": 901.40461133,
+          "liability_incurrence": 289.81693206,
+          "net_inflow": -611.58767926,
+          "period": "2025-Q1",
+          "source_lines": {
+            "asset_acquisition": 10,
+            "assets_minus_liabilities": 38,
+            "liability_incurrence": 24
+          }
+        },
+        {
+          "asset_acquisition": 645.55211313,
+          "liability_incurrence": 83.25912744,
+          "net_inflow": -562.29298569,
+          "period": "2025-Q2",
+          "source_lines": {
+            "asset_acquisition": 11,
+            "assets_minus_liabilities": 39,
+            "liability_incurrence": 25
+          }
+        },
+        {
+          "asset_acquisition": 1084.82519643,
+          "liability_incurrence": -823.19032178,
+          "net_inflow": -1908.0155182,
+          "period": "2025-Q3",
+          "source_lines": {
+            "asset_acquisition": 12,
+            "assets_minus_liabilities": 40,
+            "liability_incurrence": 26
+          }
+        },
+        {
+          "asset_acquisition": 974.1326911,
+          "liability_incurrence": -199.81673566,
+          "net_inflow": -1173.94942676,
+          "period": "2025-Q4",
+          "source_lines": {
+            "asset_acquisition": 13,
+            "assets_minus_liabilities": 41,
+            "liability_incurrence": 27
+          }
+        },
+        {
+          "asset_acquisition": 1141.21041596,
+          "liability_incurrence": -315.94854961,
+          "net_inflow": -1457.15896558,
+          "period": "2026-Q1",
+          "source_lines": {
+            "asset_acquisition": 14,
+            "assets_minus_liabilities": 42,
+            "liability_incurrence": 28
+          }
+        },
+        {
+          "asset_acquisition": 487.94459104,
+          "liability_incurrence": 432.86600714,
+          "net_inflow": -55.07858389,
+          "period": "2026-Q2",
+          "source_lines": {
+            "asset_acquisition": 15,
+            "assets_minus_liabilities": 43,
+            "liability_incurrence": 29
+          }
+        }
+      ],
+      "source_id": "imf",
+      "unit": "亿美元"
+    }
+  },
+  "US": {
+    "archive": {
+      "original_last_verified": "2026-11-13",
+      "rows": [
+        {
+          "indicator": "us_tic_total",
+          "jurisdiction": "美国",
+          "label": "美国 TIC 总净流入",
+          "observation_period": "2026-08",
+          "retrieved_beijing": "2026-11-13T11:13:32.216242+08:00",
+          "scope_and_limitations": "含长期证券、短期证券及银行资金；不含直接投资；不是单独股市资金",
+          "sign_convention": "净流入为正",
+          "source_id": "tic_aug",
+          "source_url": "https://home.treasury.gov/system/files/136/TIC-press-notice-Oct-2026.pdf",
+          "unit": "亿美元",
+          "value": "1998"
+        },
+        {
+          "indicator": "us_nonresident_longterm_purchases",
+          "jurisdiction": "美国",
+          "label": "外国居民净买入美国长期证券",
+          "observation_period": "2026-08",
+          "retrieved_beijing": "2026-11-13T11:13:32.216242+08:00",
+          "scope_and_limitations": "外国居民净买入美国长期证券；含私人和官方投资者",
+          "sign_convention": "净买入为正",
+          "source_id": "tic_aug",
+          "source_url": "https://home.treasury.gov/system/files/136/TIC-press-notice-Oct-2026.pdf",
+          "unit": "亿美元",
+          "value": "3007"
+        }
+      ],
+      "source_id": "archive"
+    },
+    "excluded_pre_2023_02_na_actor_months": 111,
+    "frequency": "month",
+    "latest_period": "2026-09",
+    "months": [
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6316.3,
+              "corporate": 1565.27,
+              "equity": 14163.35,
+              "total": 56402.2,
+              "treasury": 34357.28
+            },
+            "line": 7667,
+            "net": {
+              "agency": 26.09,
+              "corporate": -9.15,
+              "equity": 125.8,
+              "total": 616.83,
+              "treasury": 474.09
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 5427.4,
+              "corporate": 36932.64,
+              "equity": 110293.47,
+              "total": 181187.38,
+              "treasury": 28533.87
+            },
+            "line": 7748,
+            "net": {
+              "agency": 130.27,
+              "corporate": 396.99,
+              "equity": 172.31,
+              "total": 736.37,
+              "treasury": 36.8
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 11743.7,
+              "corporate": 38497.91,
+              "equity": 124456.82,
+              "total": 237589.58,
+              "treasury": 62891.15
+            },
+            "line": 7586,
+            "net": {
+              "agency": 156.36,
+              "corporate": 387.84,
+              "equity": 298.11,
+              "total": 1353.2,
+              "treasury": 510.89
+            }
+          }
+        },
+        "period": "2023-02"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6538.81,
+              "corporate": 1649.56,
+              "equity": 14603.19,
+              "total": 57967.92,
+              "treasury": 35176.36
+            },
+            "line": 7666,
+            "net": {
+              "agency": 140.34,
+              "corporate": 64.33,
+              "equity": 63.61,
+              "total": 320.45,
+              "treasury": 52.17
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 5733.61,
+              "corporate": 37841.33,
+              "equity": 113103.71,
+              "total": 186562.5,
+              "treasury": 29883.85
+            },
+            "line": 7747,
+            "net": {
+              "agency": 140.57,
+              "corporate": 309.58,
+              "equity": 205.53,
+              "total": 1552.24,
+              "treasury": 896.56
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 12272.42,
+              "corporate": 39490.89,
+              "equity": 127706.9,
+              "total": 244530.42,
+              "treasury": 65060.21
+            },
+            "line": 7585,
+            "net": {
+              "agency": 280.91,
+              "corporate": 373.91,
+              "equity": 269.14,
+              "total": 1872.69,
+              "treasury": 948.73
+            }
+          }
+        },
+        "period": "2023-03"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6560.82,
+              "corporate": 1664.6,
+              "equity": 14785.72,
+              "total": 58594.92,
+              "treasury": 35583.78
+            },
+            "line": 7665,
+            "net": {
+              "agency": 13.76,
+              "corporate": -4.71,
+              "equity": -8.19,
+              "total": 355.47,
+              "treasury": 354.61
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 5880.03,
+              "corporate": 38241.05,
+              "equity": 113557.76,
+              "total": 187977.48,
+              "treasury": 30298.64
+            },
+            "line": 7746,
+            "net": {
+              "agency": 187.8,
+              "corporate": 96.77,
+              "equity": -405.68,
+              "total": 683.31,
+              "treasury": 804.42
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 12440.85,
+              "corporate": 39905.65,
+              "equity": 128343.48,
+              "total": 246572.4,
+              "treasury": 65882.42
+            },
+            "line": 7584,
+            "net": {
+              "agency": 201.56,
+              "corporate": 92.06,
+              "equity": -413.87,
+              "total": 1038.78,
+              "treasury": 1159.03
+            }
+          }
+        },
+        "period": "2023-04"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6524.94,
+              "corporate": 1685.41,
+              "equity": 14939.82,
+              "total": 58632.94,
+              "treasury": 35482.77
+            },
+            "line": 7664,
+            "net": {
+              "agency": 55.54,
+              "corporate": 21.09,
+              "equity": 30.49,
+              "total": 375.43,
+              "treasury": 268.31
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 5877.19,
+              "corporate": 38132.52,
+              "equity": 113986.51,
+              "total": 188098.69,
+              "treasury": 30102.47
+            },
+            "line": 7745,
+            "net": {
+              "agency": 60.65,
+              "corporate": 415.74,
+              "equity": -370.31,
+              "total": 460.26,
+              "treasury": 354.18
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 12402.13,
+              "corporate": 39817.93,
+              "equity": 128926.33,
+              "total": 246731.63,
+              "treasury": 65585.24
+            },
+            "line": 7583,
+            "net": {
+              "agency": 116.19,
+              "corporate": 436.83,
+              "equity": -339.82,
+              "total": 835.69,
+              "treasury": 622.49
+            }
+          }
+        },
+        "period": "2023-05"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6571.65,
+              "corporate": 1677.91,
+              "equity": 15701.93,
+              "total": 59440.02,
+              "treasury": 35488.53
+            },
+            "line": 7663,
+            "net": {
+              "agency": 123.6,
+              "corporate": 13.29,
+              "equity": 166.65,
+              "total": 564.08,
+              "treasury": 260.54
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 5826.76,
+              "corporate": 38449.2,
+              "equity": 121044.09,
+              "total": 195841.19,
+              "treasury": 30521.14
+            },
+            "line": 7744,
+            "net": {
+              "agency": 171.98,
+              "corporate": 265.91,
+              "equity": 1060.33,
+              "total": 2019.86,
+              "treasury": 521.64
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 12398.41,
+              "corporate": 40127.11,
+              "equity": 136746.02,
+              "total": 255281.21,
+              "treasury": 66009.67
+            },
+            "line": 7582,
+            "net": {
+              "agency": 295.58,
+              "corporate": 279.2,
+              "equity": 1226.98,
+              "total": 2583.94,
+              "treasury": 782.18
+            }
+          }
+        },
+        "period": "2023-06"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6534.33,
+              "corporate": 1687.01,
+              "equity": 16305.24,
+              "total": 59748.65,
+              "treasury": 35222.07
+            },
+            "line": 7662,
+            "net": {
+              "agency": 17.56,
+              "corporate": 4.07,
+              "equity": 74.93,
+              "total": -138.14,
+              "treasury": -234.7
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 5963.64,
+              "corporate": 38763.65,
+              "equity": 124751.77,
+              "total": 200235.97,
+              "treasury": 30756.91
+            },
+            "line": 7743,
+            "net": {
+              "agency": 126.27,
+              "corporate": 132.22,
+              "equity": 192.22,
+              "total": 633.08,
+              "treasury": 182.37
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 12497.97,
+              "corporate": 40450.66,
+              "equity": 141057.01,
+              "total": 259984.62,
+              "treasury": 65978.98
+            },
+            "line": 7581,
+            "net": {
+              "agency": 143.83,
+              "corporate": 136.29,
+              "equity": 267.15,
+              "total": 494.94,
+              "treasury": -52.33
+            }
+          }
+        },
+        "period": "2023-07"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6446.37,
+              "corporate": 1749.59,
+              "equity": 16326.3,
+              "total": 59526.19,
+              "treasury": 35003.93
+            },
+            "line": 7661,
+            "net": {
+              "agency": 11.19,
+              "corporate": 73.95,
+              "equity": 17.68,
+              "total": 49.34,
+              "treasury": -53.48
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 6139.59,
+              "corporate": 38835.98,
+              "equity": 122861.34,
+              "total": 198675.92,
+              "treasury": 30839.01
+            },
+            "line": 7742,
+            "net": {
+              "agency": 165.23,
+              "corporate": 456.7,
+              "equity": -25.01,
+              "total": 682.36,
+              "treasury": 85.44
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 12585.96,
+              "corporate": 40585.57,
+              "equity": 139187.64,
+              "total": 258202.11,
+              "treasury": 65842.94
+            },
+            "line": 7580,
+            "net": {
+              "agency": 176.42,
+              "corporate": 530.65,
+              "equity": -7.33,
+              "total": 731.7,
+              "treasury": 31.96
+            }
+          }
+        },
+        "period": "2023-08"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6211.22,
+              "corporate": 1705.76,
+              "equity": 15569.31,
+              "total": 58051.55,
+              "treasury": 34565.26
+            },
+            "line": 7660,
+            "net": {
+              "agency": 2.47,
+              "corporate": 8.22,
+              "equity": -157.48,
+              "total": 10.43,
+              "treasury": 157.22
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 6300.13,
+              "corporate": 37896.06,
+              "equity": 117878.02,
+              "total": 191991.16,
+              "treasury": 29916.95
+            },
+            "line": 7741,
+            "net": {
+              "agency": 250.54,
+              "corporate": 154.75,
+              "equity": -115.45,
+              "total": 216.65,
+              "treasury": -73.19
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 12511.35,
+              "corporate": 39601.82,
+              "equity": 133447.33,
+              "total": 250042.71,
+              "treasury": 64482.21
+            },
+            "line": 7579,
+            "net": {
+              "agency": 253.01,
+              "corporate": 162.97,
+              "equity": -272.93,
+              "total": 227.08,
+              "treasury": 84.03
+            }
+          }
+        },
+        "period": "2023-09"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6083.9,
+              "corporate": 1707.96,
+              "equity": 15144.61,
+              "total": 56992.69,
+              "treasury": 34056.22
+            },
+            "line": 7659,
+            "net": {
+              "agency": 55.0,
+              "corporate": 18.14,
+              "equity": -118.84,
+              "total": -246.62,
+              "treasury": -200.92
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 6221.79,
+              "corporate": 37439.7,
+              "equity": 114794.49,
+              "total": 188813.24,
+              "treasury": 30357.26
+            },
+            "line": 7740,
+            "net": {
+              "agency": 50.37,
+              "corporate": 9.79,
+              "equity": -689.63,
+              "total": -231.79,
+              "treasury": 397.68
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 12305.69,
+              "corporate": 39147.66,
+              "equity": 129939.1,
+              "total": 245805.93,
+              "treasury": 64413.48
+            },
+            "line": 7578,
+            "net": {
+              "agency": 105.37,
+              "corporate": 27.93,
+              "equity": -808.47,
+              "total": -478.41,
+              "treasury": 196.76
+            }
+          }
+        },
+        "period": "2023-10"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6313.15,
+              "corporate": 1794.48,
+              "equity": 16326.13,
+              "total": 58814.7,
+              "treasury": 34380.94
+            },
+            "line": 7658,
+            "net": {
+              "agency": -45.51,
+              "corporate": 27.13,
+              "equity": -8.21,
+              "total": -349.86,
+              "treasury": -323.27
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 6660.56,
+              "corporate": 39440.8,
+              "equity": 123405.02,
+              "total": 201638.76,
+              "treasury": 32132.38
+            },
+            "line": 7739,
+            "net": {
+              "agency": 252.88,
+              "corporate": 314.18,
+              "equity": -10.2,
+              "total": 1930.23,
+              "treasury": 1373.37
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 12973.71,
+              "corporate": 41235.28,
+              "equity": 139731.15,
+              "total": 260453.46,
+              "treasury": 66513.32
+            },
+            "line": 7577,
+            "net": {
+              "agency": 207.37,
+              "corporate": 341.31,
+              "equity": -18.41,
+              "total": 1580.37,
+              "treasury": 1050.1
+            }
+          }
+        },
+        "period": "2023-11"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6532.35,
+              "corporate": 1949.84,
+              "equity": 17259.24,
+              "total": 61206.13,
+              "treasury": 35464.7
+            },
+            "line": 7657,
+            "net": {
+              "agency": -9.46,
+              "corporate": 28.06,
+              "equity": 56.4,
+              "total": 312.08,
+              "treasury": 237.08
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 6818.54,
+              "corporate": 41733.65,
+              "equity": 130322.74,
+              "total": 211979.71,
+              "treasury": 33104.78
+            },
+            "line": 7738,
+            "net": {
+              "agency": 107.37,
+              "corporate": 111.16,
+              "equity": -92.04,
+              "total": 32.31,
+              "treasury": -94.18
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13350.89,
+              "corporate": 43683.49,
+              "equity": 147581.98,
+              "total": 273185.84,
+              "treasury": 68569.48
+            },
+            "line": 7576,
+            "net": {
+              "agency": 97.91,
+              "corporate": 139.22,
+              "equity": -35.64,
+              "total": 344.39,
+              "treasury": 142.9
+            }
+          }
+        },
+        "period": "2023-12"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6460.79,
+              "corporate": 2018.09,
+              "equity": 17261.97,
+              "total": 61229.19,
+              "treasury": 35488.34
+            },
+            "line": 7656,
+            "net": {
+              "agency": 0.46,
+              "corporate": 53.88,
+              "equity": 17.45,
+              "total": 43.94,
+              "treasury": -27.85
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 6875.54,
+              "corporate": 41605.07,
+              "equity": 131690.46,
+              "total": 213667.99,
+              "treasury": 33496.92
+            },
+            "line": 7737,
+            "net": {
+              "agency": 118.13,
+              "corporate": 118.08,
+              "equity": -1223.63,
+              "total": -432.06,
+              "treasury": 555.36
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13336.33,
+              "corporate": 43623.16,
+              "equity": 148952.43,
+              "total": 274897.18,
+              "treasury": 68985.26
+            },
+            "line": 7575,
+            "net": {
+              "agency": 118.59,
+              "corporate": 171.96,
+              "equity": -1206.18,
+              "total": -388.12,
+              "treasury": 527.51
+            }
+          }
+        },
+        "period": "2024-01"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6250.07,
+              "corporate": 2042.56,
+              "equity": 18055.9,
+              "total": 61361.51,
+              "treasury": 35012.98
+            },
+            "line": 7655,
+            "net": {
+              "agency": -51.42,
+              "corporate": 42.58,
+              "equity": -23.9,
+              "total": 134.27,
+              "treasury": 167.01
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 6950.81,
+              "corporate": 41746.72,
+              "equity": 138213.59,
+              "total": 220995.31,
+              "treasury": 34084.19
+            },
+            "line": 7736,
+            "net": {
+              "agency": 100.0,
+              "corporate": 403.53,
+              "equity": -206.51,
+              "total": 1050.38,
+              "treasury": 753.36
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13200.88,
+              "corporate": 43789.28,
+              "equity": 156269.49,
+              "total": 282356.82,
+              "treasury": 69097.17
+            },
+            "line": 7574,
+            "net": {
+              "agency": 48.58,
+              "corporate": 446.11,
+              "equity": -230.41,
+              "total": 1184.65,
+              "treasury": 920.37
+            }
+          }
+        },
+        "period": "2024-02"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 6190.17,
+              "corporate": 2127.37,
+              "equity": 18716.38,
+              "total": 62533.08,
+              "treasury": 35499.16
+            },
+            "line": 7654,
+            "net": {
+              "agency": -73.1,
+              "corporate": 65.72,
+              "equity": 144.93,
+              "total": 454.73,
+              "treasury": 317.18
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 6915.65,
+              "corporate": 42418.17,
+              "equity": 142700.74,
+              "total": 226702.36,
+              "treasury": 34667.8
+            },
+            "line": 7735,
+            "net": {
+              "agency": 172.14,
+              "corporate": 362.29,
+              "equity": 298.77,
+              "total": 1000.15,
+              "treasury": 166.95
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13105.82,
+              "corporate": 44545.54,
+              "equity": 161417.12,
+              "total": 289235.44,
+              "treasury": 70166.96
+            },
+            "line": 7573,
+            "net": {
+              "agency": 99.04,
+              "corporate": 428.01,
+              "equity": 443.7,
+              "total": 1454.88,
+              "treasury": 484.13
+            }
+          }
+        },
+        "period": "2024-03"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5893.17,
+              "corporate": 2099.53,
+              "equity": 17944.82,
+              "total": 61182.83,
+              "treasury": 35245.31
+            },
+            "line": 7653,
+            "net": {
+              "agency": -64.21,
+              "corporate": 28.37,
+              "equity": -11.91,
+              "total": 347.69,
+              "treasury": 395.44
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 6751.11,
+              "corporate": 41455.84,
+              "equity": 137814.07,
+              "total": 220350.05,
+              "treasury": 34329.03
+            },
+            "line": 7734,
+            "net": {
+              "agency": -21.4,
+              "corporate": 146.99,
+              "equity": -208.76,
+              "total": 374.88,
+              "treasury": 458.05
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 12644.28,
+              "corporate": 43555.37,
+              "equity": 155758.89,
+              "total": 281532.88,
+              "treasury": 69574.34
+            },
+            "line": 7572,
+            "net": {
+              "agency": -85.61,
+              "corporate": 175.36,
+              "equity": -220.67,
+              "total": 722.57,
+              "treasury": 853.49
+            }
+          }
+        },
+        "period": "2024-04"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5918.83,
+              "corporate": 2171.96,
+              "equity": 18758.25,
+              "total": 62277.42,
+              "treasury": 35428.38
+            },
+            "line": 7652,
+            "net": {
+              "agency": -35.11,
+              "corporate": 68.88,
+              "equity": -25.54,
+              "total": -104.61,
+              "treasury": -112.84
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 6798.95,
+              "corporate": 42261.51,
+              "equity": 142753.05,
+              "total": 226999.36,
+              "treasury": 35185.85
+            },
+            "line": 7733,
+            "net": {
+              "agency": -52.46,
+              "corporate": 348.66,
+              "equity": -46.89,
+              "total": 891.28,
+              "treasury": 641.97
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 12717.78,
+              "corporate": 44433.47,
+              "equity": 161511.3,
+              "total": 289276.78,
+              "treasury": 70614.23
+            },
+            "line": 7571,
+            "net": {
+              "agency": -87.57,
+              "corporate": 417.54,
+              "equity": -72.43,
+              "total": 786.67,
+              "treasury": 529.13
+            }
+          }
+        },
+        "period": "2024-05"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5928.13,
+              "corporate": 2185.26,
+              "equity": 19506.53,
+              "total": 63244.83,
+              "treasury": 35624.91
+            },
+            "line": 7651,
+            "net": {
+              "agency": -35.95,
+              "corporate": 11.2,
+              "equity": 74.17,
+              "total": -17.1,
+              "treasury": -66.52
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 7469.14,
+              "corporate": 42034.78,
+              "equity": 147079.59,
+              "total": 232415.65,
+              "treasury": 35832.14
+            },
+            "line": 7732,
+            "net": {
+              "agency": 120.55,
+              "corporate": -145.37,
+              "equity": 610.13,
+              "total": 657.65,
+              "treasury": 72.34
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13397.27,
+              "corporate": 44220.04,
+              "equity": 166586.12,
+              "total": 295660.48,
+              "treasury": 71457.05
+            },
+            "line": 7570,
+            "net": {
+              "agency": 84.6,
+              "corporate": -134.17,
+              "equity": 684.3,
+              "total": 640.55,
+              "treasury": 5.82
+            }
+          }
+        },
+        "period": "2024-06"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5975.24,
+              "corporate": 2230.28,
+              "equity": 19672.22,
+              "total": 63623.58,
+              "treasury": 35745.84
+            },
+            "line": 7650,
+            "net": {
+              "agency": -49.83,
+              "corporate": 22.68,
+              "equity": -21.12,
+              "total": -381.73,
+              "treasury": -333.46
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 7609.55,
+              "corporate": 43085.53,
+              "equity": 148732.14,
+              "total": 236313.64,
+              "treasury": 36886.42
+            },
+            "line": 7731,
+            "net": {
+              "agency": 65.95,
+              "corporate": 331.94,
+              "equity": 250.06,
+              "total": 1564.33,
+              "treasury": 916.38
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13584.79,
+              "corporate": 45315.81,
+              "equity": 168404.36,
+              "total": 299937.22,
+              "treasury": 72632.26
+            },
+            "line": 7569,
+            "net": {
+              "agency": 16.12,
+              "corporate": 354.62,
+              "equity": 228.94,
+              "total": 1182.6,
+              "treasury": 582.92
+            }
+          }
+        },
+        "period": "2024-07"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5981.94,
+              "corporate": 2278.84,
+              "equity": 20110.28,
+              "total": 64062.9,
+              "treasury": 35691.84
+            },
+            "line": 7649,
+            "net": {
+              "agency": -57.22,
+              "corporate": 15.14,
+              "equity": 13.35,
+              "total": -327.05,
+              "treasury": -298.32
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 7717.35,
+              "corporate": 43866.87,
+              "equity": 152195.64,
+              "total": 241826.46,
+              "treasury": 38046.6
+            },
+            "line": 7730,
+            "net": {
+              "agency": 162.51,
+              "corporate": 149.84,
+              "equity": 500.34,
+              "total": 1308.19,
+              "treasury": 495.5
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13699.29,
+              "corporate": 46145.71,
+              "equity": 172305.92,
+              "total": 305889.36,
+              "treasury": 73738.44
+            },
+            "line": 7568,
+            "net": {
+              "agency": 105.29,
+              "corporate": 164.98,
+              "equity": 513.69,
+              "total": 981.14,
+              "treasury": 197.18
+            }
+          }
+        },
+        "period": "2024-08"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5981.81,
+              "corporate": 2394.72,
+              "equity": 20565.67,
+              "total": 64900.24,
+              "treasury": 35958.04
+            },
+            "line": 7648,
+            "net": {
+              "agency": -29.0,
+              "corporate": 13.19,
+              "equity": 114.89,
+              "total": 51.46,
+              "treasury": -47.62
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 7939.26,
+              "corporate": 44810.67,
+              "equity": 156386.83,
+              "total": 248337.75,
+              "treasury": 39200.99
+            },
+            "line": 7729,
+            "net": {
+              "agency": 232.27,
+              "corporate": 379.6,
+              "equity": 1133.54,
+              "total": 2410.94,
+              "treasury": 665.53
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13921.07,
+              "corporate": 47205.39,
+              "equity": 176952.5,
+              "total": 313237.99,
+              "treasury": 75159.03
+            },
+            "line": 7567,
+            "net": {
+              "agency": 203.27,
+              "corporate": 392.79,
+              "equity": 1248.43,
+              "total": 2462.4,
+              "treasury": 617.91
+            }
+          }
+        },
+        "period": "2024-09"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5749.86,
+              "corporate": 2405.67,
+              "equity": 20516.54,
+              "total": 64114.15,
+              "treasury": 35442.08
+            },
+            "line": 7647,
+            "net": {
+              "agency": -12.74,
+              "corporate": 72.09,
+              "equity": -58.31,
+              "total": 151.97,
+              "treasury": 150.93
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 7902.2,
+              "corporate": 44188.13,
+              "equity": 155804.89,
+              "total": 246814.21,
+              "treasury": 38918.99
+            },
+            "line": 7728,
+            "net": {
+              "agency": 224.49,
+              "corporate": 345.7,
+              "equity": -283.76,
+              "total": 1025.65,
+              "treasury": 739.22
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13652.06,
+              "corporate": 46593.8,
+              "equity": 176321.43,
+              "total": 310928.36,
+              "treasury": 74361.07
+            },
+            "line": 7566,
+            "net": {
+              "agency": 211.75,
+              "corporate": 417.79,
+              "equity": -342.07,
+              "total": 1177.62,
+              "treasury": 890.15
+            }
+          }
+        },
+        "period": "2024-10"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5770.35,
+              "corporate": 2443.35,
+              "equity": 21652.44,
+              "total": 65438.32,
+              "treasury": 35572.18
+            },
+            "line": 7646,
+            "net": {
+              "agency": -11.52,
+              "corporate": -1.89,
+              "equity": 97.59,
+              "total": 73.54,
+              "treasury": -10.64
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 7882.57,
+              "corporate": 44154.01,
+              "equity": 165334.28,
+              "total": 256369.69,
+              "treasury": 38998.83
+            },
+            "line": 7727,
+            "net": {
+              "agency": -6.03,
+              "corporate": -83.94,
+              "equity": 1323.18,
+              "total": 892.5,
+              "treasury": -340.71
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13652.92,
+              "corporate": 46597.36,
+              "equity": 186986.72,
+              "total": 321808.01,
+              "treasury": 74571.01
+            },
+            "line": 7565,
+            "net": {
+              "agency": -17.55,
+              "corporate": -85.83,
+              "equity": 1420.77,
+              "total": 966.04,
+              "treasury": -351.35
+            }
+          }
+        },
+        "period": "2024-11"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5605.83,
+              "corporate": 2407.65,
+              "equity": 21248.36,
+              "total": 64117.51,
+              "treasury": 34855.67
+            },
+            "line": 7645,
+            "net": {
+              "agency": -22.73,
+              "corporate": 10.02,
+              "equity": -68.21,
+              "total": -481.79,
+              "treasury": -400.87
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 7944.34,
+              "corporate": 43507.77,
+              "equity": 162387.87,
+              "total": 252124.0,
+              "treasury": 38284.02
+            },
+            "line": 7726,
+            "net": {
+              "agency": 155.71,
+              "corporate": 286.11,
+              "equity": 675.06,
+              "total": 1159.39,
+              "treasury": 42.51
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13550.17,
+              "corporate": 45915.42,
+              "equity": 183636.23,
+              "total": 316241.51,
+              "treasury": 73139.69
+            },
+            "line": 7564,
+            "net": {
+              "agency": 132.98,
+              "corporate": 296.13,
+              "equity": 606.85,
+              "total": 677.6,
+              "treasury": -358.36
+            }
+          }
+        },
+        "period": "2024-12"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5493.72,
+              "corporate": 2300.68,
+              "equity": 20289.41,
+              "total": 62387.4,
+              "treasury": 34303.59
+            },
+            "line": 7644,
+            "net": {
+              "agency": -46.98,
+              "corporate": -17.85,
+              "equity": -294.28,
+              "total": -603.75,
+              "treasury": -244.64
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8060.44,
+              "corporate": 43937.46,
+              "equity": 168330.24,
+              "total": 258817.98,
+              "treasury": 38489.84
+            },
+            "line": 7725,
+            "net": {
+              "agency": 48.93,
+              "corporate": 255.49,
+              "equity": 120.15,
+              "total": 621.97,
+              "treasury": 197.4
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13554.16,
+              "corporate": 46238.14,
+              "equity": 188619.65,
+              "total": 321205.38,
+              "treasury": 72793.43
+            },
+            "line": 7563,
+            "net": {
+              "agency": 1.95,
+              "corporate": 237.64,
+              "equity": -174.13,
+              "total": 18.22,
+              "treasury": -47.24
+            }
+          }
+        },
+        "period": "2025-01"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5527.51,
+              "corporate": 2362.35,
+              "equity": 20053.71,
+              "total": 62552.2,
+              "treasury": 34608.63
+            },
+            "line": 7643,
+            "net": {
+              "agency": -79.23,
+              "corporate": 50.91,
+              "equity": 7.39,
+              "total": -227.78,
+              "treasury": -206.85
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8212.31,
+              "corporate": 44346.24,
+              "equity": 165486.93,
+              "total": 258434.95,
+              "treasury": 40389.47
+            },
+            "line": 7724,
+            "net": {
+              "agency": 72.63,
+              "corporate": 107.78,
+              "equity": 198.2,
+              "total": 1645.17,
+              "treasury": 1266.56
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13739.82,
+              "corporate": 46708.59,
+              "equity": 185540.64,
+              "total": 320987.15,
+              "treasury": 74998.1
+            },
+            "line": 7562,
+            "net": {
+              "agency": -6.6,
+              "corporate": 158.69,
+              "equity": 205.59,
+              "total": 1417.39,
+              "treasury": 1059.71
+            }
+          }
+        },
+        "period": "2025-02"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5424.37,
+              "corporate": 2405.52,
+              "equity": 18922.65,
+              "total": 61788.59,
+              "treasury": 35036.05
+            },
+            "line": 7642,
+            "net": {
+              "agency": -70.49,
+              "corporate": 62.4,
+              "equity": -7.93,
+              "total": 416.49,
+              "treasury": 432.51
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8169.36,
+              "corporate": 44649.42,
+              "equity": 157742.87,
+              "total": 251899.3,
+              "treasury": 41337.65
+            },
+            "line": 7723,
+            "net": {
+              "agency": -42.46,
+              "corporate": 547.7,
+              "equity": 61.48,
+              "total": 1413.98,
+              "treasury": 847.26
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13593.73,
+              "corporate": 47054.94,
+              "equity": 176665.52,
+              "total": 313687.89,
+              "treasury": 76373.7
+            },
+            "line": 7561,
+            "net": {
+              "agency": -112.95,
+              "corporate": 610.1,
+              "equity": 53.55,
+              "total": 1830.47,
+              "treasury": 1279.77
+            }
+          }
+        },
+        "period": "2025-03"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5334.86,
+              "corporate": 2426.35,
+              "equity": 18518.61,
+              "total": 61214.88,
+              "treasury": 34935.06
+            },
+            "line": 7641,
+            "net": {
+              "agency": -63.51,
+              "corporate": 35.05,
+              "equity": -336.92,
+              "total": -422.3,
+              "treasury": -56.92
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8037.26,
+              "corporate": 45110.92,
+              "equity": 157299.6,
+              "total": 251474.55,
+              "treasury": 41026.77
+            },
+            "line": 7722,
+            "net": {
+              "agency": -48.49,
+              "corporate": 158.59,
+              "equity": 168.9,
+              "total": -248.61,
+              "treasury": -527.61
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13372.12,
+              "corporate": 47537.27,
+              "equity": 175818.21,
+              "total": 312689.43,
+              "treasury": 75961.83
+            },
+            "line": 7560,
+            "net": {
+              "agency": -112.0,
+              "corporate": 193.64,
+              "equity": -168.02,
+              "total": -670.91,
+              "treasury": -584.53
+            }
+          }
+        },
+        "period": "2025-04"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5187.12,
+              "corporate": 2445.56,
+              "equity": 19551.57,
+              "total": 61979.34,
+              "treasury": 34795.09
+            },
+            "line": 7640,
+            "net": {
+              "agency": -54.92,
+              "corporate": 41.28,
+              "equity": 114.82,
+              "total": 296.03,
+              "treasury": 194.85
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8163.7,
+              "corporate": 45452.09,
+              "equity": 166997.89,
+              "total": 262009.73,
+              "treasury": 41396.05
+            },
+            "line": 7721,
+            "net": {
+              "agency": 281.47,
+              "corporate": 353.11,
+              "equity": 1042.93,
+              "total": 2869.59,
+              "treasury": 1192.08
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13350.82,
+              "corporate": 47897.65,
+              "equity": 186549.46,
+              "total": 323989.07,
+              "treasury": 76191.14
+            },
+            "line": 7559,
+            "net": {
+              "agency": 226.55,
+              "corporate": 394.39,
+              "equity": 1157.75,
+              "total": 3165.62,
+              "treasury": 1386.93
+            }
+          }
+        },
+        "period": "2025-05"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5217.49,
+              "corporate": 2507.79,
+              "equity": 20961.53,
+              "total": 63586.43,
+              "treasury": 34899.62
+            },
+            "line": 7639,
+            "net": {
+              "agency": -31.93,
+              "corporate": 33.31,
+              "equity": 455.46,
+              "total": 367.37,
+              "treasury": -89.47
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8200.4,
+              "corporate": 46338.1,
+              "equity": 175784.38,
+              "total": 272158.94,
+              "treasury": 41836.06
+            },
+            "line": 7720,
+            "net": {
+              "agency": -6.8,
+              "corporate": 334.4,
+              "equity": 1180.33,
+              "total": 1624.97,
+              "treasury": 117.04
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13417.89,
+              "corporate": 48845.89,
+              "equity": 196745.91,
+              "total": 335745.37,
+              "treasury": 76735.68
+            },
+            "line": 7558,
+            "net": {
+              "agency": -38.73,
+              "corporate": 367.71,
+              "equity": 1635.79,
+              "total": 1992.34,
+              "treasury": 27.57
+            }
+          }
+        },
+        "period": "2025-06"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5114.9,
+              "corporate": 2532.12,
+              "equity": 21305.93,
+              "total": 63717.71,
+              "treasury": 34764.76
+            },
+            "line": 7638,
+            "net": {
+              "agency": -47.83,
+              "corporate": 41.06,
+              "equity": -106.6,
+              "total": -41.11,
+              "treasury": 72.26
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8338.6,
+              "corporate": 46377.52,
+              "equity": 178978.48,
+              "total": 275870.13,
+              "treasury": 42175.53
+            },
+            "line": 7719,
+            "net": {
+              "agency": 187.69,
+              "corporate": 222.5,
+              "equity": -78.65,
+              "total": 696.21,
+              "treasury": 364.67
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13453.5,
+              "corporate": 48909.64,
+              "equity": 200284.41,
+              "total": 339587.84,
+              "treasury": 76940.29
+            },
+            "line": 7557,
+            "net": {
+              "agency": 139.86,
+              "corporate": 263.56,
+              "equity": -185.25,
+              "total": 655.1,
+              "treasury": 436.93
+            }
+          }
+        },
+        "period": "2025-07"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5086.71,
+              "corporate": 2582.34,
+              "equity": 21663.46,
+              "total": 64414.57,
+              "treasury": 35082.06
+            },
+            "line": 7637,
+            "net": {
+              "agency": -76.35,
+              "corporate": 36.12,
+              "equity": -35.38,
+              "total": -162.45,
+              "treasury": -86.84
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8597.17,
+              "corporate": 47063.93,
+              "equity": 183193.72,
+              "total": 281851.4,
+              "treasury": 42996.58
+            },
+            "line": 7718,
+            "net": {
+              "agency": 221.88,
+              "corporate": 258.46,
+              "equity": 907.84,
+              "total": 1965.16,
+              "treasury": 576.98
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13683.88,
+              "corporate": 49646.27,
+              "equity": 204857.18,
+              "total": 346265.97,
+              "treasury": 78078.64
+            },
+            "line": 7556,
+            "net": {
+              "agency": 145.53,
+              "corporate": 294.58,
+              "equity": 872.46,
+              "total": 1802.71,
+              "treasury": 490.14
+            }
+          }
+        },
+        "period": "2025-08"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5060.23,
+              "corporate": 2625.64,
+              "equity": 22494.51,
+              "total": 65192.49,
+              "treasury": 35012.11
+            },
+            "line": 7636,
+            "net": {
+              "agency": -54.48,
+              "corporate": 25.05,
+              "equity": 157.31,
+              "total": -40.57,
+              "treasury": -168.45
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8777.86,
+              "corporate": 47940.95,
+              "equity": 190319.58,
+              "total": 290209.76,
+              "treasury": 43171.37
+            },
+            "line": 7717,
+            "net": {
+              "agency": 154.51,
+              "corporate": 370.7,
+              "equity": 1123.27,
+              "total": 2084.2,
+              "treasury": 435.72
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13838.09,
+              "corporate": 50566.59,
+              "equity": 212814.09,
+              "total": 355402.25,
+              "treasury": 78183.48
+            },
+            "line": 7555,
+            "net": {
+              "agency": 100.03,
+              "corporate": 395.75,
+              "equity": 1280.58,
+              "total": 2043.63,
+              "treasury": 267.27
+            }
+          }
+        },
+        "period": "2025-09"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5110.37,
+              "corporate": 2631.42,
+              "equity": 23050.55,
+              "total": 65596.73,
+              "treasury": 34804.39
+            },
+            "line": 7635,
+            "net": {
+              "agency": 44.88,
+              "corporate": 17.02,
+              "equity": 70.01,
+              "total": -113.13,
+              "treasury": -245.04
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8937.03,
+              "corporate": 48156.6,
+              "equity": 194715.29,
+              "total": 294923.43,
+              "treasury": 43114.51
+            },
+            "line": 7716,
+            "net": {
+              "agency": 214.63,
+              "corporate": 230.86,
+              "equity": 532.26,
+              "total": 641.21,
+              "treasury": -336.54
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 14047.4,
+              "corporate": 50788.02,
+              "equity": 217765.84,
+              "total": 360520.16,
+              "treasury": 77918.9
+            },
+            "line": 7554,
+            "net": {
+              "agency": 259.51,
+              "corporate": 247.88,
+              "equity": 602.27,
+              "total": 528.08,
+              "treasury": -581.58
+            }
+          }
+        },
+        "period": "2025-10"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5074.55,
+              "corporate": 2730.0,
+              "equity": 23245.06,
+              "total": 66317.19,
+              "treasury": 35267.58
+            },
+            "line": 7634,
+            "net": {
+              "agency": -24.54,
+              "corporate": 102.92,
+              "equity": 229.83,
+              "total": 638.11,
+              "treasury": 329.9
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8911.14,
+              "corporate": 48637.54,
+              "equity": 195669.64,
+              "total": 297065.84,
+              "treasury": 43847.52
+            },
+            "line": 7715,
+            "net": {
+              "agency": -112.11,
+              "corporate": 477.86,
+              "equity": 715.35,
+              "total": 1517.43,
+              "treasury": 436.33
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13985.69,
+              "corporate": 51367.54,
+              "equity": 218914.7,
+              "total": 363383.03,
+              "treasury": 79115.1
+            },
+            "line": 7553,
+            "net": {
+              "agency": -136.65,
+              "corporate": 580.78,
+              "equity": 945.18,
+              "total": 2155.54,
+              "treasury": 766.23
+            }
+          }
+        },
+        "period": "2025-11"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5012.41,
+              "corporate": 2712.73,
+              "equity": 23503.51,
+              "total": 66120.11,
+              "treasury": 34891.46
+            },
+            "line": 7633,
+            "net": {
+              "agency": -36.03,
+              "corporate": 4.27,
+              "equity": 306.32,
+              "total": 60.5,
+              "treasury": -214.06
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8953.01,
+              "corporate": 48793.66,
+              "equity": 197775.04,
+              "total": 298826.03,
+              "treasury": 43304.32
+            },
+            "line": 7714,
+            "net": {
+              "agency": 131.2,
+              "corporate": 174.44,
+              "equity": 884.01,
+              "total": 1186.94,
+              "treasury": -2.71
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13965.42,
+              "corporate": 51506.39,
+              "equity": 221278.55,
+              "total": 364946.14,
+              "treasury": 78195.78
+            },
+            "line": 7552,
+            "net": {
+              "agency": 95.17,
+              "corporate": 178.71,
+              "equity": 1190.33,
+              "total": 1247.44,
+              "treasury": -216.77
+            }
+          }
+        },
+        "period": "2025-12"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 4953.42,
+              "corporate": 2711.73,
+              "equity": 23490.25,
+              "total": 66495.05,
+              "treasury": 35339.65
+            },
+            "line": 7632,
+            "net": {
+              "agency": -50.32,
+              "corporate": 9.99,
+              "equity": -254.4,
+              "total": 210.83,
+              "treasury": 505.56
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 8979.87,
+              "corporate": 49139.14,
+              "equity": 200305.53,
+              "total": 301581.78,
+              "treasury": 43157.24
+            },
+            "line": 7713,
+            "net": {
+              "agency": 149.58,
+              "corporate": 109.25,
+              "equity": 163.31,
+              "total": 401.19,
+              "treasury": -20.95
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13933.29,
+              "corporate": 51850.87,
+              "equity": 223795.78,
+              "total": 368076.83,
+              "treasury": 78496.89
+            },
+            "line": 7551,
+            "net": {
+              "agency": 99.26,
+              "corporate": 119.24,
+              "equity": -91.09,
+              "total": 612.02,
+              "treasury": 484.61
+            }
+          }
+        },
+        "period": "2026-01"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 5018.28,
+              "corporate": 2790.69,
+              "equity": 23173.8,
+              "total": 66545.87,
+              "treasury": 35563.1
+            },
+            "line": 7631,
+            "net": {
+              "agency": 3.69,
+              "corporate": 60.62,
+              "equity": -98.35,
+              "total": -286.55,
+              "treasury": -252.51
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 9234.87,
+              "corporate": 49803.04,
+              "equity": 198976.33,
+              "total": 302011.48,
+              "treasury": 43997.24
+            },
+            "line": 7712,
+            "net": {
+              "agency": 207.11,
+              "corporate": 478.75,
+              "equity": 325.62,
+              "total": 1290.3,
+              "treasury": 278.82
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 14253.15,
+              "corporate": 52593.73,
+              "equity": 222150.13,
+              "total": 368557.35,
+              "treasury": 79560.34
+            },
+            "line": 7550,
+            "net": {
+              "agency": 210.8,
+              "corporate": 539.37,
+              "equity": 227.27,
+              "total": 1003.75,
+              "treasury": 26.31
+            }
+          }
+        },
+        "period": "2026-02"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 4893.61,
+              "corporate": 2828.17,
+              "equity": 22198.18,
+              "total": 64513.88,
+              "treasury": 34593.92
+            },
+            "line": 7630,
+            "net": {
+              "agency": 6.17,
+              "corporate": 94.83,
+              "equity": 129.33,
+              "total": -153.58,
+              "treasury": -383.91
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 9128.26,
+              "corporate": 49155.81,
+              "equity": 189791.05,
+              "total": 291819.31,
+              "treasury": 43744.19
+            },
+            "line": 7711,
+            "net": {
+              "agency": -49.18,
+              "corporate": 667.46,
+              "equity": -30.95,
+              "total": 1102.44,
+              "treasury": 515.11
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 14021.87,
+              "corporate": 51983.98,
+              "equity": 211989.23,
+              "total": 356333.19,
+              "treasury": 78338.11
+            },
+            "line": 7549,
+            "net": {
+              "agency": -43.01,
+              "corporate": 762.29,
+              "equity": 98.38,
+              "total": 948.86,
+              "treasury": 131.2
+            }
+          }
+        },
+        "period": "2026-03"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 4838.23,
+              "corporate": 2853.35,
+              "equity": 24616.54,
+              "total": 66780.44,
+              "treasury": 34472.32
+            },
+            "line": 7629,
+            "net": {
+              "agency": -11.24,
+              "corporate": 26.19,
+              "equity": 239.93,
+              "total": 414.61,
+              "treasury": 159.73
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 9324.52,
+              "corporate": 49625.27,
+              "equity": 207627.75,
+              "total": 310620.56,
+              "treasury": 44043.02
+            },
+            "line": 7710,
+            "net": {
+              "agency": 276.91,
+              "corporate": 180.85,
+              "equity": 856.04,
+              "total": 1659.71,
+              "treasury": 345.91
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 14162.75,
+              "corporate": 52478.62,
+              "equity": 232244.29,
+              "total": 377401.0,
+              "treasury": 78515.34
+            },
+            "line": 7548,
+            "net": {
+              "agency": 265.67,
+              "corporate": 207.04,
+              "equity": 1095.97,
+              "total": 2074.32,
+              "treasury": 505.64
+            }
+          }
+        },
+        "period": "2026-04"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 4762.37,
+              "corporate": 2879.26,
+              "equity": 26018.09,
+              "total": 68156.43,
+              "treasury": 34496.71
+            },
+            "line": 7628,
+            "net": {
+              "agency": -46.2,
+              "corporate": 38.42,
+              "equity": 138.41,
+              "total": 160.92,
+              "treasury": 30.29
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 9734.14,
+              "corporate": 50334.16,
+              "equity": 218733.28,
+              "total": 323438.55,
+              "treasury": 44636.97
+            },
+            "line": 7709,
+            "net": {
+              "agency": 237.4,
+              "corporate": 486.82,
+              "equity": 1207.79,
+              "total": 2467.53,
+              "treasury": 535.52
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 14496.51,
+              "corporate": 53213.42,
+              "equity": 244751.37,
+              "total": 391594.98,
+              "treasury": 79133.68
+            },
+            "line": 7547,
+            "net": {
+              "agency": 191.2,
+              "corporate": 525.24,
+              "equity": 1346.2,
+              "total": 2628.45,
+              "treasury": 565.81
+            }
+          }
+        },
+        "period": "2026-05"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 4731.31,
+              "corporate": 2982.02,
+              "equity": 26257.96,
+              "total": 68145.97,
+              "treasury": 34174.68
+            },
+            "line": 7627,
+            "net": {
+              "agency": -12.99,
+              "corporate": 116.86,
+              "equity": 372.02,
+              "total": 377.67,
+              "treasury": -98.22
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 9661.67,
+              "corporate": 50793.98,
+              "equity": 218807.69,
+              "total": 323811.91,
+              "treasury": 44548.57
+            },
+            "line": 7708,
+            "net": {
+              "agency": -170.13,
+              "corporate": 285.49,
+              "equity": 1456.72,
+              "total": 1731.91,
+              "treasury": 159.83
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 14392.98,
+              "corporate": 53776.0,
+              "equity": 245065.65,
+              "total": 391957.88,
+              "treasury": 78723.25
+            },
+            "line": 7546,
+            "net": {
+              "agency": -183.12,
+              "corporate": 402.35,
+              "equity": 1828.74,
+              "total": 2109.58,
+              "treasury": 61.61
+            }
+          }
+        },
+        "period": "2026-06"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 4658.9,
+              "corporate": 3160.07,
+              "equity": 25569.68,
+              "total": 67576.2,
+              "treasury": 34187.55
+            },
+            "line": 7626,
+            "net": {
+              "agency": -19.36,
+              "corporate": 64.54,
+              "equity": 143.01,
+              "total": 443.56,
+              "treasury": 255.37
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 9574.15,
+              "corporate": 50009.55,
+              "equity": 217843.69,
+              "total": 321072.43,
+              "treasury": 43645.04
+            },
+            "line": 7707,
+            "net": {
+              "agency": 154.87,
+              "corporate": 204.66,
+              "equity": -105.96,
+              "total": -37.4,
+              "treasury": -290.97
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 14233.05,
+              "corporate": 53169.62,
+              "equity": 243413.37,
+              "total": 388648.63,
+              "treasury": 77832.59
+            },
+            "line": 7545,
+            "net": {
+              "agency": 135.51,
+              "corporate": 269.2,
+              "equity": 37.05,
+              "total": 406.16,
+              "treasury": -35.6
+            }
+          }
+        },
+        "period": "2026-07"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 4624.98,
+              "corporate": 3206.26,
+              "equity": 26269.3,
+              "total": 68534.54,
+              "treasury": 34434.0
+            },
+            "line": 7625,
+            "net": {
+              "agency": -20.32,
+              "corporate": 48.24,
+              "equity": 220.32,
+              "total": 428.77,
+              "treasury": 180.53
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 9607.81,
+              "corporate": 50744.96,
+              "equity": 225609.92,
+              "total": 330522.47,
+              "treasury": 44559.78
+            },
+            "line": 7706,
+            "net": {
+              "agency": -17.14,
+              "corporate": 474.29,
+              "equity": 1278.96,
+              "total": 2641.61,
+              "treasury": 905.5
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 14232.79,
+              "corporate": 53951.22,
+              "equity": 251879.22,
+              "total": 399057.01,
+              "treasury": 78993.78
+            },
+            "line": 7544,
+            "net": {
+              "agency": -37.46,
+              "corporate": 522.53,
+              "equity": 1499.28,
+              "total": 3070.38,
+              "treasury": 1086.03
+            }
+          }
+        },
+        "period": "2026-08"
+      },
+      {
+        "actors": {
+          "99990": {
+            "holdings": {
+              "agency": 4417.94,
+              "corporate": 3149.84,
+              "equity": 26289.62,
+              "total": 67718.79,
+              "treasury": 33861.39
+            },
+            "line": 7624,
+            "net": {
+              "agency": -6.81,
+              "corporate": 34.84,
+              "equity": 79.72,
+              "total": 383.92,
+              "treasury": 276.17
+            }
+          },
+          "99991": {
+            "holdings": {
+              "agency": 9447.5,
+              "corporate": 50120.83,
+              "equity": 225885.68,
+              "total": 329796.67,
+              "treasury": 44342.66
+            },
+            "line": 7705,
+            "net": {
+              "agency": 128.01,
+              "corporate": 235.47,
+              "equity": 588.18,
+              "total": 1483.15,
+              "treasury": 531.49
+            }
+          },
+          "99996": {
+            "holdings": {
+              "agency": 13865.44,
+              "corporate": 53270.67,
+              "equity": 252175.3,
+              "total": 397515.46,
+              "treasury": 78204.05
+            },
+            "line": 7543,
+            "net": {
+              "agency": 121.2,
+              "corporate": 270.31,
+              "equity": 667.9,
+              "total": 1867.07,
+              "treasury": 807.66
+            }
+          }
+        },
+        "period": "2026-09"
+      }
+    ],
+    "source_id": "tic",
+    "unit": "亿美元"
+  },
+  "auto_refresh": false,
+  "schema_version": 1,
+  "sources": {
+    "archive": {
+      "kind": "archive",
+      "name": "原站封存研究观测（2026-11-13）",
+      "note": "复用 review_1130/src_archive 的原字节；非外汇局原件，原核验时间见各行。",
+      "original_last_verified": "2026-11-13",
+      "representation": "archive",
+      "sha256": "29512943798f2cc642bf94aff7ac11c9fe964584e5fbdd8f62dd1a4ab46632a7",
+      "status": "archived"
+    },
+    "bank-2026-10": {
+      "error": "网络不可达（Errno 101）；未取得原站正文。",
+      "kind": "bank_primary",
+      "last_attempt_at": "2026-11-30T03:43:42+00:00",
+      "last_success_at": null,
+      "name": "国家外汇管理局｜10 月银行代客涉外收付款",
+      "period": "2026-10",
+      "representation": "excerpt",
+      "status": "failed",
+      "url": "https://www.safe.gov.cn/safe/2026/1116/28099.html"
+    },
+    "bank-net-2026-10": {
+      "body_sha256": "4cc85e5130f9f7480807a2a038c209870132ec1f466e4dfcedb509c69bbe6b9d",
+      "error": null,
+      "kind": "bank_quote",
+      "last_attempt_at": "2026-11-30T03:44:52+00:00",
+      "last_success_at": "2026-11-30T03:44:52+00:00",
+      "name": "新华社引外汇局新闻发言人原话｜净额",
+      "period": "2026-10",
+      "publication_date": "2026-11-16",
+      "representation": "excerpt",
+      "sha256": "6baf5def18d671dbb64690794a81953278bee63fd2e1d4a4e2f79b1d0c8a911a",
+      "status": "ok",
+      "url": "https://www.news.cn/20261116/e43ed08990cd4ab286c29f88bf379c96/c.html"
+    },
+    "bank-split-2026-10": {
+      "body_sha256": "9f0fa678eac7b9cada691ea6200d5209ade567e14947f6707bc662b28c862cb8",
+      "error": null,
+      "kind": "bank_reprint",
+      "last_attempt_at": "2026-11-30T03:44:52+00:00",
+      "last_success_at": "2026-11-30T03:44:52+00:00",
+      "name": "中国经济新闻网转引新华财经｜收、付分列",
+      "period": "2026-10",
+      "publication_date": "2026-11-17",
+      "representation": "excerpt",
+      "sha256": "946d75a504067c2c24926cfb2efc1a28eddd03d118913f4e9d12e479052b9d4a",
+      "status": "ok",
+      "url": "https://www.cet.com.cn/wzsy/jrzb/10669991.shtml"
+    },
+    "imf": {
+      "body_sha256": "4baff3e03a522ce9271ba9faf78ef59be555e1356489747de64f2d576c12c89b",
+      "error": null,
+      "kind": "imf",
+      "last_attempt_at": "2026-11-30T03:46:41+00:00",
+      "last_success_at": "2026-11-30T03:46:41+00:00",
+      "name": "IMF Statistics｜Balance of Payments（中国内地，季度）",
+      "representation": "full",
+      "sha256": "4baff3e03a522ce9271ba9faf78ef59be555e1356489747de64f2d576c12c89b",
+      "status": "ok",
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,BOP/CHN.A_NFA_T+L_NIL_T+NNAFANIL_T.P_F.USD.Q?startPeriod=2023-Q1&format=csvfile&detail=dataonly"
+    },
+    "safe-h1": {
+      "error": "网络不可达（Errno 101）；本轮未复核原件。",
+      "kind": "archived_original",
+      "last_attempt_at": "2026-11-30T03:43:42+00:00",
+      "name": "外汇局浙江分局｜半年原件",
+      "status": "failed",
+      "url": "https://www.safe.gov.cn/zhejiang/file/file/20261109/2b6ddcf2a69044e680cd059bea0b8b23.pdf"
+    },
+    "safe-q2": {
+      "error": "网络不可达（Errno 101）；季度明细取自独立 IMF 数据接口。",
+      "kind": "official_page",
+      "last_attempt_at": "2026-11-30T03:44:51+00:00",
+      "name": "外汇局｜二季度及上半年国际收支平衡表",
+      "status": "failed",
+      "url": "https://www.safe.gov.cn/safe/2026/0929/27942.html"
+    },
+    "safe-sep": {
+      "error": null,
+      "kind": "archived_original",
+      "name": "外汇局福建分局｜9 月归档来源",
+      "status": "not_rechecked",
+      "url": "https://www.safe.gov.cn/fujian/2026/1020/2710.html"
+    },
+    "tic": {
+      "body_sha256": "a47fd809d67a2bb51ef86135916b0f52af84d2830a9c439c8a35ffdee332f7c8",
+      "error": null,
+      "kind": "tic",
+      "last_attempt_at": "2026-11-30T03:43:51+00:00",
+      "last_success_at": "2026-11-30T03:43:51+00:00",
+      "name": "美国财政部｜TIC 表 1",
+      "representation": "full",
+      "sha256": "a47fd809d67a2bb51ef86135916b0f52af84d2830a9c439c8a35ffdee332f7c8",
+      "status": "ok",
+      "url": "https://ticdata.treasury.gov/Publish/slt_table1.txt"
+    }
+  }
+}

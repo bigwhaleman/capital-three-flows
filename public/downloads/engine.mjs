@@ -405,14 +405,18 @@ export function identifyBounds({ nU, nC, tolU = 0, tolC = 0, capUC = 5000, capCU
  * return hypotheses (gapEnd, bondEnd, tau) explicitly user-controlled.
  */
 export function calibrateFromObservations(obs) {
-  const getM = (src, id) => obs?.sources?.[src]?.metrics?.find(m => m.id === id)?.value;
+  const srcOk = src => {
+    const s = obs?.sources?.[src];
+    return Boolean(s && (s.status === undefined || s.status === 'ok'));
+  };
+  const getM = (src, id) => srcOk(src) ? obs?.sources?.[src]?.metrics?.find(m => m.id === id)?.value : null;
   const us10 = getM('us_treasury_yield', 'us_10y');
   const cn10 = getM('cn_gov_yield', 'cn_10y');
   const sofr = getM('nyfed_sofr', 'sofr');
   const vix = getM('cboe_vix', 'vix');
   const cnyNow = getM('ecb_fx', 'usd_cny');
-  const fxHist = obs?.sources?.ecb_fx?.history || [];
-  const cnyOld = fxHist[0]?.usd_cny;
+  const fxHist = srcOk('ecb_fx') ? (obs?.sources?.ecb_fx?.history || []) : [];
+  const cnyOld = fxHist.length >= 2 ? fxHist[0]?.usd_cny : null;
 
   const overrides = {};
   const notes = [];
@@ -434,11 +438,11 @@ export function calibrateFromObservations(obs) {
     notes.push(`cashShock=${overrides.cashShock} (锚定Cboe VIX ${vix.toFixed(1)})`);
   }
   if (Number.isFinite(cnyNow) && Number.isFinite(cnyOld) && cnyOld > 0) {
-    // Annualized 60-trading-day (~1 quarter) CNY move dampened by 0.5x to avoid extrapolating noise
+    // Annualized ~60-trading-day (~1 quarter) CNY move dampened by 0.5x to avoid extrapolating noise
     const qPct = ((cnyOld - cnyNow) / cnyOld) * 100;
     const fxEst = clip(qPct * 2.0, -3.0, 3.0);
     overrides.fx = Number((Math.round(fxEst * 4) / 4).toFixed(2));
-    notes.push(`fx=${overrides.fx >= 0 ? '+' : ''}${overrides.fx}%/年 (近90日汇率折算)`);
+    notes.push(`fx=${overrides.fx >= 0 ? '+' : ''}${overrides.fx}%/年 (近季汇率折算)`);
   }
   return { overrides, notes };
 }

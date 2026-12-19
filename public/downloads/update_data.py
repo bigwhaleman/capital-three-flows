@@ -10,7 +10,7 @@ from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT / 'public' / 'data'
+DATA = (ROOT.parent / 'data') if (ROOT.parent / 'data').exists() else (ROOT / 'public' / 'data')
 
 
 def us_yield_url(year=None):
@@ -77,7 +77,7 @@ SOURCES = {
  },
  'ust_auctions': {
   'url': ust_auctions_fiscal_url(),
-  'name': '美国财政部中长期国债拍卖（海外间接投标）',
+  'name': '美国财政部中长期国债拍卖（间接投标人）',
   'frequency': '按场次实时更新（月均 8–9 场附息债）',
  },
 }
@@ -496,7 +496,7 @@ def parse_transactions(raw):
     'period': period_ok(r['date']),
     'total': total,
     'equity': equity,
-    'bond': total - equity,
+    'bond': round(total - equity, 6),
     'treasury': optional(r, 'for_lt_treas_net'),
     'agency': optional(r, 'for_lt_agcy_net'),
     'corporate': optional(r, 'for_lt_corp_net'),
@@ -511,8 +511,8 @@ def parse_transactions(raw):
     expected = f'{y + (mo == 12):04d}-{mo % 12 + 1:02d}'
     if x['period'] == expected:
      den = (x['position'] + prev['position']) / 2
-     x['intensity'] = total / den * 100 if den > 0 else None
-     x['residual'] = x['position'] - prev['position'] - total - x['valuation'] if x['valuation'] is not None else None
+     x['intensity'] = round(total / den * 100, 6) if den > 0 else None
+     x['residual'] = round(x['position'] - prev['position'] - total - x['valuation'], 6) if x['valuation'] is not None else None
    out.append(x)
   if out:
    groups[key] = {'name': label, 'country_code': code, 'history': out[-36:]}
@@ -625,7 +625,7 @@ def parse_fed_h41(raw):
    'value': round(latest['ust'] - hist[-5]['ust'], 2),
    'unit': '亿美元',
    'kind': '周频滚动变动',
-   'note': '最新周三较 4 周前同口径存量差值；负值代表外国官方托管账户净减持或到期不续作。',
+   'note': '最新周三较 4 周前同口径托管余额差值；托管余额增减同时受托管机构迁移与到期兑付影响，不等同于外国央行净买卖或久期调整。',
   })
  return {'period': latest['period'], 'metrics': metrics, 'history': hist[-60:], 'monthly': monthly}
 
@@ -763,15 +763,15 @@ def parse_ust_auctions(raw):
  metrics = [
   {
    'id': 'ust_indirect_share',
-   'name': f'美债附息拍卖海外间接获配占比{tag}',
+   'name': f'美债附息拍卖间接投标人获配占比{tag}',
    'value': latest_m['indirect_share'],
    'unit': '%',
-   'kind': '一级市场外资需求指标',
+   'kind': '一级市场渠道指标（不能识别投标人国籍）',
    'note': '美国财政部中长期附息国债（Note & Bond）拍卖中 Indirect Bidders 获配占比；外国央行与海外机构主要经此通道认购。',
   },
   {
    'id': 'ust_indirect_amt',
-   'name': f'美债附息拍卖海外间接获配额{tag}',
+   'name': f'美债附息拍卖间接投标人获配额{tag}',
    'value': latest_m['indirect_amt'],
    'unit': '亿美元',
    'kind': '一级市场获配规模',
@@ -779,7 +779,7 @@ def parse_ust_auctions(raw):
   },
   {
    'id': 'ust_pd_share',
-   'name': f'美债拍卖一级交易商兜底占比{tag}',
+   'name': f'美债拍卖一级交易商获配占比{tag}',
    'value': latest_m['primary_dealer_share'],
    'unit': '%',
    'kind': '一级市场承接压力指标',
@@ -1154,11 +1154,11 @@ def compute_nowcast(sources):
   'latest_h41_date': h41.get('period'),
   'latest_auction_date': auc.get('period'),
   'next_tic_release_hint': '美国财政部通常于每月月中（约第 15–18 日）发布滞后两个月的 TIC 正式月报；新月报落地后，本估算窗口自动向后顺延。',
-  'country_boundary_note': f'美联储 H.4.1 周报与美国财政部国债拍卖仅披露全球外国投资者合计口径，不公布分国别明细；因此不伪造中国内地或香港 {range_lbl}单月净买卖点估计，仅在总量与官方存量序列上展示虚线估算区间。',
+  'country_boundary_note': f'美联储 H.4.1 周报与美国财政部国债拍卖不能识别国别交易对手；间接投标人是渠道并非国籍；因此不伪造中国内地或香港 {range_lbl}单月净买卖点估计，仅在总量与官方存量序列上展示虚线估算区间。',
   'methodology': (
    '双支柱官方高频桥接（Bridge Nowcast）：① 以美联储 H.4.1 外国官方托管可流通美债月度变动桥接 TIC 表 5 外国官方美债存量；'
-   '② 以美国财政部附息国债（Note/Bond）拍卖海外间接投标占比、一级交易商兜底占比及全月等效获配额（施加经济符号单调非负岭回归约束），'
-   '叠加 H.4.1 官方托管冲量估算外资净买美债，再结合近 6/24 个月美股净流入收缩均值与留一法样本内校准的 VIX 风险折价合成跨境长期证券净买入，并由历史留一法交叉验证（LOOCV）给出 80% 预测区间与样本外覆盖率回验。'
+   '② 以美国财政部附息国债（Note/Bond）拍卖间接投标人占比、一级交易商获配占比及全月等效获配额（施加经济符号单调非负岭回归约束），'
+   '叠加 H.4.1 官方托管冲量估算外资净买美债，再结合近 6/24 个月美股净流入收缩均值与留一法样本内校准的 VIX 风险折价合成跨境长期证券净买入，并由历史留一法交叉验证（LOOCV）给出 80% 预测区间与历史留一覆盖率检查。'
   ),
   'validation': {
    'ci_level': 0.80,
@@ -1245,6 +1245,26 @@ def fetch_one(key, previous=None, fixture_dir=None):
     parsed = PARSERS[key](raw)
     spec['url'] = us_yield_url(yr - 1)
     result['url'] = spec['url']
+  elif key == 'cn_gov_yield':
+   merged_records = []
+   raw_first = None
+   for pg in (1, 2, 3):
+    pg_url = re.sub(r'pageNum=\d+', f'pageNum={pg}', spec['url'])
+    try:
+     pg_raw = fetch_raw_url(pg_url)
+     if raw_first is None:
+      raw_first = pg_raw
+     pg_obj = json.loads(pg_raw.decode('utf-8-sig'))
+     recs = pg_obj.get('records') or []
+     if not recs:
+      break
+     merged_records.extend(recs)
+    except Exception:
+     if pg == 1:
+      raise
+     break
+   raw = json.dumps({'records': merged_records}, separators=(',', ':'), ensure_ascii=False).encode('utf-8') if len(merged_records) > 20 else raw_first
+   parsed = parse_cn_yield(raw)
   elif key == 'ust_auctions':
    raw_fd = fetch_raw_url(ust_auctions_fiscal_url())
    raw_td = fetch_raw_url(UST_AUCTIONS_RECENT_URL)

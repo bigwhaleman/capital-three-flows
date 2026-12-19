@@ -4,73 +4,95 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f4f7fb">
-  <meta name="description" content="中美资本三流动态看板 V2.5：9 组官方公开源、美联储 H.4.1 + 美债拍卖高频桥接估算（含 LOOCV 样本外覆盖率回验）、六项逆转条件清单、流动性分层强售七资产模型与从简 Clarvy AI 宏观问答。">
-  <title>中美资本三流动态看板 · V2.5 实测校准与样本外回验版</title>
+  <meta name="description" content="资本三流研究看板 V2.12（V2.9 观测内核）：核对美国长期证券净买卖、TIC 表 5/表 1 托管估值剥离残差与广义托管篮子、中国侧证券投资与跨境收付；配备交互式看站导读教程、6 步实景跟练与从简 AI 一键流式问答（支持模型选择、省费档位与实时 Token 统计）。">
+  <title>中美资本三流 · V2.12（V2.9 观测内核 · 托管残差、识别相图与从简 AI 一键问答）</title>
   <link rel="icon" href="assets/favicon.svg">
-  <link rel="stylesheet" href="workbench.css">
-  <script type="module" src="workbench.mjs"></script>
+  <link rel="stylesheet" href="workbench.css?v=212">
+  <link rel="stylesheet" href="ident.css?v=29">
+  <link rel="stylesheet" href="./custody-residual.css?v=29">
+  <link rel="stylesheet" href="./tutorial.css?v=29">
+  <link rel="stylesheet" href="editorial-v26.css?v=29">
+  <script type="module" src="workbench.mjs?v=212"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主要内容</a>
 
   <div class="top-notice">
-      <div class="notice-inner">
-        <span><b>自动回源看板 V2.5</b> · 9 组官方公开源定时自动刷新 ＋ LOOCV 样本外回验 ＋ 实测校准工作台 ＋ AI 宏观问答</span>
-        <span class="notice-sub">口径纪律：实线为月度 TIC 已交割实测，虚线与阴影带为美联储 H.4.1 + 国债拍卖桥接的近月估算（80% 区间），情景模型为条件推演——三者严禁混同。</span>
-      </div>
-    </div>
+      <div class="notice-inner"><span><b>资本三流研究</b> / 跨境证券观察</span><span class="notice-sub">实线为已披露交易，虚线为桥接估算；情景另列，不替代观测。</span></div>
+  </div>
 
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-group">
         <a class="brand" href="#overview">
           <span class="brand-mark"><i></i><i></i><i></i></span>
-          <span>中美资本三流看板<small>CAPITAL THREE-FLOWS DASHBOARD · V2.5</small></span>
+          <span>中美资本三流看板<small id="brand-sub">CAPITAL THREE-FLOWS DASHBOARD · V2.12</small></span>
         </a>
         <span class="regime-pill" id="regime-pill"><i class="dot" id="data-dot"></i><b id="regime-text">正在读取实测与高频估算快照…</b></span>
       </div>
 
-      <nav class="top-nav" aria-label="主导航">
+      <button type="button" id="mobile-menu" aria-controls="site-nav nav-tools" aria-expanded="false">导航与工具 ▾</button>
+      <nav id="site-nav" class="top-nav" aria-label="主导航">
         <a href="#overview" data-page="overview" aria-current="page"><span>01</span>今日看板</a>
         <a href="#brief" data-page="brief"><span>02</span>精简汇报版</a>
         <a href="#model" data-page="model"><span>03</span>模型工作台</a>
         <a href="#observed" data-page="observed"><span>04</span>真实资金账</a>
         <a href="#method" data-page="method"><span>05</span>原理与说明</a>
+        <a href="#guide" data-page="guide"><span>06</span>看懂本站</a>
       </nav>
 
-      <div class="header-actions">
-        <button class="ai-trigger-btn" id="open-ai-btn" title="打开从简 Clarvy AI 宏观问答抽屉（首次引导注册，支持站内直连或免Key跳转）">✦ AI 问答</button>
-        <button class="quiet-btn" id="refresh" title="重新读取最新发布的公开数据快照">↻ 同步数据</button>
-        <button class="quiet-btn" id="theme-toggle" title="切换浅色简报风与深色终端风">☾ 深色</button>
-        <button class="primary-btn" id="share">分享当前视图 ↗</button>
+      <div class="header-actions" id="nav-tools">
+        <button class="quiet-btn" id="open-guide-top" type="button" title="3分钟看懂网站内容与6步实景跟练导览">📖 看站教程</button>
+        <button class="ai-trigger-btn" id="open-ai-btn" type="button" title="打开从简 AI 宏观问答抽屉（一键登录从简，支持模型选择、省费控制与实时 Token 统计）">✦ AI 问答</button>
+        <button class="quiet-btn" id="open-edition-top" type="button" aria-haspopup="dialog" aria-controls="edition-modal" title="查看版本演进档案、切换历史封存快照并一键复制标准引用格式">📚 版本与引用</button>
+        <button class="quiet-btn" id="refresh" type="button" title="重新读取最新发布的公开数据快照">↻ 同步数据</button>
+        <button class="quiet-btn" id="theme-toggle" type="button" title="切换浅色简报风与深色终端风">☾ 深色</button>
+        <button class="primary-btn" id="share" type="button">固定快照分享 ↗</button>
       </div>
     </div>
     <div class="status-ribbon">
       <div class="ribbon-inner">
         <span id="sync-status">正在读取 9 组公开数据源快照…</span>
-        <span class="edition">实测校准与耦合模型 <b>V2.5</b> · 从简 Clarvy</span>
+        <span class="edition"><a id="unpin" href="./" hidden>退出固定快照</a> <a id="visible-share" hidden></a> <button class="link-btn" id="download-snapshot" type="button">下载当前快照</button> · <button class="link-btn" id="open-edition-btn" type="button" aria-haspopup="dialog" aria-controls="edition-modal">版本档案与引用</button> · <span id="edition-label">网页 V2.12 · 20261205-v212</span></span>
       </div>
     </div>
   </header>
+
+  <div class="snapshot-banner" id="snapshot-banner" role="region" aria-label="固定历史快照与封存版状态" hidden>
+    <div class="snapshot-banner-inner">
+      <div class="snapshot-banner-info">
+        <span class="tag tag-warn" id="snapshot-banner-tag">📌 固定历史快照</span>
+        <span id="snapshot-banner-text">当前正在浏览已校验的历史快照，只读锁定不随镜像更新漂移。</span>
+      </div>
+      <div class="snapshot-banner-actions">
+        <button type="button" class="quiet-btn" id="banner-copy-cite">📋 复制标准学术引用</button>
+        <button type="button" class="quiet-btn" id="banner-open-editions">📚 跨版本对账</button>
+        <a class="inline-btn" id="banner-unpin" href="./">退出快照 · 返回实时版 ↗</a>
+      </div>
+    </div>
+  </div>
 
   <main id="main" tabindex="-1">
     <!-- ==================== 01 今日看板（默认首屏） ==================== -->
     <section class="page" id="page-overview">
       <div class="hero-banner" id="hero-banner">
         <div class="hero-main">
-          <div class="hero-eyebrow"><span class="tag tag-live">当期综合研判</span><span id="hero-dates">数据核验中…</span></div>
+          <div class="hero-eyebrow"><span class="tag tag-live">本期证据简报</span><span id="hero-dates">数据核验中…</span></div>
           <h1 id="hero-title">正在汇总最新日频利差与跨境资金账本…</h1>
-          <p id="hero-desc">所有读数均直接取自美国财政部、纽约联储、欧洲央行、中国外汇交易中心及 Cboe 公开序列，断网时保留上一期已核实快照。</p>
+          <p id="hero-desc">读数区分已披露交易、近月估算和不能识别的方向。</p>
         </div>
         <div class="hero-side" id="hero-side"></div>
+        <div class="hero-links"><a href="https://ticdata.treasury.gov/Publish/slt_table1.txt" target="_blank" rel="noopener noreferrer">查美国财政部原表 ↗</a><a href="#observed?panel=ledger">看中国侧证据 →</a><a href="#overview?panel=forecast">查封存预测 →</a></div>
       </div>
 
-      <div class="section-block">
+      <div id="overview-guide-strip"></div>
+
+      <div class="section-block" id="overview-cards-section">
         <div class="sec-title">
           <span class="sec-num">1</span>
           <div>
-            <h2>今日三流与主体动向总览</h2>
-            <p>把「真实跨境买卖量」「中美利差阻力」「换仓活跃度」与「官方 vs 私人分化」放在同一屏对照</p>
+            <h2>流量、流向与流速</h2>
+            <p>三个问题分别作答：交易发生了多少？去向能否识别？换仓速度能否观测？</p>
           </div>
         </div>
         <div class="hero-cards" id="overview-cards"></div>
@@ -80,10 +102,11 @@
         <div class="sec-title">
           <span class="sec-num">2</span>
           <div>
-            <h2>最新两个半月高频桥接估算 · 同图「实线实测 + 虚线估算区间」</h2>
-            <p>针对财政部 TIC 月报约 2 个半月发布滞后，接入美联储 H.4.1 周度官方托管与财政部附息国债拍卖实时数据，填补滞后盲区</p>
+            <h2>已披露交易与近月估算</h2>
+            <p>美国财政部国际资本统计（TIC）按月披露。用周度托管和附息国债拍卖估算尚未公布的月份，不补造分国别交易。</p>
           </div>
           <span class="badge" id="nowcast-badge">80% 留一法预测区间</span>
+          <button type="button" class="ask-topic-btn" data-ask-topic="nowcast" aria-label="追问近月高频桥接估算的证据边界">✦ 问桥接边界</button>
         </div>
         <article class="panel nowcast-panel">
           <div class="nowcast-grid">
@@ -91,7 +114,7 @@
               <div class="panel-head">
                 <div>
                   <h2>全球外资净买入美国长期证券（实线 TIC 实测 ＋ 虚线高频估算）</h2>
-                  <p>实线圆点为官方已发布月度实测；虚线空心点与阴影扇形为高频桥接估算及 80% 置信区间</p>
+                  <p>实线圆点为官方已发布月度实测；虚线空心点与阴影扇形为高频桥接估算及 80% 模型预测区间</p>
                 </div>
               </div>
               <div id="nowcast-flow-chart" class="chart compact"></div>
@@ -114,7 +137,7 @@
                 <tr>
                   <th>统计月份与状态</th>
                   <th>外资长期证券净买估算（80% 区间）</th>
-                  <th>其中：美债净买估算</th>
+                  <th>其中：美国长期债券合计（含机构债和公司债）</th>
                   <th>外国官方美债存量估算（月变动）</th>
                   <th>底层高频实测锚（附息债拍卖 ＋ 联储 H.4.1 托管）</th>
                 </tr>
@@ -127,12 +150,13 @@
         </article>
       </div>
 
-      <div class="section-block">
+      <section class="section-block" id="forward-panel" tabindex="-1"><div class="sec-title"><div><span class="editorial-kicker">预测留档</span><h2>当时怎么估，后来怎么验</h2><p>只用已封存的预测对照同口径首发值，后续修订另列。</p></div><button type="button" class="ask-topic-btn" data-ask-topic="forecast" aria-label="追问可封存预测账的核验规则">✦ 问预测核验规则</button></div><div id="forward-ledger">正在读取逐期预测记录…</div></section>
+      <div class="section-block" id="checklist-section">
         <div class="sec-title">
           <span class="sec-num">3</span>
           <div>
-            <h2>资本流向逆转 · 六项现实条件达标清单</h2>
-            <p>不设硬编码倒计时天数——直接追踪触发资本大级别转向的 6 个关键条件（含 VIX 美元流动性恐慌标尺）目前满足了几项、卡在哪一项</p>
+            <h2>影响跨境配置的六项观察条件</h2>
+            <p>阈值是研究假设，不等于逆转概率；当期数据缺失时单列。</p>
           </div>
         </div>
         <article class="panel checklist-panel">
@@ -142,7 +166,7 @@
         </article>
       </div>
 
-      <div class="section-block">
+      <div class="section-block" id="market-section">
         <div class="sec-title">
           <span class="sec-num">4</span>
           <div>
@@ -167,7 +191,7 @@
             <div class="panel-head">
               <div>
                 <h2>外资持有美国证券真实规模与主体占比</h2>
-                <p>区分官方主权储备与私人套息资金，看清谁在降敞口、谁在顺利差增持</p>
+                <p>分列总持仓、净交易及官方/非官方主体；余额变化不等同于交易，更不直接证明动机。</p>
               </div>
               <a class="inline-btn" href="#observed">查看完整数据账 →</a>
             </div>
@@ -176,7 +200,7 @@
         </div>
       </div>
 
-      <div class="section-block">
+      <div class="section-block" id="scenarios-section">
         <div class="sec-title">
           <span class="sec-num">5</span>
           <div>
@@ -189,20 +213,23 @@
       </div>
     </section>
 
-    <!-- ==================== 02 精简汇报版（PPT 一屏视图） ==================== -->
+    <!-- ==================== 02 精简汇报版（PPT 一屏视图 & 打印专版） ==================== -->
     <section class="page" id="page-brief" hidden>
+      <header class="print-only print-memo-head" id="print-memo-head"></header>
       <div class="page-heading">
         <div>
           <span class="eyebrow">EXECUTIVE BRIEFING · 一屏汇报视图</span>
           <h1>中美资本三流 · 精简汇报页</h1>
-          <p>浓缩当期实测结论、五项条件卡点、官方/私人持仓分化与四种推演对照，适合直接截图分享或打印存档。</p>
+          <p>实测、估算、识别边界与六项观察条件；打印保留本期观测日、SHA-256 指纹与固定核验链接。</p>
         </div>
         <div class="brief-actions">
-          <button id="print-brief">🖨 打印 / 导出 PDF</button>
+          <button type="button" class="quiet-btn" id="brief-copy-cite">📋 复制标准引用</button>
+          <button type="button" class="primary-btn" id="print-brief">🖨 打印 / 导出 PDF</button>
           <a class="button" href="#overview">返回完整看板</a>
         </div>
       </div>
       <div class="brief-grid" id="brief-content"></div>
+      <footer class="print-only print-memo-foot" id="print-memo-foot"></footer>
     </section>
 
     <!-- ==================== 03 模型工作台（保留完整 V2.1 耦合仿真能力） ==================== -->
@@ -244,11 +271,11 @@
                 <h2>资金流向路径与广义美元池变化</h2>
                 <p>正值代表净流入该方向，负值代表净流出；青色阴影为连续满足「美股债出、中资股债入」的持续回流窗口</p>
               </div>
-              <div class="segmented" id="chart-tabs">
-                <button data-chart="J" class="active">流向与美元池</button>
-                <button data-chart="split">股债分项</button>
-                <button data-chart="L">换仓总流量</button>
-                <button data-chart="v">主动/被动流速</button>
+              <div class="segmented" id="chart-tabs" role="tablist" aria-label="主图表视图切换">
+                <button type="button" role="tab" aria-selected="true" data-chart="J" class="active">流向与美元池</button>
+                <button type="button" role="tab" aria-selected="false" data-chart="split">股债分项</button>
+                <button type="button" role="tab" aria-selected="false" data-chart="L">换仓总流量</button>
+                <button type="button" role="tab" aria-selected="false" data-chart="v">主动/被动流速</button>
               </div>
             </div>
             <div id="main-chart" class="chart"></div>
@@ -288,7 +315,7 @@
             </article>
           </div>
 
-          <article class="panel">
+          <article class="panel" id="events-panel">
             <div class="panel-head">
               <div>
                 <h2>逆转四步节点与稳健性检验</h2>
@@ -342,9 +369,9 @@
             <a href="#method">查看完整数学方程与改进说明 →</a>
           </div>
           <div class="exports">
-            <button id="export-csv">↓ 导出本情景 37 行逐月 CSV</button>
-            <button id="export-json">↓ 导出完整参数与结果 JSON</button>
-            <a href="downloads/model-v2.md" download>↓ 下载模型说明文档 (.md)</a>
+            <button id="export-csv" type="button">↓ 导出本情景 37 行逐月 CSV</button>
+            <button id="export-json" type="button">↓ 导出完整参数与结果 JSON</button>
+            <a href="downloads/method-v29.md" download>↓ 下载模型说明文档 (.md)</a>
           </div>
         </aside>
       </div>
@@ -356,12 +383,13 @@
         <div>
           <span class="eyebrow">OFFICIAL DATA &amp; IDENTIFICATION · 官方实测与对账</span>
           <h1>真实跨境资金账本与双边识别边界</h1>
-          <p>基于美国财政部 TIC 表 1 净买卖、表 5 官方/私人美债存量、双侧历史档案及无穿透条件下的数学上下界。</p>
+          <p>基于美国财政部 TIC 表 1 净买卖、表 5 官方/非官方与多中心托管存量、估值剥离残差、双侧历史档案及无穿透条件下的数学上下界与二维相图。</p>
         </div>
         <button id="export-observed">↓ 导出 TIC 观测序列 CSV</button>
       </div>
 
       <div id="observation-verdict" class="verdict"></div>
+      <section class="section-block" id="ledger-panel" tabindex="-1"><div class="sec-title"><div><span class="editorial-kicker">交易与存量 / EVIDENCE</span><h2>美国主体与中国侧证据账</h2></div></div><div id="sector-ledger">正在读取主体交易和中国侧记录…</div></section>
 
       <div class="observed-controls">
         <label for="region">切换投资者地区口径：</label>
@@ -376,7 +404,7 @@
 
       <div class="metrics observed-metrics" id="observed-metrics"></div>
 
-      <article class="panel">
+      <article class="panel" id="observed-flow-panel">
         <div class="panel-head">
           <div>
             <h2>外国居民对美国长期证券的月度净买卖（TIC 表 1 实测 ＋ 高频桥接估算）</h2>
@@ -412,37 +440,76 @@
         </article>
       </div>
 
-      <article class="panel">
+      <article class="panel" id="holdings-panel">
         <div class="panel-head">
           <div>
             <h2>美国国债持仓结构分化（TIC 表 5 月末存量）</h2>
-            <p>总量稳中有升的背后：对比内地与香港托管存量、外国官方主权储备与私人套息盘存量</p>
+            <p>按月末比较内地、香港、外国官方及非官方名义持仓；不推断净买卖或最终受益人。</p>
           </div>
-          <div class="segmented" id="holdings-tabs">
-            <button data-htab="cnhk" class="active">内地与香港</button>
-            <button data-htab="sector">官方储备 vs 私人</button>
+          <div class="segmented" id="holdings-tabs" role="tablist" aria-label="美债持仓结构切分">
+            <button type="button" role="tab" aria-selected="true" data-htab="cnhk" class="active">内地与香港</button>
+            <button type="button" role="tab" aria-selected="false" data-htab="sector">外国官方 / 非官方</button>
           </div>
         </div>
         <div id="holdings-chart" class="chart compact"></div>
         <div class="chart-caption" id="holdings-summary"></div>
       </article>
 
-      <article class="panel">
+      <article class="panel" id="custody-residual-panel" tabindex="-1">
+        <div class="panel-head">
+          <div>
+            <span class="editorial-kicker">托管重分配线索 / CUSTODY RESIDUAL</span>
+            <h2>TIC 表 5 / 表 1 托管估值剥离残差与广义托管篮子对账</h2>
+            <p>按月拆解月末美债名义存量变动 ΔH ≡ 长期美债净买卖 T_UST ＋ 久期价格重估 V(D) ＋ 剥离残差 R(D)，对照中国内地/香港与比利时（Euroclear）、卢森堡（Clearstream）、英国、开曼枢纽的镜像变动；残差同时涵盖短期国库券净变动、久期偏离与跨托管地转托管，属于托管重分配异动线索而非单一主权账户买卖证据。</p>
+          </div>
+          <button type="button" class="ask-topic-btn" data-ask-topic="custody-residual" aria-label="追问托管估值剥离残差与广义托管篮子的口径边界">✦ 问托管残差边界</button>
+        </div>
+        <div id="custody-residual-root">正在读取 TIC 表 5 / 表 1 托管估值剥离残差序列…</div>
+      </article>
+
+      <article class="panel" id="ident-panel">
         <div class="panel-head">
           <div>
             <h2>双边流向“部分识别（Partial Identification）”边界计算器</h2>
-            <p>现实痛点：中美统计各自只报“本国对全球净流”，缺少穿透交易对手。此处用三区域网络守恒求美→中直连净流 J_UC 的精确可行范围</p>
+            <p>现实痛点：中美统计各自只报“本国对全球净流”，缺少穿透交易对手。此处用三区域流量守恒求美→中直连净流 J_UC 的精确可行范围；<b>「载入真实观测」与「试算假设情景」双轨严格分栏</b>：n_U 可代入 TIC 表 1 已交割实测（原值 +1,867.07 亿美元绝不静默截断），n_C 暂无同期同口径月度实测，缺值时明确“不能判向”、绝不填造数。</p>
           </div>
-          <div class="preset-mini">
-            <button data-idpreset="latest">代入最新美国净额</button>
-            <button data-idpreset="nullspace">零空间反例（绕道掩盖方向）</button>
-            <button data-idpreset="identified">强约束可识别（锁定方向）</button>
+          <div class="id-dual-entry" id="id-actions">
+            <div class="id-track-grid">
+              <div class="id-track track-observed">
+                <div class="id-track-head">
+                  <strong>入口 A · 载入真实观测（原值不截断）</strong>
+                  <small>中国侧缺同口径月度值 → 不能判向</small>
+                </div>
+                <div class="id-track-btns">
+                  <button type="button" data-idpreset="latest" id="id-latest" aria-pressed="false" title="代入 TIC 表 1 最新已交割美国净额（+1,867.07 亿原值不截断）；中国侧无可比月度实测保持缺值">① 代入最新美国净额（TIC 实测）</button>
+                </div>
+              </div>
+              <div class="id-track track-scenario">
+                <div class="id-track-head">
+                  <strong>入口 B · 试算假设情景（非官方实测）</strong>
+                  <small>人工给定双侧假设与通道容量以检验识别边界</small>
+                </div>
+                <div class="id-track-btns">
+                  <button type="button" data-idpreset="nullspace">② 零空间反例（情景）</button>
+                  <button type="button" data-idpreset="identified">③ 强约束可识别（情景）</button>
+                  <button type="button" data-idpreset="conflict" title="保留实测 n_U=+1,867.07 亿并试算假设 n_C=20 亿，直观展示为何不截断实测会触发不可行告警">④ 实测+假设冲突检验</button>
+                </div>
+              </div>
+            </div>
+            <div class="id-utility-bar preset-mini">
+              <button type="button" data-idpreset="restore" id="id-restore" disabled title="复原到最近一次代入/载入预设之前的输入">↩ 复原代入前输入</button>
+              <button type="button" id="id-export" title="导出当前识别输入、来源标记与识别结果 JSON">⭳ 导出识别输入</button>
+              <button type="button" id="id-share" title="复制包含识别输入与缺值标记的分享链接">⧉ 复制识别输入链接</button>
+              <button type="button" class="ask-topic-btn" data-ask-topic="identify" aria-label="追问双边部分识别的数学边界与不可行原因">✦ 问这项识别边界</button>
+            </div>
           </div>
         </div>
-        <div class="id-grid">
+        <div class="id-modebar" id="id-modebar" aria-live="polite"></div>
+        <div class="id-grid" id="id-grid">
           <div class="id-controls" id="id-controls"></div>
-          <div class="id-result" id="id-result"></div>
+          <div class="id-result" id="id-result" aria-live="polite"></div>
         </div>
+        <div id="id-phase-root" class="id-phase-wrap" tabindex="-1"></div>
       </article>
 
       <article class="panel">
@@ -462,7 +529,7 @@
         </div>
       </article>
 
-      <article class="panel">
+      <article class="panel" id="official-archive-panel">
         <div class="panel-head">
           <div>
             <h2>中美双侧已核实官方统计档案（静态封存对照）</h2>
@@ -479,7 +546,7 @@
         </div>
       </article>
 
-      <div class="section-block" style="margin-top:20px">
+      <div class="section-block" id="sources-panel" style="margin-top:20px">
         <h2 style="margin-bottom:12px">9 组自动采集数据源状态与原始校验码</h2>
         <div id="source-log" class="source-grid"></div>
       </div>
@@ -490,16 +557,46 @@
       <div class="page-heading">
         <div>
           <span class="eyebrow">ARCHITECTURE &amp; METHODOLOGY · 原理与迭代说明</span>
-          <h1>看板设计逻辑、高频桥接估算与七资产双向耦合方程</h1>
-          <p>既吸收直观简报看板的“结论前置 + 日频温度计 + 达标进度清单”，又新增“美联储周度托管 + 国债拍卖高频桥接估算”，严守实测、估算与推演三层分界。</p>
+          <h1>看板设计逻辑、托管估值剥离、高频桥接与七资产双向耦合方程</h1>
+          <p>既吸收直观简报看板的“结论前置 + 日频温度计 + 达标进度清单”，又配备“TIC 表 5/表 1 托管估值剥离残差 + (n_C, capR) 二维部分识别相图 + 美联储托管/拍卖高频桥接”，严守实测、估算与推演三层分界。</p>
         </div>
-        <a class="button" href="downloads/model-v2.md" download>↓ 下载完整模型文档</a>
+        <a class="button" href="downloads/method-v29.md" download>↓ 下载本版口径与模型文档索引 (V2.9)</a>
       </div>
 
-      <article class="panel prose">
-        <span class="badge">V2.3 高频桥接即时估算升级 · 2026-11-15</span>
-        <h2>如何用官方周度与拍卖数据填补 TIC 月报 2 个半月滞后盲区？</h2>
-        <p>美国财政部 TIC 月报具有约 65–75 天发布滞后。为在不编造数据的前提下看清近两个半月真实动向，V2.3 接入两组零密钥官方高频源并建立留一法交叉验证（LOOCV）桥接器：</p>
+      <article class="panel prose" id="method-v29-panel">
+        <span class="badge">V2.9 全站交互式读图与核验导读升级 · 20261130-v29</span>
+        <h2>V2.9 新增交互式看站导读中心、首屏导读横幅与 6 步跨页实景跟练</h2>
+        <div class="compare-grid">
+          <div>
+            <b>三层证据读图解码、分角色路线与真实案例拆解</b>
+            <p>新增第 6 页签「06 看懂本站」，提供三层证据色标与线型解码、3/10/15 分钟按需跟读清单、实时绑定当前快照的三大真实数据演算、六大高频误读避坑诊室、白话词典与 5 题通关自测。</p>
+          </div>
+          <div>
+            <b>6 步跨页实景跟练浮层与底层数据零漂移</b>
+            <p>在真实看板页面上提供可键盘操控的无遮挡跟练浮层，串联今日看板、真实资金账与模型工作台六大核心锚点；全部底层算法、双侧证据账、不可变数据快照与预测哈希链保持 0 字节漂移。</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel prose" id="method-v28-panel">
+        <span class="badge">V2.8 定量对账与几何识别升级 · 20261130-v28</span>
+        <h2>V2.8 新增两项核心定量模块：托管估值剥离残差与二维识别相图</h2>
+        <div class="compare-grid">
+          <div>
+            <b>模块一：TIC 表 5 / 表 1 托管估值剥离残差与广义托管篮子</b>
+            <p>对中、港、比（Euroclear）、卢（Clearstream）、英、开曼及全球合计构建严格月度恒等式 ΔH<sub>i,t</sub> ≡ T<sup>UST</sup><sub>i,t</sub> + V<sub>i,t</sub>(D) + R<sub>i,t</sub>(D)，以有效久期 D<sub>eff</sub>（默认 5.2 年，支持 3.0–7.0 年交互及 [3.5, 6.5] 年敏感性区间）剥离美债收益率变动引起的价格重估，对比单域与广义托管篮子镜像变动。</p>
+          </div>
+          <div>
+            <b>模块二：临界中转容量反推（capR*）与 (n_C, capR) 二维可识别相图</b>
+            <p>在不改动 V2.5 三区域守恒引擎的前提下，解析反推最小可行中转上限 capR<sub>min</sub> 与锁向临界上限 capR*，并在 (n_C, capR) 全平面精确划分四类识别区域；真实观测单侧态（n_C 缺值）仅绘制水平切片线，绝不伪造中国侧点值。</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel prose" id="method-bridge-panel">
+        <span class="badge">历史算法沿革 · 高频桥接始于 V2.3</span>
+        <h2>在交易月报披露前，近月估算用了什么？</h2>
+        <p>发布时间依财政部日历。例：2026 年 9 月月末至 11 月 18 日公布相隔 49 天；桥接估算不是当月成交额。以下为历史留一交叉验证的算法说明；前瞻表现由独立预测账核验。</p>
         <div class="compare-grid">
           <div>
             <b>支柱一：美联储 H.4.1 周报 → 外国官方美债存量桥接</b>
@@ -507,20 +604,20 @@
           </div>
           <div>
             <b>支柱二：财政部附息国债拍卖 → 跨境长期证券净买桥接</b>
-            <p>合并 FiscalData 与 TreasuryDirect 最新已截标 Note/Bond 拍卖，以海外间接投标占比（Indirect %）、交易商被动兜底占比（−Primary Dealer %）及全月等效获配额构建非负单调岭回归，叠加 H.4.1 官方托管冲量与美股收缩均值合成总量估算区间。</p>
+            <p>合并 FiscalData 与 TreasuryDirect 最新已截标 Note/Bond 拍卖，以间接投标人获配占比（非国籍分类）（Indirect %）、一级交易商获配占比（−Primary Dealer %）及全月等效获配额构建非负单调岭回归，叠加 H.4.1 官方托管冲量与美股收缩均值合成总量估算区间。</p>
           </div>
         </div>
-        <p style="margin-top:10px"><b>分国别诚实边界：</b>由于美联储 H.4.1 与美债拍卖均只披露全球外国投资者合计、不披露分国别明细，系统绝不伪造中国内地或香港近月单月净买卖点估计，并在新一期 TIC 月报落地时自动顺延估算窗口。</p>
+        <p style="margin-top:10px"><b>分国别诚实边界：</b>由于这些托管和拍卖序列不能识别国别交易对手，拍卖间接投标人并非仅外国人，系统绝不伪造中国内地或香港近月单月净买卖点估计，并在新一期 TIC 月报落地时自动顺延估算窗口。</p>
       </article>
 
       <article class="panel prose">
-        <span class="badge">V2.2 直观简报升级 · 2026-11-15</span>
+        <span class="badge">设计沿革 · 看板与情景分离</span>
         <h2>为什么把网站分成「今日看板」与「模型工作台」两层？</h2>
         <p>在跨境资本研究里，读者最常遇到两个极端：要么只有晦涩的滞后统计表和微分方程滑块，看不出今天市场卡在哪；要么把日频利率代入公式按秒算出“此刻跨境流量 XXX 万亿”，容易把价格推演误当成真实成交。V2.2 将两者长处结合：</p>
         <div class="compare-grid">
           <div>
-            <b>第一层：今日看板与五项条件清单（看现在）</b>
-            <p>接入美债 10Y/2Y/3M、中债 10Y/1Y、纽约联储 SOFR、欧央行汇率与美元六币指数、Cboe VIX 等日频公开序列，直接回答“利差收窄了没有、美元现金锚降了没有、官方与私人谁在买”。</p>
+            <b>第一层：今日看板与六项条件清单（看现在）</b>
+            <p>接入美债 10Y/2Y/3M、中债 10Y/1Y、纽约联储 SOFR、欧央行汇率与美元六币指数、Cboe VIX 等日频公开序列，分别解释环境变量；谁在净买，须以证券交易分项回答。</p>
           </div>
           <div>
             <b>第二层：七资产守恒模型与部分识别（看机制与推演）</b>
@@ -551,7 +648,7 @@
         <p style="margin-top:14px"><b>07 · 观测层官方/私人美债持仓拆解与 LP 部分识别求解器：</b>解析 TIC 表 5 外国官方储备与私人部门持仓分化，并内置三区域网络守恒线性规划求解器，给出无穿透条件下双边直连净流 J_UC 的精确可行上下界。</p>
       </article>
 
-      <article class="panel prose">
+      <article class="panel prose" id="method-eq-panel">
         <h2>可复算核心方程骨架</h2>
         <div class="equation"><small>01 / 交易、摩擦与估值分账（二阶保正守恒 Heun 积分）</small>ΔKᵢ = Δt · [Σⱼ fⱼᵢ(1 − κ·cⱼᵢ) − Σⱼ fᵢⱼ] + Gᵢ &nbsp; · &nbsp; 默认 κ=0 纯配置指数守恒，同步核算累计摩擦损耗</div>
         <div class="equation"><small>02 / 利率传导、套保区分与容量弹性调整后的月边际收益</small>gᵢ = μᵢ(I,P,R,fx) − χᵢ(P) − γ(Σw)ᵢ − η(wᵢ − wᵢ,₀) &nbsp; · &nbsp; Sᵢⱼ = gⱼ − gᵢ − cᵢⱼ（满足 cᵢₖ + cₖⱼ ≥ cᵢⱼ）</div>
@@ -561,7 +658,7 @@
         <div class="equation"><small>06 / 聚合净额下的双边流向部分识别精确区间</small>J_UC ∈ [max(−f̄_CU, −n̄_U − f̄_R, n̲_C − f̄_R), min(f̄_UC, −n̲_U + f̄_R, n̄_C + f̄_R)] ∩ {L_min(J) ≤ L̄}</div>
       </article>
 
-      <article class="panel">
+      <article class="panel" id="method-params-panel">
         <div class="panel-head">
           <div>
             <h2>当前工作台参数登记表</h2>
@@ -579,17 +676,70 @@
           <pre id="fixed-params"></pre>
         </details>
       </article>
+
+      <article class="panel" id="archive-editions-panel">
+        <div class="panel-head">
+          <div>
+            <span class="editorial-kicker">EDITION ARCHIVE · 版本演进与可复算溯源</span>
+            <h2>版本演进档案与不可变快照对账</h2>
+            <p>线上主站仅保留最新轻量化页面以保障访问与发布速度，同时完整保留 <code>data/vintages/</code> 不可变 SHA-256 观测快照、双侧证据账与预测哈希链；历史版本界面已转为离线归档。</p>
+          </div>
+          <button type="button" class="quiet-btn" id="method-open-cite">📋 生成本页标准引用</button>
+        </div>
+        <div class="edition-list" id="method-edition-list"></div>
+      </article>
     </section>
+
+    <!-- ==================== 06 看懂本站（交互式看站导读教程） ==================== -->
+    <section class="page" id="page-guide" hidden><div id="tutorial-root">正在加载交互式看站导读教程…</div></section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>中美资本三流动态看板 · 原创实现 V2.5 · 9 源定时自动刷新 + LOOCV 样本外回验 + 实测校准七资产模型 + AI 问答</span>
+      <div class="footer-editions">
+        <span id="footer-version-text">中美资本三流 V2.12 (20261205-v212) · 官方交易、托管残差、交互导读与可控 AI 问答</span>
+        <span>·</span>
+        <button type="button" class="link-btn" id="footer-edition-btn" aria-haspopup="dialog" aria-controls="edition-modal">版本演进与固定引用</button>
+      </div>
       <span><a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">从简 Clarvy (claudeai.chat)</a> · 仅供宏观机制与数据研究，不构成任何投资建议</span>
     </div>
   </footer>
 
-  <!-- ==================== 从简 Clarvy · 双模站内 AI 宏观问答抽屉 ==================== -->
+  <!-- ==================== 版本档案与固定引用对账弹窗 ==================== -->
+  <div class="edition-backdrop" id="edition-backdrop" hidden></div>
+  <aside class="edition-modal" id="edition-modal" role="dialog" aria-modal="true" aria-labelledby="edition-modal-title" hidden>
+    <div class="edition-modal-head">
+      <div>
+        <h2 id="edition-modal-title">📚 版本演进档案与标准固定引用</h2>
+        <p>所有固定快照链接均绑定 SHA-256 原始字节指纹与本页深链状态；若快照未归档则拒绝伪造降级。</p>
+      </div>
+      <button type="button" class="quiet-btn ai-close-btn" id="edition-close-btn" aria-label="关闭版本与引用窗口">✕</button>
+    </div>
+    <div class="edition-modal-body">
+      <section class="cite-panel">
+        <div class="cite-panel-head">
+          <strong>一、当期固定引用一键复制（自动携带当前页签与筛选参数）</strong>
+          <span class="tag tag-live" id="cite-version-tag">V2.12 · 20261205-v212</span>
+        </div>
+        <pre class="cite-box" id="cite-zh-preview">正在读取当前快照校验码与版本元数据…</pre>
+        <details>
+          <summary>展开英文 / BibTeX 引用格式与直达永久链接</summary>
+          <pre class="cite-box" id="cite-en-preview" style="margin-top:6px"></pre>
+        </details>
+        <div class="cite-actions">
+          <button type="button" class="primary-btn" id="copy-cite-zh">📋 复制中文智库/学术引用</button>
+          <button type="button" class="quiet-btn" id="copy-cite-en">复制英文 / BibTeX 引用</button>
+          <button type="button" class="quiet-btn" id="copy-cite-url">🔗 仅复制固定快照直达 URL</button>
+        </div>
+      </section>
+      <section>
+        <h3 style="margin:0 0 8px">二、版本演进记录（Changelog · 历史 UI 已离线归档）</h3>
+        <div class="edition-list" id="edition-archive-list"></div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ==================== V2.12 从简 AI · 模型可控与 Token 透明流式宏观问答抽屉 ==================== -->
   <button class="ai-fab" id="ai-fab" type="button" aria-controls="ai-drawer" aria-expanded="false">
     <span class="ai-fab-spark">✦</span>
     <span>问从简 AI</span>
@@ -599,115 +749,161 @@
 
   <aside class="ai-drawer" id="ai-drawer" role="dialog" aria-modal="true" aria-labelledby="ai-drawer-title" hidden>
     <div class="ai-drawer-head">
-      <div>
+      <div class="ai-head-main">
         <div class="ai-head-title">
           <span class="ai-badge-dot">✦</span>
-          <h2 id="ai-drawer-title">从简 Clarvy · 资本三流 AI 问答</h2>
+          <h2 id="ai-drawer-title">从简 AI · 资本三流研究助手</h2>
+          <span class="ai-ver-pill">V2.12</span>
         </div>
-        <p class="ai-head-sub">自动挂载当期 9 路官方实测、高频估算与模型状态 · <a href="https://claudeai.chat" target="_blank" rel="noopener noreferrer">打开从简主站 ↗</a> · <button type="button" class="link-btn" id="ai-show-onboard">注册引导</button></p>
+        <p class="ai-head-sub">实时挂载当前看板数据 · 模型可选 · Token 消耗透明</p>
       </div>
       <button type="button" class="quiet-btn ai-close-btn" id="ai-close-btn" aria-label="关闭问答抽屉">✕</button>
     </div>
 
     <div class="ai-drawer-body" id="ai-drawer-body">
-      <!-- 首次使用：引导前往从简 Clarvy 注册账号 -->
-      <section class="ai-onboard-card" id="ai-onboard-card">
-        <div class="ai-onboard-top">
-          <span class="tag tag-live">首次使用引导 · 免费领每月 300 积分</span>
-          <span class="ai-onboard-domain">claudeai.chat</span>
+      <!-- 登录过期 / 授权异常提示条（按需显示） -->
+      <section class="ai-expired-banner" id="ai-auth-expired" role="alert" hidden>
+        <div class="ai-expired-text" id="ai-auth-expired-msg">登录已过期或授权已失效，请点击重新授权。</div>
+        <button type="button" class="primary-btn ai-reauth-btn" id="ai-reauth-btn">✦ 一键重新授权</button>
+      </section>
+
+      <!-- 未授权态：一屏极简主卡片 -->
+      <section class="ai-auth-card" id="ai-auth-card">
+        <div class="ai-auth-card-top">
+          <span class="tag tag-live">零配置 · 一键直连</span>
+          <span class="ai-auth-domain">claudeai.chat</span>
         </div>
-        <h3>第一步：前往「从简 Clarvy」免费注册账号</h3>
-        <p>本看板由 <b>从简 · Clarvy（claudeai.chat）</b>全能 Agent 工作台驱动。新用户邮箱注册即可免费开启（免绑卡，立赠<b>每月 300 免费积分</b>，支持 24 款主流大模型）。注册后您可任选下方两种方式在看板内提问：</p>
-        <ul class="ai-onboard-list">
-          <li><b>方式 A · 站内直连流式问答</b>：在下方「接口配置」填入一次您的兼容 API Key（仅保存在您本地浏览器），后续每次直接在当前抽屉内多轮流式对话；</li>
-          <li><b>方式 B · 免 Key 一键联动本平台</b>：无需任何密钥，输入问题点发送，自动打包当期 9 路最新数据并打开 <code>claudeai.chat</code>，粘贴即用本平台免费积分深度作答。</li>
-        </ul>
-        <div class="ai-onboard-actions">
-          <a class="primary-btn ai-reg-btn" id="ai-register-go" href="https://claudeai.chat" target="_blank" rel="noopener noreferrer">🚀 前往从简 Clarvy 免费注册账号 ↗</a>
-          <button type="button" class="quiet-btn" id="ai-already-registered">我已有账号，直接开始问答 →</button>
+        <h3>一键登录从简，立即免费问答</h3>
+        <p>使用本人从简账号免费额度（每月 300 积分起），免填 API Key；支持自选模型、精简省费与实时 Token 统计。</p>
+        <button type="button" class="primary-btn ai-sso-cta" id="ai-sso-login-btn">✦ 一键登录从简，立即免费问答</button>
+        <div class="ai-auth-meta">
+          <label class="ai-remember-choice">
+            <input type="checkbox" id="ai-sso-remember">
+            <span>本设备记住登录</span>
+          </label>
+          <a class="ai-reg-link" id="ai-register-go" href="https://claudeai.chat/?ref=three-flows&from=ai_drawer" target="_blank" rel="noopener noreferrer">新用户免费注册领额度 ↗</a>
         </div>
       </section>
 
-      <!-- 双模式切换栏 -->
-      <div class="ai-mode-bar">
-        <div class="segmented ai-mode-seg" role="tablist" aria-label="问答调用模式">
-          <button type="button" data-ai-mode="direct" id="ai-tab-direct" class="active">⚡ 站内直连问答 (API Key)</button>
-          <button type="button" data-ai-mode="jump" id="ai-tab-jump">↗ 免 Key 跳本平台作答</button>
+      <!-- 已授权态：零干扰单行状态条 -->
+      <section class="ai-auth-strip" id="ai-auth-strip" hidden>
+        <div class="ai-auth-strip-left">
+          <span class="ai-status-dot" aria-hidden="true"></span>
+          <strong id="ai-auth-user">从简已授权</strong>
+          <span class="ai-route-pill" id="ai-auth-badge">自动调度</span>
         </div>
-        <button type="button" class="quiet-btn ai-cfg-toggle" id="ai-cfg-toggle" title="配置本地 API Key 与模型">⚙ 接口设置</button>
-      </div>
+        <button type="button" class="quiet-btn ai-logout-btn" id="ai-logout-btn">退出授权</button>
+      </section>
 
-      <!-- API Key 本地配置面板（仅存于访客 localStorage） -->
-      <section class="ai-config-box" id="ai-config-box" hidden>
-        <div class="ai-cfg-head">
-          <b>站内直连模型配置（OpenAI 兼容接口）</b>
-          <span id="ai-cfg-status" class="ai-cfg-badge">未保存密钥</span>
+      <!-- 一、模型选择与成本控制面板（未授权时也可见，方便访客先看可控成本） -->
+      <section class="ai-model-panel" id="ai-model-panel" aria-label="模型选择与成本控制">
+        <div class="ai-model-row">
+          <label class="ai-model-label" for="ai-model-select">模型</label>
+          <select id="ai-model-select" aria-label="选择 AI 模型">
+            <option value="">自动调度（平台默认路由）</option>
+          </select>
+          <button type="button" class="quiet-btn ai-custom-btn" id="ai-custom-model-btn" title="手动输入自定义模型 ID">自定义</button>
         </div>
-        <p class="micro">安全承诺：API Key 仅存储在您本人浏览器的 <code>localStorage</code>，绝不上传看板服务器。若您使用普通免费账号暂无个人 API Key，请直接切至右侧「免 Key 跳本平台作答」。</p>
-        <div class="ai-cfg-grid">
-          <label>
-            <span>接口预设通道</span>
-            <select id="ai-provider">
-              <option value="custom">从简外接网关 / 自定义 OpenAI 兼容接口</option>
-              <option value="deepseek">DeepSeek 官方直连 (api.deepseek.com)</option>
-              <option value="siliconflow">硅基流动 SiliconFlow (api.siliconflow.cn)</option>
-              <option value="openrouter">OpenRouter 多模型直连 (openrouter.ai)</option>
-            </select>
-          </label>
-          <label>
-            <span>接口地址 (Base URL，须支持浏览器跨域 CORS)</span>
-            <input type="url" id="ai-base-url" placeholder="https://api.deepseek.com/v1" autocomplete="off">
-          </label>
-          <label>
-            <span>模型名称 (Model ID)</span>
-            <input type="text" id="ai-model" placeholder="deepseek-chat" autocomplete="off">
-          </label>
-          <label>
-            <span>API Key（首次填入保存，后续免填）</span>
-            <div class="ai-key-row">
-              <input type="password" id="ai-api-key" placeholder="sk-..." autocomplete="off">
-              <button type="button" class="quiet-btn" id="ai-toggle-key-vis">显示</button>
+        <div class="ai-model-hint" id="ai-model-hint">由从简平台自动路由当前可用模型；想控本建议优先选下方省费档或 Gemini 4 深度档</div>
+        <div class="ai-custom-model-row" id="ai-custom-model-row" hidden>
+          <input type="text" id="ai-custom-model-input" placeholder="输入从简账号内可用模型 ID，如 deepseek-v4-flash" autocomplete="off" spellcheck="false">
+          <button type="button" class="primary-btn ai-custom-apply-btn" id="ai-custom-model-apply">应用</button>
+        </div>
+        <details class="ai-cost-details" id="ai-cost-details">
+          <summary id="ai-cost-summary">成本控制：完整数据 · 4轮历史 · 自动4096 · 禁自动回落</summary>
+          <div class="ai-cost-body">
+            <div class="ai-cost-grid">
+              <label>
+                <span>看板上下文档位</span>
+                <select id="ai-ctx-mode">
+                  <option value="full">完整看板数据</option>
+                  <option value="compact">精简核心指标（省约60%输入）</option>
+                  <option value="none">不挂载看板（仅提问）</option>
+                </select>
+              </label>
+              <label>
+                <span>携带历史轮数</span>
+                <select id="ai-history-turns">
+                  <option value="0">0 轮（单轮最省）</option>
+                  <option value="2">2 轮（4条）</option>
+                  <option value="4" selected>4 轮（8条）</option>
+                </select>
+              </label>
+              <label>
+                <span>单次输出上限</span>
+                <select id="ai-max-tokens">
+                  <option value="0" selected>自动（4096 tok · 防思考截断，推荐）</option>
+                  <option value="1024">1024 tok（极简快答）</option>
+                  <option value="2048">2048 tok（标准）</option>
+                  <option value="4096">4096 tok（深度）</option>
+                  <option value="8192">8192 tok（超长思考）</option>
+                </select>
+              </label>
             </div>
-          </label>
+            <label class="ai-remember-choice ai-fallback-check">
+              <input type="checkbox" id="ai-allow-fallback">
+              <span>指定模型不可用时自动回落平台默认</span>
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <!-- 二、① 顶部本会话累计 Token 消耗条 -->
+      <section class="ai-usage-bar" id="ai-usage-bar" aria-label="本会话 Token 消耗统计">
+        <div class="ai-usage-top">
+          <div class="ai-usage-title">
+            <span class="ai-usage-label">本会话 Token</span>
+            <span class="ai-usage-badge is-empty" id="ai-usage-source-badge">尚无记录</span>
+          </div>
+          <div class="ai-usage-links">
+            <button type="button" class="link-btn ai-usage-reset" id="ai-usage-reset-btn">重置统计</button>
+            <span class="ai-usage-sep" aria-hidden="true">·</span>
+            <a class="ai-usage-bill" href="https://claudeai.chat/" target="_blank" rel="noopener noreferrer">账单余额 ↗</a>
+          </div>
         </div>
-        <div class="ai-cfg-actions">
-          <button type="button" class="primary-btn" id="ai-save-cfg">保存配置到本地浏览器</button>
-          <button type="button" class="quiet-btn" id="ai-clear-cfg">清除本地密钥</button>
+        <div class="ai-usage-metrics" id="ai-usage-metrics">
+          <span>总计 <b id="ai-usage-total">0</b></span>
+          <span>输入 <b id="ai-usage-prompt">0</b></span>
+          <span>输出 <b id="ai-usage-completion">0</b></span>
+          <span><b id="ai-usage-reqs">0</b> 次请求</span>
+          <span class="ai-usage-extra" id="ai-usage-extra" hidden></span>
         </div>
       </section>
 
-      <!-- 实时数据上下文自动挂载开关 -->
+      <!-- 实时看板上下文提示胶囊 -->
       <div class="ai-ctx-bar">
         <label class="ai-ctx-check">
           <input type="checkbox" id="ai-include-ctx" checked>
-          <span>自动附带当期 9 源实测、10—11月高频估算与当前滑块参数</span>
+          <span id="ai-ctx-summary">已挂载实时看板：9 路实测 · 桥接估算 · 托管残差 · 二维相图 · 模型参数</span>
         </label>
         <details class="ai-ctx-details">
-          <summary>查看实时数据底稿</summary>
+          <summary>查看注入的实时数据底稿</summary>
           <pre id="ai-ctx-preview">正在读取看板快照…</pre>
         </details>
       </div>
 
-      <!-- 快捷宏观追问词 -->
-      <div class="ai-presets" id="ai-presets">
-        <button type="button" data-q="请结合看板最新 9月 TIC 实测与 10—11月高频桥接估算，拆解当前全球外资与外国官方储备对美债、美股的真实动向。">📊 解读 9月实测与 10—11月降温</button>
-        <button type="button" data-q="当前 VIX 波动率跳升至高位，但中美 10Y 利差仍倒挂逾 330bp、SOFR 仍在 3.9% 附近，这对资本流量、流速、流向意味着什么？">⚡ VIX 高波动 + 利差倒挂含义</button>
-        <button type="button" data-q="为什么外国央行官方美债存量持续下降，但全球私人部门对美净买入仍未转负？触发私人套息盘实质逆转还差哪几个条件？">🏦 官方减持 vs 私人套息分化</button>
-        <button type="button" data-q="请根据我当前在「03 模型工作台」设定的情景参数与触发月份（T_S、T_flip、T_confirm），推演未来 12—36 个月的资金演化路径与主要风险边界。">🧭 推演当前工作台滑块情景</button>
+      <!-- 按当前页签动态推荐的快捷研究问题 -->
+      <div class="ai-presets" id="ai-presets" aria-label="快捷研究问题">
+        <button type="button" data-q="请分别列出最新实测、桥接估算、未识别的部分及各自原始来源。">解读证据与缺口</button>
+        <button type="button" data-q="官方与非官方各净买了多少美国长期证券？哪部分不能由托管数据证明？">查主体交易</button>
+        <button type="button" data-q="净配置强度和毛换手流速有何差别？能否判断资金由美国直接流向中国？">解释流向与流速</button>
+        <button type="button" data-q="对照当时封存预测与首次公布值。没有首发数据时不要计算准确率。">怎样验预测</button>
       </div>
 
-      <!-- 对话消息流 -->
+      <!-- 流式对话消息区 -->
       <div class="ai-messages" id="ai-messages" aria-live="polite"></div>
     </div>
 
     <div class="ai-drawer-foot">
       <div class="ai-composer">
-        <textarea id="ai-input" rows="2" placeholder="输入您想追问的资本三流、美债拍卖、利差或情景推演问题（Enter 发送，Shift+Enter 换行）…"></textarea>
+        <div class="ai-preflight-tok" id="ai-preflight-tok" aria-live="polite">预计本次输入 ≈ 0 tok（看板约 0 · 历史约 0 · 提问约 0）</div>
+        <label class="sr-only" for="ai-input">输入您想追问的资本三流、托管残差、二维相图或情景推演问题</label>
+        <textarea id="ai-input" rows="2" placeholder="输入您想追问的资本三流、托管残差、利差或情景推演问题（Enter 发送，Shift+Enter 换行）…"></textarea>
         <div class="ai-composer-bar">
           <button type="button" class="quiet-btn" id="ai-clear-chat" title="清空当前对话记录">清空对话</button>
           <div class="ai-send-group">
             <button type="button" class="quiet-btn ai-stop-btn" id="ai-stop-btn" hidden>■ 停止生成</button>
-            <button type="button" class="primary-btn" id="ai-send-btn">发送提问</button>
+            <button type="button" class="primary-btn" id="ai-send-btn">✦ 发送提问</button>
           </div>
         </div>
       </div>

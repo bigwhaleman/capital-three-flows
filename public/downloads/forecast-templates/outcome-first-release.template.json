@@ -1,0 +1,19 @@
+{
+  "record_type": "outcome",
+  "record_id": "outcome-2026-10-first-release",
+  "target_period": "2026-10",
+  "vintage_type": "first_release",
+  "actual": null,
+  "release_at": null,
+  "source_id": "src_release_20261215",
+  "source_file": "/path/to/original-first-release-file.pdf",
+  "captured_at": null,
+  "first_seen_at": null,
+  "status": "pending",
+  "notes": [
+    "填入核验过的同口径首发实际数和带时区的真实公告时间；空值不是零。",
+    "登记官方原件及其指纹；获取和核验时间不得早于公布时刻。基准与模型必须在首发前冻结。",
+    "后续修订另行追加，不覆盖首发。"
+  ],
+  "target_series_id": "tic_table1_grand_total_net"
+}

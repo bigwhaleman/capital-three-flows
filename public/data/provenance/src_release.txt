@@ -1,0 +1,60 @@
+U.S. Department of the Treasury
+Office of Public Affairs
+
+Press Release:
+Contact:
+
+Embargoed for 4 p.m. EDT, November 18, 2026
+Treasury Public Affairs, Press@treasury.gov
+
+Treasury International Capital Data for September
+
+WASHINGTON – The U.S. Department of the Treasury today released Treasury International
+Capital (TIC) data for September 2026.  The next release, which will report on data for October
+2026, is scheduled for December 15, 2026.
+
+The sum total in September of all net foreign acquisitions of long-term securities, short-term
+U.S. securities, and banking flows was a net TIC inflow of $261.0 billion.  Of this, net foreign
+private inflows were $267.0 billion, and net foreign official outflows were $6.0 billion.
+
+Foreign residents increased their holdings of long-term U.S. securities in September; their net
+purchases were $186.7 billion.  Net purchases by private foreign investors were $148.3 billion,
+and net purchases by foreign official institutions were $38.4 billion.
+
+U.S. residents increased their holdings of long-term foreign securities, with net purchases of
+$31.4 billion.
+
+After including adjustments, such as estimated foreign portfolio acquisitions of U.S. stocks
+through stock swaps, overall net foreign purchases of long-term securities are estimated to have
+been $155.3 billion in September.
+
+Foreign residents increased their holdings of U.S. Treasury bills by $3.5 billion.  Foreign resident
+holdings of all dollar-denominated short-term U.S. securities and other custody liabilities
+decreased by $2.9 billion.
+
+Banks’ own net dollar-denominated liabilities to foreign residents increased by $108.6 billion.
+
+Complete data are available on the Treasury website here.
+
+About TIC Data
+
+###
+
+The monthly data on holdings of long-term securities, as well as the monthly table on Major
+Foreign Holders of Treasury Securities, reflect foreign holdings of U.S. securities collected
+primarily on the basis of custodial data.  These data help provide a window into foreign
+ownership of U.S. securities, but they cannot attribute holdings of U.S. securities with complete
+accuracy.  For example, if a U.S. Treasury security purchased by a foreign resident is held in a
+custodial account in a third country, the true ownership of the security will not be reflected in the
+data.  The custodial data will also not properly attribute U.S. Treasury securities managed by
+foreign private portfolio managers who invest on behalf of residents of other countries.  In
+addition, foreign countries may hold dollars and other U.S. assets that are not captured in the TIC
+data.  For these reasons, it is difficult to draw precise conclusions from TIC data about changes
+in the foreign holdings of U.S. financial assets by individual countries.
+
+12 Months Through20242025Sep-25Sep-26JunJulAugSepForeigners' Acquisitions of Long-Term Securities1Gross U.S. Sales of Domestic U.S. Securities70193.689205.383507.7113378.111183.09841.79671.310785.02Gross U.S. Purchases of Domestic U.S. Securities69008.887586.782000.1111512.910972.09801.19364.310598.33Domestic Securities, net U.S. sales (line 1 less line 2) /11184.91618.61507.61865.2211.040.6307.0186.74Private, net /21190.31601.81575.01608.6173.2-3.7264.2148.35Treasury Bonds & Notes, net516.6456.7491.1305.716.0-29.190.653.16Gov't Agency Bonds, net127.2110.3124.4115.1-17.015.5-1.712.87Corporate Bonds, net264.3349.2315.7400.628.520.547.423.58Equities, net282.2685.6643.9787.1145.7-10.6127.958.89Official, net /3-5.516.7-67.4256.637.844.442.
+
+… ([https://home.treasury.gov/system/files/136/TIC-press-notice-Nov-2026.pdf] 2779 chars omitted; Full content offloaded to: `/tmp/oc-web-context-artifacts/.openclaude-artifacts/web-context-1796009570684-9cc3689f.txt` (7369 chars, 7373 bytes). Use Read/Grep in bounded chunks if needed.) …
+
+Treasury Bonds and Notes Issued to Official Institutions and Other Residents of Foreign Countries. /6These are primarily data on monthly changes in banks' and broker/dealers' custody liabilities. Data on custody claims are collectedquarterly and published in the TIC website./7"Selected Other Liabilities" are primarily the foreign liabilities of U.S. customers that are managed by U.S. banks or broker/dealers./8TIC data cover most components of international financial flows, but do not include data on direct investment flows, which are collectedand published by the Department of Commerce's Bureau of Economic Analysis. In addition to the monthly data summarized here, theTIC collects quarterly data on some banking and nonbanking assets and liabilities. Frequently Asked Question 1 on the TIC websitedescribes the scope of TIC data collection.9/ Series break at February 2023 for lines 1-21 and the dependent lines 30-32; see TIC press releases of March 15 and April 15, 2023.TIC Monthly Reports on Cross-Border Financial Flows(Billions of dollars, not seasonally adjusted)
+

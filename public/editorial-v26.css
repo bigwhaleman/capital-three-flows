@@ -1,0 +1,37 @@
+/* v2.7 — reading-first editorial hierarchy; evidence periods, pinned archives & print memo stay clean. */
+#mobile-menu{display:none}.hero-banner{border-left:0;border-top:3px solid var(--cyan);border-radius:10px}
+.hero-links{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 20px;border-top:1px solid var(--line);padding-top:10px}
+.hero-links a,.evidence-card a,#overview-pool-bars>a{color:var(--blue);font-weight:600;text-underline-offset:3px;font-size:13px}
+#overview-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.evidence-card .big-card-top strong{font-size:16px;color:var(--text)}
+.evidence-card p{margin:5px 0 10px;line-height:1.6;font-size:13px;color:var(--text-2)}.evidence-card .big-num{font-size:clamp(21px,2.1vw,30px)}
+.editorial-kicker{font-size:.72rem;letter-spacing:.11em;color:var(--cyan);font-weight:700}
+.tag-neutral{color:var(--muted);background:var(--panel-alt);border:1px dashed var(--line-strong)}
+#overview-cards-section,#nowcast-section,#forward-panel,#checklist-section,#market-section,#scenarios-section,#ledger-panel,#observed-flow-panel,#holdings-panel,#ident-panel,#official-archive-panel,#sources-panel,#events-panel,#method-bridge-panel,#method-eq-panel,#method-params-panel,#archive-editions-panel,#page-observed article{scroll-margin-top:145px}
+#sector-ledger,#forward-ledger{min-width:0;overflow-wrap:anywhere}
+#sector-ledger table,#forward-ledger table{font-variant-numeric:tabular-nums}
+.remember-choice,.ai-destination{display:block;line-height:1.55;margin:9px 0;font-size:12px;color:var(--text-2)}.remember-choice input{width:auto}
+#visible-share,#unpin{font-size:12px;text-decoration:underline;margin-inline:6px}
+.evidence-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
+.evidence-actions .ask-evidence{font-size:13px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;padding:3px 6px;min-height:28px;border-radius:6px}
+.evidence-actions .ask-evidence:hover{background:var(--blue-bg);text-decoration:none}
+.evidence-actions .ask-evidence:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:700px){
+ .top-notice,.regime-pill{display:none}.site-header{position:relative}.header-inner{display:grid;grid-template-columns:1fr auto;padding:10px 12px;gap:6px;align-items:center}
+ #mobile-menu{display:block;min-height:38px;border:1px solid var(--line-strong);border-radius:7px;padding:5px 11px;color:var(--text);background:var(--panel);font-weight:600}
+ .site-header:not(.nav-open) #site-nav,.site-header:not(.nav-open) #nav-tools{display:none}
+ #site-nav,#nav-tools{grid-column:1/-1}.nav-open #site-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.nav-open #nav-tools{display:flex;flex-wrap:wrap;gap:6px}
+ .nav-open #site-nav a{min-height:38px;justify-content:center}
+ .regime-pill,.brand small,.edition{display:none}.nav-open .edition,.edition:has(#unpin:not([hidden])),.edition:has(#visible-share:not([hidden])){display:block}
+ .status-ribbon{padding:4px 12px}.ribbon-inner{gap:2px}#sync-status{font-size:10px;line-height:1.4}
+ main{padding:10px 12px 28px}.hero-banner{display:block;padding:12px 14px;margin:0}.hero-eyebrow{gap:4px;margin-bottom:5px;font-size:10px}
+ .hero-main h1{font-size:19px;line-height:1.45;margin:4px 0 6px}.hero-main p{font-size:12.5px;line-height:1.55;margin:0}
+ .hero-side{margin-top:8px;padding:3px 8px;display:block}.hero-kv{padding:4px 0;font-size:11px;line-height:1.4;gap:7px}.hero-kv span,.hero-kv b{font-size:11px;line-height:1.45}
+ .hero-links{padding-top:7px;margin-top:7px;gap:6px 13px}.hero-links a{font-size:12px;min-height:28px;display:inline-flex;align-items:center}
+ .section-block{margin-top:15px}#overview-cards{grid-template-columns:1fr;gap:8px}.evidence-card{padding:11px 13px}.evidence-card .big-num{margin:4px 0}.evidence-card p{margin:2px 0 5px}
+ .evidence-actions .ask-evidence{min-height:34px;padding:4px 8px}
+ .sec-title p{font-size:12px}
+ #overview-cards-section,#nowcast-section,#forward-panel,#checklist-section,#market-section,#scenarios-section,#ledger-panel,#observed-flow-panel,#holdings-panel,#ident-panel,#official-archive-panel,#sources-panel,#events-panel,#method-bridge-panel,#method-eq-panel,#method-params-panel,#archive-editions-panel,#page-observed article{scroll-margin-top:10px}
+ #forward-ledger .table-scroll,#sector-ledger .table-scroll{overflow-x:auto;max-width:100%}
+ .ai-fab{bottom:10px;right:10px}.big-card-badge{white-space:normal}
+}
+@media print{#mobile-menu,.edition,.hero-links,.ai-fab,.evidence-actions .ask-evidence,.ask-topic-btn{display:none!important}.site-header{position:static}.brief-card{break-inside:avoid}}

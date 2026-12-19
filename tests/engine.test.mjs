@@ -180,7 +180,7 @@ test('calibrateFromObservations maps live official readings to valid starting pa
       cn_gov_yield: { metrics: [{ id: 'cn_10y', value: 1.61 }] },
       nyfed_sofr: { metrics: [{ id: 'sofr', value: 3.94 }] },
       cboe_vix: { metrics: [{ id: 'vix', value: 28.29 }] },
-      ecb_fx: { metrics: [{ id: 'usd_cny', value: 6.68 }], history: [{ period: '2026-08-25', usd_cny: 6.75 }] }
+      ecb_fx: { metrics: [{ id: 'usd_cny', value: 6.68 }], history: [{ period: '2026-08-25', usd_cny: 6.75 }, { period: '2026-11-20', usd_cny: 6.68 }] }
     }
   };
   const { overrides, notes } = calibrateFromObservations(mockObs);

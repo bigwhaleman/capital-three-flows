@@ -1,0 +1,18 @@
+{
+  "record_type": "source",
+  "record_id": "src-release-20261215",
+  "source_id": "src_release_20261215",
+  "label": "TIC 2026 年 10 月数据首发新闻稿/表格原件",
+  "publisher": "U.S. Department of the Treasury",
+  "role": "official_first_release_document",
+  "path": "review_1130/src_release_20261215",
+  "bundled_path": "provenance/src_release_20261215",
+  "source_file": "/path/to/original-first-release-file.pdf",
+  "artifact_generated_at": null,
+  "captured_at": "2026-12-15T21:10:00+08:00",
+  "first_seen_at": "2026-12-15T21:10:00+08:00",
+  "original_url": "https://home.treasury.gov/",
+  "original_retained": true,
+  "secondary_record": false,
+  "notes": ["source_file 由脚本读取并回填 bytes/sha256；如随包副本不在 data/provenance，可将 bundled_path 置 null。"]
+}

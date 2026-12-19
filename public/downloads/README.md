@@ -1,29 +1,20 @@
-# 资本三流动态看板 V2.3（高频桥接即时估算版）
+# 中美资本三流 V2.8（20261130-v28）下载与复算索引
 
-2026-11-15 升级版：在 V2.2 直观看板与七资产二阶守恒耦合模型基础上，新增**美联储 H.4.1 周度官方托管 + 美国财政部附息国债拍卖高频桥接估算（Bridge Nowcast）**，将自动采集源由 7 路扩展至 **9 路零密钥官方源**，并在同一张图表中清晰展示**「实线官方实测 + 虚线高频估算与 80% 留一法预测区间」**。
+当前正式口径与复算主入口为 **[研究口径与复算说明 V2.8](method-v28.md)**（历史 V2.7 版保留于 [method-v27.md](method-v27.md)，V2.6 版保留于 [method-v26.md](method-v26.md)）。
 
-## V2.3 高频桥接版核心升级
-- **填补 TIC 月报 ~2.5 个月滞后盲区**：针对美国财政部 TIC 月报约 65–75 天发布滞后，接入滞后仅 3 天的美联储 H.4.1 官方托管周报与实时截标的财政部附息国债（Note/Bond）拍卖结果，自动对尚未公布 TIC 的近月（如 `2026-09`、`2026-10`、`2026-11` 月初至今）给出点估计与 80% 置信区间；新一期 TIC 发布后自动向后顺延。
-- **同图「实线实测 + 虚线区间」分层可视化**：SVG 图表引擎原生支持 `80% 置信扇形带`、`实测 | 估算分界线` 与 `实线圆点 → 虚线空心圆环` 无缝衔接，一眼区分已交割实测与高频桥接估算。
-- **9 路官方与主市场零密钥直连数据源**（全部无需 API Key，单源故障保留旧快照）：
-  1. 欧洲央行 ECB 参考汇率与 90 日历史（`USD/CNY`、`USD/HKD`、六币权重美元指数）
-  2. 美国财政部每日国债收益率曲线（`10Y / 2Y / 3M` 及 60 日曲线）
-  3. 中国外汇交易中心 CFETS 国债收益率（`10Y / 1Y` 及 60 日中美 10Y 利差序列）
-  4. 纽约联储 NY Fed 隔夜有担保融资利率 `SOFR`（利率 + 回购成交量）
-  5. 芝加哥期权交易所 Cboe `VIX` 恐慌指数日收盘序列
-  6. 美国财政部 TIC 表 5（内地、香港、全球及**外国官方储备 vs 私人部门**美债存量）
-  7. 美国财政部 TIC 表 1（全球、内地、香港对美长期证券月度净买卖、股债分项与估值核对）
-  8. **美联储 H.4.1 周报外国官方托管证券**（`RESH4F_N.WW` / `RESH4FG_N.WW` 可流通美债周三存量与月度差值）
-  9. **美国财政部中长期附息国债拍卖**（合并 `FiscalData` 历史交割与 `TreasuryDirect` 最新截标，核算 `Indirect Bidders` 海外间接获配占比与 `Primary Dealers` 被动兜底占比）
-- **经济符号单调约束与诚实国别边界**：债券桥接采用非负单调岭回归（确保海外拍卖占比回落与联储托管减持单调压低估算净买），并由历史留一法交叉验证（LOOCV）量化均方根误差；由于周度托管与美债拍卖不披露分国别明细，系统绝不伪造中国内地或香港近月单月净买卖点估计。
+## 版本解耦与封存基线
+- **版本矩阵**：网页、托管估值剥离对账与二维几何识别交互 `V2.8`（固定版次 `20261130-v28`）；七资产双向耦合动力学引擎沿用 `V2.5`；双支柱高频桥接算法沿用 `V2.5`；观测 JSON Schema `v1`。新增定量分解与相图可视化绝不篡改已封存快照，更不会把历史留一法回验包装为前瞻成绩。
+- **固定快照与历史封存零漂移**：`data/observations.json`（SHA-256: `19607928e6f60f45c6de785f95d2352f8845a7840bcb78b5e8d365a49c79b2da`）、`data/evidence-ledger.json`、`data/forecast-ledger.json`、`data/vintages/` 以及历史封存版 `editions/20261130-v26/`、`editions/20261130-v26-r2/`、`editions/20261130-v27/` 保持字节级零改动，可通过 `EDITION_ARCHIVE` 跨版对账跳转。
 
-## 运行与验证
-```bash
-node tests/engine.test.mjs
-python3 -m unittest discover -s tests -p 'test_*.py' -v
-python3 update_data.py
-python3 server.py --host 0.0.0.0 --port 3080
-```
-包含 18 项模型结构/数值/部分识别测试、17 项官方源解析/高频桥接测试与桌面/移动端无头浏览器核验。
-
-AI 辅助开发与研究；制作平台：从简 Clarvy。
+## 随包文档与离线复算脚本清单
+1. **[method-v28.md](method-v28.md)**：V2.8 研究口径、TIC 表 5/表 1 托管估值剥离残差与广义托管篮子公式、临界中转容量反推（`capR*`）与 `(n_C, capR)` 二维可识别相图说明。
+2. **[method-v27.md](method-v27.md)**：V2.7 历史研究口径说明（原样保留）。
+3. **[method-v26.md](method-v26.md)**：V2.6 历史研究口径说明（原样保留）。
+4. **[ledger-contract.md](ledger-contract.md)**：中美双侧独立证据账（`data/evidence-ledger.json`）读取合同、`.gz` 随包原件 SHA-256 校验与 `update-ledger.py` 离线重建指南。
+5. **[forecast-maintenance.md](forecast-maintenance.md)**：可封存前瞻预测账（`data/forecast-ledger.json`）14 条记录哈希链、首发实测入库协议与 `scripts/audit-ledger.mjs` 审计命令。
+6. **[engine.mjs](engine.mjs)**：与站点根目录 `engine.mjs` 字节级同步的七资产二阶保正守恒动力学及三区域精确部分识别（`identifyBounds`）ES 模块。
+7. **[build-custody-residual.py](build-custody-residual.py)**：V2.8 新增脚本——从美国财政部 TIC 表 5、表 1 与每日国债平价收益率曲线 CSV 提取 7 单域 + 3 广义托管篮子月度存量、长期美债净买卖与基准利率变动，生成带源 SHA-256 校验码的 `data/custody-residual.json`。
+8. **[build-sectors.py](build-sectors.py)**：从美国财政部 TIC 表 1 原始 TSV 提取官方（`99990`）、非官方（`99991`）与全球总额（`99996`）月度净买卖序列并绑定源表 SHA-256。
+9. **[update-ledger.py](update-ledger.py)**：零外部依赖的证据账离线字节级重建与校验工具（运行 `python3 -B downloads/update-ledger.py --check` 验证零差异）。
+10. **[update_data.py](update_data.py)**：9 路零密钥官方数据源采集与 LOOCV 高频桥接计算脚本。
+11. **历史沿革留档**：[model-v2.md](model-v2.md)（早期七资产耦合微分方程推导底稿）与 [README-history-v23.md](README-history-v23.md)（V2.3 高频桥接接入记录），仅供历史追溯，现行口径一律以 `method-v28.md` 为准。

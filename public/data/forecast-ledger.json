@@ -1,0 +1,816 @@
+{
+  "schema": "three-flows-forecast-ledger",
+  "schema_version": 1,
+  "ledger_id": "three-flows-v26-forecast-ledger",
+  "created_at": "2026-11-30T11:52:34.441+08:00",
+  "last_appended_at": "2026-11-30T11:52:34.441+08:00",
+  "hash": {
+    "algorithm": "sha256",
+    "canonicalization": "递归按键名排序的 JSON，UTF-8，无多余空白；记录哈希覆盖除 record_sha256 外的全部字段",
+    "head_record_sha256": "49b6d385f5957aa5a0f11ae57f13c899b37db73d15f87625e0da33fc8f0c880e"
+  },
+  "config_sha256": "c105b259abf46ea9548b088eeda914d0a78f3e6e5fd5dc5132bed98f0575cab0",
+  "scope": {
+    "target_series": {
+      "id": "tic_table1_grand_total_net",
+      "name": "TIC 表 1 Grand Total：外国投资者净买入美国长期证券（全部国家及国际组织）",
+      "unit": "亿美元",
+      "raw_unit": "百万美元",
+      "conversion": "raw_millions / 100",
+      "sign_convention": "正=净买入（流入美国长期证券）；负=净卖出",
+      "frequency": "月度",
+      "country_attribution": "仅全球合计；H.4.1 与拍卖数据也不分国别，不能归因到中国内地/香港等单一国家或地区。"
+    },
+    "information_set_rule": "本次两条模型预测均出自 11 月 30 日 04:28 生成的同一快照，输入的交易月报锚为 9 月。10/29、11/25 是相应目标月拍卖等高频特征的观察截止，不是当时已出预测。每个目标仅和同一发行信息集对应的基准比较。",
+    "vintage_rule": "评分只使用 target 的首发实测（first_release）；官方后续修订另记 outcome_revision，不覆盖首发，也不改写旧预测。",
+    "model_interval_rule": "模型 80% 区间来自模型自身的历史留一法（LOOCV）校准，属于历史拟合口径；不得当作本账实时前瞻覆盖率。",
+    "timing_rule": "区分期前、期内及期末后首发前。仅相同时间类型内比较；10 月为期末后估算，11 月为期内估算。均非提前一个完整月预测。"
+  },
+  "rolling_protocol": {
+    "mode": "本地 JSON 追加，无数据库、无后台任务",
+    "steps": [
+      "在每个预测截止时点保存原始输入快照（H.4.1、拍卖、TIC 最新已发布月报），记录 captured_at/first_seen_at 与 sha256。",
+      "用冻结模型计算点估与 80% 区间；同时按同一截止计算 benchmark_last 与 benchmark_mean3。",
+      "立即用 append-record 脚本追加 forecast 记录；不得事后补写成更早日期，published_at 保持 null 除非有原始发布证据。",
+      "目标月官方首发后，保存原始新闻稿/表格文件，计算 sha256，追加 first_release outcome；如官方后续修订，再追加 outcome_revision。",
+      "评分始终使用最早的首发 outcome；forecast_revision 与 outcome_revision 只作审计旁路，不参与主评分。"
+    ],
+    "admission_rules": [
+      "forecast 必须有可核验的原始快照路径、sha256、input_cutoff 与 first_seen_at；无原件不得入账。",
+      "benchmark 必须声明最新可得期与三期成分；vintage 未核验时 first_release_status=pending_verification 并保留候选差异。",
+      "outcome 必须有官方原始文件、sha256、release_at 与 source_id；仅有二手摘要不得标 verified。",
+      "禁止编辑既有记录；修订只能追加并引用被修订记录。"
+    ],
+    "scoring_rules": [
+      "只在同一 cohort（target_period + input_cutoff）且 information_set_id 完全一致的方法间比较。",
+      "样本数只计有经原件核验首发 outcome 的目标月；无 outcome 显示“待验”，不显示 0%。",
+      "覆盖率仅对有区间的模型计算；无区间基准显示“不适用”，不按 0% 处理。",
+      "平均区间宽度只对声明了区间的记录计算；不把不同置信水平混算。",
+      "样本不足或方法集合不齐全时输出“不作优劣裁定”，不选胜者。"
+    ],
+    "prohibited": [
+      "用最终修订数据重跑历史留一法并当作当时预测。",
+      "用后续滚动镜像重算覆写已冻结预测。",
+      "把官方预告日期（如 12/15）当作已发布实测。",
+      "在无首发原件时给出覆盖率或胜负结论。"
+    ]
+  },
+  "records": [
+    {
+      "record_type": "source",
+      "record_id": "src-1-src_fresh_20261130",
+      "source_id": "src_fresh_20261130",
+      "label": "线上工作台观测快照（site_version 2.5.0，nowcast 段）",
+      "publisher": "线上工作台（本地快照）",
+      "role": "forecast_input_snapshot",
+      "path": "review_1130/src_fresh",
+      "bundled_path": "provenance/src_fresh.json",
+      "bytes": 144674,
+      "sha256": "19607928e6f60f45c6de785f95d2352f8845a7840bcb78b5e8d365a49c79b2da",
+      "artifact_generated_at": "2026-11-30T04:28:33+08:00",
+      "captured_at": "2026-11-30T11:26:14.978595443+08:00",
+      "first_seen_at": "2026-11-30T11:26:14.978595443+08:00",
+      "original_url": null,
+      "original_retained": true,
+      "secondary_record": false,
+      "notes": [
+        "文件 generated_at 为 2026-11-29T20:28:33+00:00，即北京时间 2026-11-30 04:28:33。",
+        "快照由工作台采集器生成；未随文件保留生成时的 HTTP 响应头或入口 URL。",
+        "本账将其作为“首次可核验的冻结快照”，不主张它曾在目标月当时对外发布。"
+      ],
+      "prev_record_sha256": null,
+      "record_sha256": "5e14034b236508087d29a3236fac49093023434b358a68adbe2fd98d666b4c93"
+    },
+    {
+      "record_type": "source",
+      "record_id": "src-2-src_tic_20261130",
+      "source_id": "src_tic_20261130",
+      "label": "TIC 表 1：U.S. Long-Term Securities Held by Foreign Residents（全表文本）",
+      "publisher": "U.S. Department of the Treasury / TIC",
+      "role": "official_series_snapshot",
+      "path": "review_1130/src_tic",
+      "bundled_path": "provenance/src_tic_table1.txt",
+      "bytes": 984218,
+      "sha256": "a47fd809d67a2bb51ef86135916b0f52af84d2830a9c439c8a35ffdee332f7c8",
+      "artifact_generated_at": null,
+      "captured_at": "2026-11-30T11:26:24.591669078+08:00",
+      "first_seen_at": "2026-11-30T11:26:24.591669078+08:00",
+      "original_url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table1.txt",
+      "original_retained": true,
+      "secondary_record": false,
+      "notes": [
+        "表内日期截至 2026-09；为 2026-11-30 抓取的当前修订版，不是历史 vintage 集合。",
+        "本账取 Grand Total 行的 Total U.S. Securities / Net U.S. Sales 列（百万美元）换算为亿美元。"
+      ],
+      "prev_record_sha256": "5e14034b236508087d29a3236fac49093023434b358a68adbe2fd98d666b4c93",
+      "record_sha256": "d90841ea7caf87db103c4e2b3f6fd06a9563540408c5a4755c70c88baaaa7699"
+    },
+    {
+      "record_type": "source",
+      "record_id": "src-3-src_release_20261118",
+      "source_id": "src_release_20261118",
+      "label": "TIC 2026 年 9 月数据新闻稿（含下一次发布时间）",
+      "publisher": "U.S. Department of the Treasury, Office of Public Affairs",
+      "role": "official_release_notice",
+      "path": "review_1130/src_release.txt",
+      "bundled_path": "provenance/src_release.txt",
+      "bytes": 4891,
+      "sha256": "2aa1e2bebe00a9efbde08ebf2a597982a516a43470956ec18fe760af6fa111d9",
+      "artifact_generated_at": null,
+      "captured_at": "2026-11-30T11:32:50.687763448+08:00",
+      "first_seen_at": "2026-11-30T11:32:50.687763448+08:00",
+      "original_url": "https://home.treasury.gov/system/files/136/TIC-press-notice-Nov-2026.pdf",
+      "original_retained": true,
+      "secondary_record": false,
+      "notes": [
+        "新闻稿载明：9 月数据于 2026-11-18 16:00 EDT 解禁；下一次（10 月数据）定于 2026-12-15 发布。",
+        "12/15 是发布日期，不是实测值。"
+      ],
+      "prev_record_sha256": "d90841ea7caf87db103c4e2b3f6fd06a9563540408c5a4755c70c88baaaa7699",
+      "record_sha256": "96fa0eb1201213f88f9b86e6ef42c7542b32541aabff5808c63b50aa8ce9da4c"
+    },
+    {
+      "record_type": "source",
+      "record_id": "src-4-src_archive_20261113",
+      "source_id": "src_archive_20261113",
+      "label": "研究归档二次记录（含 2026-08 的早期取值与检索时间）",
+      "publisher": "审核归档（二次记录）",
+      "role": "secondary_vintage_record",
+      "path": "review_1130/src_archive",
+      "bundled_path": "provenance/src_archive.json",
+      "bytes": 4828,
+      "sha256": "29512943798f2cc642bf94aff7ac11c9fe964584e5fbdd8f62dd1a4ab46632a7",
+      "artifact_generated_at": null,
+      "captured_at": "2026-11-30T11:26:15.233597397+08:00",
+      "first_seen_at": "2026-11-30T11:26:15.233597397+08:00",
+      "original_url": null,
+      "original_retained": false,
+      "secondary_record": true,
+      "notes": [
+        "该 JSON 记录 2026-08 的“外国居民净买入美国长期证券”为 3007 亿美元，retrieved_beijing=2026-11-13T11:13:32+08:00，指向 TIC-press-notice-Oct-2026.pdf。",
+        "未保留该 PDF 原件与响应头，不能作为首发真值；仅用于提示当前 3070.4 可能含后续修订。"
+      ],
+      "prev_record_sha256": "96fa0eb1201213f88f9b86e6ef42c7542b32541aabff5808c63b50aa8ce9da4c",
+      "record_sha256": "4f2a413375324bb88d2e1aa6131ee66faa48c3187050e57b1ea19638d548fdd5"
+    },
+    {
+      "record_type": "series_snapshot",
+      "record_id": "series-tic-grand-total-20261130",
+      "series_id": "tic_table1_grand_total_net",
+      "label": "TIC 表 1 Grand Total：Total U.S. Securities / Net U.S. Sales（全国家及国际组织）",
+      "unit": "亿美元",
+      "raw_unit": "百万美元",
+      "conversion": "raw_millions / 100",
+      "sign_convention": "正=外国投资者净买入（资金流入美国长期证券）",
+      "source_id": "src_tic_20261130",
+      "source_sha256": "a47fd809d67a2bb51ef86135916b0f52af84d2830a9c439c8a35ffdee332f7c8",
+      "as_of": "2026-11-30T11:26:24.591669078+08:00",
+      "is_vintage_archive": false,
+      "vintage_warning": "这是 2026-11-30 抓取的当前修订版序列，不是逐月首发 vintage；不得用它重放“当时预测”。",
+      "periods": [
+        {
+          "period": "2025-10",
+          "raw_millions": 52808,
+          "value_100m": 528.1
+        },
+        {
+          "period": "2025-11",
+          "raw_millions": 215554,
+          "value_100m": 2155.5
+        },
+        {
+          "period": "2025-12",
+          "raw_millions": 124744,
+          "value_100m": 1247.4
+        },
+        {
+          "period": "2026-01",
+          "raw_millions": 61202,
+          "value_100m": 612
+        },
+        {
+          "period": "2026-02",
+          "raw_millions": 100375,
+          "value_100m": 1003.8
+        },
+        {
+          "period": "2026-03",
+          "raw_millions": 94886,
+          "value_100m": 948.9
+        },
+        {
+          "period": "2026-04",
+          "raw_millions": 207432,
+          "value_100m": 2074.3
+        },
+        {
+          "period": "2026-05",
+          "raw_millions": 262845,
+          "value_100m": 2628.5
+        },
+        {
+          "period": "2026-06",
+          "raw_millions": 210958,
+          "value_100m": 2109.6
+        },
+        {
+          "period": "2026-07",
+          "raw_millions": 40616,
+          "value_100m": 406.2
+        },
+        {
+          "period": "2026-08",
+          "raw_millions": 307038,
+          "value_100m": 3070.4
+        },
+        {
+          "period": "2026-09",
+          "raw_millions": 186707,
+          "value_100m": 1867.1
+        }
+      ],
+      "prev_record_sha256": "4f2a413375324bb88d2e1aa6131ee66faa48c3187050e57b1ea19638d548fdd5",
+      "record_sha256": "afaa42063dd4509ebf2a590d8e451155b081d740a672e9a0fe5976aef8df241e",
+      "captured_at": "2026-11-30T11:26:24.591669078+08:00",
+      "first_seen_at": "2026-11-30T11:26:24.591669078+08:00"
+    },
+    {
+      "record_type": "coverage_snapshot",
+      "record_id": "coverage-20261130",
+      "as_of": "2026-11-30T11:52:34.441+08:00",
+      "real_time_publication_evidence": "none",
+      "forecast_snapshot_count": 1,
+      "frozen_forecast_record_count": 6,
+      "target_periods": [
+        "2026-10",
+        "2026-11"
+      ],
+      "verified_first_release_outcome_count": 0,
+      "official_series": {
+        "source_id": "src_tic_20261130",
+        "latest_period": "2026-09",
+        "latest_release_date": "2026-11-18",
+        "is_vintage_archive": false
+      },
+      "earlier_forecast_vintages_available": false,
+      "limits": [
+        "只有 2026-11-30 04:28（北京）一个可核验的冻结快照；此前没有本账认可的实时发布记录。",
+        "官方 TIC 当前表只到 2026-09，且为当前修订版；没有 2025-10 至 2026-09 的逐月首发原件集合。",
+        "2026-10 目标月已结束、2026-11 目标月尚未结束；两条记录都是 11/30 首次固化，均非发布时的实时预测。",
+        "已核验首发实测为 0 条，评分样本为 0，不得用历史留一法回验代替。"
+      ],
+      "prev_record_sha256": "afaa42063dd4509ebf2a590d8e451155b081d740a672e9a0fe5976aef8df241e",
+      "record_sha256": "6f217c71b6eb4cc77d1bf9e47bff5657642cf25683a71a567de111536737fe2c",
+      "captured_at": "2026-11-30T11:52:34.441+08:00",
+      "first_seen_at": "2026-11-30T11:52:34.441+08:00"
+    },
+    {
+      "record_type": "release_calendar",
+      "record_id": "release-2026-10",
+      "target_period": "2026-10",
+      "status": "scheduled",
+      "scheduled_release_date": "2026-12-15",
+      "scheduled_release_time": null,
+      "time_note": "官方新闻稿只给出日期，未给出具体发布时刻。",
+      "evidence_source_id": "src_release_20261118",
+      "evidence_quote": "The next release, which will report on data for October 2026, is scheduled for December 15, 2026.",
+      "actual_status": "not_released",
+      "actual_release_at": null,
+      "actual_source_id": null,
+      "observed_at": "2026-11-30T11:32:50.687763448+08:00",
+      "captured_at": "2026-11-30T11:32:50.687763448+08:00",
+      "first_seen_at": "2026-11-30T11:32:50.687763448+08:00",
+      "notes": [
+        "12/15 是官方预告的发布日期，不是已有实测；取得首发原始文件前不得填入 actual。"
+      ],
+      "prev_record_sha256": "6f217c71b6eb4cc77d1bf9e47bff5657642cf25683a71a567de111536737fe2c",
+      "record_sha256": "71e8a2832fb747fa4700ccb32cbb7e0596007a067c9d1f7b498e4e9b45d8a1a0"
+    },
+    {
+      "record_type": "release_calendar",
+      "record_id": "release-2026-11",
+      "target_period": "2026-11",
+      "status": "not_announced",
+      "scheduled_release_date": null,
+      "scheduled_release_time": null,
+      "time_note": "捕获材料未公布 2026-11 数据的具体发布日期；不按惯例推算日期。",
+      "evidence_source_id": "src_release_20261118",
+      "evidence_quote": null,
+      "actual_status": "not_released",
+      "actual_release_at": null,
+      "actual_source_id": null,
+      "observed_at": "2026-11-30T11:32:50.687763448+08:00",
+      "captured_at": "2026-11-30T11:32:50.687763448+08:00",
+      "first_seen_at": "2026-11-30T11:32:50.687763448+08:00",
+      "notes": [
+        "工作台仅有“每月月中约 15–18 日”的惯例提示，属于提示而非官方日程，不写入具体日期。"
+      ],
+      "prev_record_sha256": "71e8a2832fb747fa4700ccb32cbb7e0596007a067c9d1f7b498e4e9b45d8a1a0",
+      "record_sha256": "e0eb5eb7ecf523d06a8dde4ab8413d1f6211284d384a4b4cce34d28700fd5ee2"
+    },
+    {
+      "record_type": "forecast",
+      "record_id": "fcst-2026-10-model-20261130",
+      "method": "model",
+      "method_class": "model",
+      "method_label": "模型：H.4.1 外国官方托管 + 国债拍卖桥接（80% 区间）",
+      "target_period": "2026-10",
+      "target_label": "2026-10 外国投资者净买入美国长期证券（全球合计）",
+      "target_series_id": "tic_table1_grand_total_net",
+      "unit": "亿美元",
+      "point": 1576.3,
+      "interval": {
+        "level": 0.8,
+        "low": 379,
+        "high": 2773.5,
+        "kind": "prediction_interval",
+        "basis": "模型自带历史留一法（LOOCV）80% 区间；仅为模型输出，不是本账实时前瞻覆盖率证据"
+      },
+      "interval_width": 2394.5,
+      "input_cutoff": {
+        "date": "2026-11-30",
+        "h41_through": "2026-10-28",
+        "auction_through": "2026-10-29",
+        "official_tic_latest_period": "2026-09",
+        "official_tic_release_date": "2026-11-18",
+        "information_as_of": "2026-11-30T04:28:33+08:00",
+        "target_month_high_frequency_through": "2026-10-29"
+      },
+      "information_set_id": "IS|target=2026-10|asof=2026-11-30T04:28:33+08:00|h41=2026-10-28|auction=2026-10-29|tic_latest=2026-09",
+      "cohort_id": "COHORT|target=2026-10|cutoff=2026-11-30",
+      "scope_id": "tic_lt_total_global",
+      "value_vintage": {
+        "as_of": "2026-11-30T04:28:33+08:00",
+        "type": "frozen_model_snapshot",
+        "first_release_status": "not_applicable"
+      },
+      "model": {
+        "model_id": "nowcast-bridge-h41-auction",
+        "model_version": "2.5.0",
+        "site_version": "2.5.0",
+        "model_fingerprint_sha256": "2a3c20955673a669906e60865691643440acd48c2144c01d650b8c1e16d97c5e",
+        "fingerprint_basis": "sha256(canonical({site_version, nowcast.methodology, nowcast.validation}))"
+      },
+      "observed_at": "2026-11-30T04:28:33+08:00",
+      "captured_at": "2026-11-30T11:26:14.978595443+08:00",
+      "first_seen_at": "2026-11-30T11:26:14.978595443+08:00",
+      "registered_at": "2026-11-30T11:52:34.441+08:00",
+      "published_at": null,
+      "published_at_note": "没有当时对外发布证据；该记录是 11/30 首次固化，不伪造成目标月当时已发布。",
+      "timing_class": "post_period_pre_release",
+      "timing_note": "目标月已于 2026-10-31 结束；记录首次可核验于 2026-11-30（官方首发 12/15 之前），属于“期末后、首发前”封存，不是 10 月内实时预测。",
+      "provenance": {
+        "source_id": "src_fresh_20261130",
+        "raw_snapshot_path": "review_1130/src_fresh",
+        "raw_snapshot_sha256": "19607928e6f60f45c6de785f95d2352f8845a7840bcb78b5e8d365a49c79b2da",
+        "raw_field_path": "nowcast.months[period=2026-10]",
+        "raw_object_sha256": "4882efdd5ac87b7563403eff1503838df5e005de74d203285b8390c1cb128cd4"
+      },
+      "evaluation_eligible": true,
+      "status": "frozen",
+      "notes": [
+        "点估与 80% 区间按 src_fresh 原始数值原样冻结：total=1576.3，low80=379.0，high80=2773.5。",
+        "后续任何滚动镜像重算都不得覆写本记录；如确需留痕，只能追加 forecast_revision 并引用本记录。",
+        "模型分解：bond=686.3，equity=890，合计=1576.3（亿美元）。"
+      ],
+      "prev_record_sha256": "e0eb5eb7ecf523d06a8dde4ab8413d1f6211284d384a4b4cce34d28700fd5ee2",
+      "record_sha256": "be38b967feae93f1111ad3ba886b22fbf58eb7fd6799b552482542b3a10bfd04",
+      "scope_note": "TIC 表1 Grand Total（全部国家及国际组织）长期证券净买入，月度，亿美元；正=净买入；不能分国别归因。"
+    },
+    {
+      "record_type": "forecast",
+      "record_id": "fcst-2026-10-benchmark_last-20261130",
+      "method": "benchmark_last",
+      "method_class": "benchmark",
+      "method_label": "基准：登记时最近已公布月（9 月）",
+      "target_period": "2026-10",
+      "target_label": "2026-10 外国投资者净买入美国长期证券（全球合计）",
+      "target_series_id": "tic_table1_grand_total_net",
+      "unit": "亿美元",
+      "point": 1867.1,
+      "point_unrounded": 1867.07,
+      "interval": null,
+      "interval_status": "not_applicable",
+      "interval_width": null,
+      "input_cutoff": {
+        "date": "2026-11-30",
+        "h41_through": "2026-10-28",
+        "auction_through": "2026-10-29",
+        "official_tic_latest_period": "2026-09",
+        "official_tic_release_date": "2026-11-18",
+        "information_as_of": "2026-11-30T04:28:33+08:00",
+        "target_month_high_frequency_through": "2026-10-29"
+      },
+      "information_set_id": "IS|target=2026-10|asof=2026-11-30T04:28:33+08:00|h41=2026-10-28|auction=2026-10-29|tic_latest=2026-09",
+      "cohort_id": "COHORT|target=2026-10|cutoff=2026-11-30",
+      "scope_id": "tic_lt_total_global",
+      "value_vintage": {
+        "as_of": "2026-11-30T04:28:33+08:00",
+        "type": "issue_time_observed_table",
+        "first_release_status": "not_required_for_benchmark",
+        "note": "使用登记时已可取得的表版本，而非声称它们都是各自月份的首发版本。预测目标实际值仍须另验首发。"
+      },
+      "benchmark": {
+        "definition": "取 11 月 30 日快照中最近一期（9 月）官方观测。",
+        "formula": "最近一期官方值",
+        "periods": [
+          "2026-09"
+        ],
+        "components": [
+          {
+            "period": "2026-09",
+            "raw_millions": 186707,
+            "value_100m": 1867.07
+          }
+        ]
+      },
+      "first_release_verification": {
+        "status": "pending_original_vintage",
+        "checked_at": "2026-11-30T11:52:34.441+08:00",
+        "reason": "2026-09 于 11/18 首发，11/18 新闻稿文本给出约 186.7B，与当前表 1867.07 亿一致；但未保留官方表格首发 vintage 原件，仍标待验。",
+        "vintage_candidates": [],
+        "evidence": "src_release_20261118: overall net foreign purchases of long-term securities ... $155.3 billion（调整后口径）; foreign residents long-term net purchases $186.7 billion（总口径）。"
+      },
+      "model": {
+        "model_id": "fixed-benchmark",
+        "model_version": "1.0.0"
+      },
+      "observed_at": "2026-11-30T11:26:24.591669078+08:00",
+      "captured_at": "2026-11-30T11:26:24.591669078+08:00",
+      "first_seen_at": "2026-11-30T11:26:24.591669078+08:00",
+      "registered_at": "2026-11-30T11:52:34.441+08:00",
+      "published_at": null,
+      "published_at_note": "基准为 11/30 登记时按声明截止计算；不主张它曾于目标月当时对外发布。",
+      "timing_class": "post_period_pre_release",
+      "timing_note": "目标月已于 2026-10-31 结束；记录首次可核验于 2026-11-30（官方首发 12/15 之前），属于“期末后、首发前”封存，不是 10 月内实时预测。",
+      "provenance": {
+        "source_id": "src_tic_20261130",
+        "raw_snapshot_path": "review_1130/src_tic",
+        "raw_snapshot_sha256": "a47fd809d67a2bb51ef86135916b0f52af84d2830a9c439c8a35ffdee332f7c8",
+        "table": "slt_table1.txt",
+        "row_selector": "Grand Total / Total U.S. Securities / Net U.S. Sales"
+      },
+      "evaluation_eligible": true,
+      "status": "frozen",
+      "notes": [
+        "基准与模型在同一份 11/30 可见信息集上建立；未使用尚未发布的目标月实测。"
+      ],
+      "prev_record_sha256": "be38b967feae93f1111ad3ba886b22fbf58eb7fd6799b552482542b3a10bfd04",
+      "record_sha256": "8edce53e7a130976080421a6e47ba22e150ca9c06645e132a0576c7d96e53723",
+      "scope_note": "TIC 表1 Grand Total（全部国家及国际组织）长期证券净买入，月度，亿美元；正=净买入；不能分国别归因。"
+    },
+    {
+      "record_type": "forecast",
+      "record_id": "fcst-2026-10-benchmark_mean3-20261130",
+      "method": "benchmark_mean3",
+      "method_class": "benchmark",
+      "method_label": "基准：登记时最近三期均值（7—9 月）",
+      "target_period": "2026-10",
+      "target_label": "2026-10 外国投资者净买入美国长期证券（全球合计）",
+      "target_series_id": "tic_table1_grand_total_net",
+      "unit": "亿美元",
+      "point": 1781.2,
+      "point_unrounded": 1781.2033333333331,
+      "interval": null,
+      "interval_status": "not_applicable",
+      "interval_width": null,
+      "input_cutoff": {
+        "date": "2026-11-30",
+        "h41_through": "2026-10-28",
+        "auction_through": "2026-10-29",
+        "official_tic_latest_period": "2026-09",
+        "official_tic_release_date": "2026-11-18",
+        "information_as_of": "2026-11-30T04:28:33+08:00",
+        "target_month_high_frequency_through": "2026-10-29"
+      },
+      "information_set_id": "IS|target=2026-10|asof=2026-11-30T04:28:33+08:00|h41=2026-10-28|auction=2026-10-29|tic_latest=2026-09",
+      "cohort_id": "COHORT|target=2026-10|cutoff=2026-11-30",
+      "scope_id": "tic_lt_total_global",
+      "value_vintage": {
+        "as_of": "2026-11-30T04:28:33+08:00",
+        "type": "issue_time_observed_table",
+        "first_release_status": "not_required_for_benchmark",
+        "note": "使用登记时已可取得的表版本，而非声称它们都是各自月份的首发版本。预测目标实际值仍须另验首发。"
+      },
+      "benchmark": {
+        "definition": "取 11 月 30 日快照中最近三个已公布月（7、8、9 月）的算术平均。",
+        "formula": "最近三期官方值算术平均",
+        "periods": [
+          "2026-07",
+          "2026-08",
+          "2026-09"
+        ],
+        "components": [
+          {
+            "period": "2026-07",
+            "raw_millions": 40616,
+            "value_100m": 406.16
+          },
+          {
+            "period": "2026-08",
+            "raw_millions": 307038,
+            "value_100m": 3070.38
+          },
+          {
+            "period": "2026-09",
+            "raw_millions": 186707,
+            "value_100m": 1867.07
+          }
+        ]
+      },
+      "first_release_verification": {
+        "status": "pending_original_vintage",
+        "checked_at": "2026-11-30T11:52:34.441+08:00",
+        "reason": "2026-09 与 11/18 新闻稿文本一致；2026-07/08 仍来自当前修订表，缺少当时首发原件；整体待验。",
+        "vintage_candidates": [
+          {
+            "period": "2026-08",
+            "value_100m": 3007,
+            "basis": "src_archive 二次记录",
+            "provenance": "secondary_record_no_original",
+            "delta_vs_current": -63.38
+          }
+        ]
+      },
+      "model": {
+        "model_id": "fixed-benchmark",
+        "model_version": "1.0.0"
+      },
+      "observed_at": "2026-11-30T11:26:24.591669078+08:00",
+      "captured_at": "2026-11-30T11:26:24.591669078+08:00",
+      "first_seen_at": "2026-11-30T11:26:24.591669078+08:00",
+      "registered_at": "2026-11-30T11:52:34.441+08:00",
+      "published_at": null,
+      "published_at_note": "基准为 11/30 登记时按声明截止计算；不主张它曾于目标月当时对外发布。",
+      "timing_class": "post_period_pre_release",
+      "timing_note": "目标月已于 2026-10-31 结束；记录首次可核验于 2026-11-30（官方首发 12/15 之前），属于“期末后、首发前”封存，不是 10 月内实时预测。",
+      "provenance": {
+        "source_id": "src_tic_20261130",
+        "raw_snapshot_path": "review_1130/src_tic",
+        "raw_snapshot_sha256": "a47fd809d67a2bb51ef86135916b0f52af84d2830a9c439c8a35ffdee332f7c8",
+        "table": "slt_table1.txt",
+        "row_selector": "Grand Total / Total U.S. Securities / Net U.S. Sales"
+      },
+      "evaluation_eligible": true,
+      "status": "frozen",
+      "notes": [
+        "基准与模型在同一份 11/30 可见信息集上建立；未使用尚未发布的目标月实测。"
+      ],
+      "prev_record_sha256": "8edce53e7a130976080421a6e47ba22e150ca9c06645e132a0576c7d96e53723",
+      "record_sha256": "777f726a5d5f990b49cb266aae871d6c6ae40a69f77bbe8ec0660b906aee4c7f",
+      "scope_note": "TIC 表1 Grand Total（全部国家及国际组织）长期证券净买入，月度，亿美元；正=净买入；不能分国别归因。"
+    },
+    {
+      "record_type": "forecast",
+      "record_id": "fcst-2026-11-model-20261130",
+      "method": "model",
+      "method_class": "model",
+      "method_label": "模型：H.4.1 外国官方托管 + 国债拍卖桥接（80% 区间）",
+      "target_period": "2026-11",
+      "target_label": "2026-11 外国投资者净买入美国长期证券（全球合计）",
+      "target_series_id": "tic_table1_grand_total_net",
+      "unit": "亿美元",
+      "point": 1391.3,
+      "interval": {
+        "level": 0.8,
+        "low": 194,
+        "high": 2588.5,
+        "kind": "prediction_interval",
+        "basis": "模型自带历史留一法（LOOCV）80% 区间；仅为模型输出，不是本账实时前瞻覆盖率证据"
+      },
+      "interval_width": 2394.5,
+      "input_cutoff": {
+        "date": "2026-11-30",
+        "h41_through": "2026-11-25",
+        "auction_through": "2026-11-25",
+        "official_tic_latest_period": "2026-09",
+        "official_tic_release_date": "2026-11-18",
+        "information_as_of": "2026-11-30T04:28:33+08:00",
+        "target_month_high_frequency_through": "2026-11-25"
+      },
+      "information_set_id": "IS|target=2026-11|asof=2026-11-30T04:28:33+08:00|h41=2026-11-25|auction=2026-11-25|tic_latest=2026-09",
+      "cohort_id": "COHORT|target=2026-11|cutoff=2026-11-30",
+      "scope_id": "tic_lt_total_global",
+      "value_vintage": {
+        "as_of": "2026-11-30T04:28:33+08:00",
+        "type": "frozen_model_snapshot",
+        "first_release_status": "not_applicable"
+      },
+      "model": {
+        "model_id": "nowcast-bridge-h41-auction",
+        "model_version": "2.5.0",
+        "site_version": "2.5.0",
+        "model_fingerprint_sha256": "2a3c20955673a669906e60865691643440acd48c2144c01d650b8c1e16d97c5e",
+        "fingerprint_basis": "sha256(canonical({site_version, nowcast.methodology, nowcast.validation}))"
+      },
+      "observed_at": "2026-11-30T04:28:33+08:00",
+      "captured_at": "2026-11-30T11:26:14.978595443+08:00",
+      "first_seen_at": "2026-11-30T11:26:14.978595443+08:00",
+      "registered_at": "2026-11-30T11:52:34.441+08:00",
+      "published_at": null,
+      "published_at_note": "没有当时对外发布证据；该记录是 11/30 首次固化，不伪造成目标月当时已发布。",
+      "timing_class": "in_period_pre_release",
+      "timing_note": "目标月结束于 2026-11-30；记录首次可核验于 2026-11-30 11:26（月末之前），但输入只到 11/25，且非 11/25 当时发布。",
+      "provenance": {
+        "source_id": "src_fresh_20261130",
+        "raw_snapshot_path": "review_1130/src_fresh",
+        "raw_snapshot_sha256": "19607928e6f60f45c6de785f95d2352f8845a7840bcb78b5e8d365a49c79b2da",
+        "raw_field_path": "nowcast.months[period=2026-11]",
+        "raw_object_sha256": "9426d9ae8965052430d9b4004e253a69a5bf1fd8f551538e577a914468e0011f"
+      },
+      "evaluation_eligible": true,
+      "status": "frozen",
+      "notes": [
+        "点估与 80% 区间按 src_fresh 原始数值原样冻结：total=1391.3，low80=194.0，high80=2588.5。",
+        "该条在 11 月结束前首次固化，但输入截止 11/25，且不是 11/25 当天发布；不得据此声称全月实时预测。",
+        "模型分解：bond=570，equity=821.3，合计=1391.3（亿美元）。"
+      ],
+      "prev_record_sha256": "777f726a5d5f990b49cb266aae871d6c6ae40a69f77bbe8ec0660b906aee4c7f",
+      "record_sha256": "15f7c4ca2ee4e4d174be76524f6ec72f76f3b0f8cb0fed685685a0574caf463d",
+      "scope_note": "TIC 表1 Grand Total（全部国家及国际组织）长期证券净买入，月度，亿美元；正=净买入；不能分国别归因。"
+    },
+    {
+      "record_type": "forecast",
+      "record_id": "fcst-2026-11-benchmark_last-20261130",
+      "method": "benchmark_last",
+      "method_class": "benchmark",
+      "method_label": "基准：登记时最近已公布月（9 月）",
+      "target_period": "2026-11",
+      "target_label": "2026-11 外国投资者净买入美国长期证券（全球合计）",
+      "target_series_id": "tic_table1_grand_total_net",
+      "unit": "亿美元",
+      "point": 1867.1,
+      "point_unrounded": 1867.07,
+      "interval": null,
+      "interval_status": "not_applicable",
+      "interval_width": null,
+      "input_cutoff": {
+        "date": "2026-11-30",
+        "h41_through": "2026-11-25",
+        "auction_through": "2026-11-25",
+        "official_tic_latest_period": "2026-09",
+        "official_tic_release_date": "2026-11-18",
+        "information_as_of": "2026-11-30T04:28:33+08:00",
+        "target_month_high_frequency_through": "2026-11-25"
+      },
+      "information_set_id": "IS|target=2026-11|asof=2026-11-30T04:28:33+08:00|h41=2026-11-25|auction=2026-11-25|tic_latest=2026-09",
+      "cohort_id": "COHORT|target=2026-11|cutoff=2026-11-30",
+      "scope_id": "tic_lt_total_global",
+      "value_vintage": {
+        "as_of": "2026-11-30T04:28:33+08:00",
+        "type": "issue_time_observed_table",
+        "first_release_status": "not_required_for_benchmark",
+        "note": "使用登记时已可取得的表版本，而非声称它们都是各自月份的首发版本。预测目标实际值仍须另验首发。"
+      },
+      "benchmark": {
+        "definition": "取 11 月 30 日快照中最近一期（9 月）官方观测。",
+        "formula": "最近一期官方值",
+        "periods": [
+          "2026-09"
+        ],
+        "components": [
+          {
+            "period": "2026-09",
+            "raw_millions": 186707,
+            "value_100m": 1867.07
+          }
+        ]
+      },
+      "first_release_verification": {
+        "status": "pending_original_vintage",
+        "checked_at": "2026-11-30T11:52:34.441+08:00",
+        "reason": "2026-09 于 11/18 首发，11/18 新闻稿文本给出约 186.7B，与当前表 1867.07 亿一致；但未保留官方表格首发 vintage 原件，仍标待验。",
+        "vintage_candidates": [],
+        "evidence": "src_release_20261118: overall net foreign purchases of long-term securities ... $155.3 billion（调整后口径）; foreign residents long-term net purchases $186.7 billion（总口径）。"
+      },
+      "model": {
+        "model_id": "fixed-benchmark",
+        "model_version": "1.0.0"
+      },
+      "observed_at": "2026-11-30T11:26:24.591669078+08:00",
+      "captured_at": "2026-11-30T11:26:24.591669078+08:00",
+      "first_seen_at": "2026-11-30T11:26:24.591669078+08:00",
+      "registered_at": "2026-11-30T11:52:34.441+08:00",
+      "published_at": null,
+      "published_at_note": "基准为 11/30 登记时按声明截止计算；不主张它曾于目标月当时对外发布。",
+      "timing_class": "in_period_pre_release",
+      "timing_note": "目标月结束于 2026-11-30；记录首次可核验于 2026-11-30 11:26（月末之前），但输入只到 11/25，且非 11/25 当时发布。",
+      "provenance": {
+        "source_id": "src_tic_20261130",
+        "raw_snapshot_path": "review_1130/src_tic",
+        "raw_snapshot_sha256": "a47fd809d67a2bb51ef86135916b0f52af84d2830a9c439c8a35ffdee332f7c8",
+        "table": "slt_table1.txt",
+        "row_selector": "Grand Total / Total U.S. Securities / Net U.S. Sales"
+      },
+      "evaluation_eligible": true,
+      "status": "frozen",
+      "notes": [
+        "基准与模型在同一份 11/30 可见信息集上建立；未使用尚未发布的目标月实测。"
+      ],
+      "prev_record_sha256": "15f7c4ca2ee4e4d174be76524f6ec72f76f3b0f8cb0fed685685a0574caf463d",
+      "record_sha256": "b9f3987d20cbd68edff9d17e65ecee7847e02ba18c8a42b7900b0b9678b3214f",
+      "scope_note": "TIC 表1 Grand Total（全部国家及国际组织）长期证券净买入，月度，亿美元；正=净买入；不能分国别归因。"
+    },
+    {
+      "record_type": "forecast",
+      "record_id": "fcst-2026-11-benchmark_mean3-20261130",
+      "method": "benchmark_mean3",
+      "method_class": "benchmark",
+      "method_label": "基准：登记时最近三期均值（7—9 月）",
+      "target_period": "2026-11",
+      "target_label": "2026-11 外国投资者净买入美国长期证券（全球合计）",
+      "target_series_id": "tic_table1_grand_total_net",
+      "unit": "亿美元",
+      "point": 1781.2,
+      "point_unrounded": 1781.2033333333331,
+      "interval": null,
+      "interval_status": "not_applicable",
+      "interval_width": null,
+      "input_cutoff": {
+        "date": "2026-11-30",
+        "h41_through": "2026-11-25",
+        "auction_through": "2026-11-25",
+        "official_tic_latest_period": "2026-09",
+        "official_tic_release_date": "2026-11-18",
+        "information_as_of": "2026-11-30T04:28:33+08:00",
+        "target_month_high_frequency_through": "2026-11-25"
+      },
+      "information_set_id": "IS|target=2026-11|asof=2026-11-30T04:28:33+08:00|h41=2026-11-25|auction=2026-11-25|tic_latest=2026-09",
+      "cohort_id": "COHORT|target=2026-11|cutoff=2026-11-30",
+      "scope_id": "tic_lt_total_global",
+      "value_vintage": {
+        "as_of": "2026-11-30T04:28:33+08:00",
+        "type": "issue_time_observed_table",
+        "first_release_status": "not_required_for_benchmark",
+        "note": "使用登记时已可取得的表版本，而非声称它们都是各自月份的首发版本。预测目标实际值仍须另验首发。"
+      },
+      "benchmark": {
+        "definition": "取 11 月 30 日快照中最近三个已公布月（7、8、9 月）的算术平均。",
+        "formula": "最近三期官方值算术平均",
+        "periods": [
+          "2026-07",
+          "2026-08",
+          "2026-09"
+        ],
+        "components": [
+          {
+            "period": "2026-07",
+            "raw_millions": 40616,
+            "value_100m": 406.16
+          },
+          {
+            "period": "2026-08",
+            "raw_millions": 307038,
+            "value_100m": 3070.38
+          },
+          {
+            "period": "2026-09",
+            "raw_millions": 186707,
+            "value_100m": 1867.07
+          }
+        ]
+      },
+      "first_release_verification": {
+        "status": "pending_original_vintage",
+        "checked_at": "2026-11-30T11:52:34.441+08:00",
+        "reason": "2026-09 与 11/18 新闻稿文本一致；2026-07/08 仍来自当前修订表，缺少当时首发原件；整体待验。",
+        "vintage_candidates": [
+          {
+            "period": "2026-08",
+            "value_100m": 3007,
+            "basis": "src_archive 二次记录",
+            "provenance": "secondary_record_no_original",
+            "delta_vs_current": -63.38
+          }
+        ]
+      },
+      "model": {
+        "model_id": "fixed-benchmark",
+        "model_version": "1.0.0"
+      },
+      "observed_at": "2026-11-30T11:26:24.591669078+08:00",
+      "captured_at": "2026-11-30T11:26:24.591669078+08:00",
+      "first_seen_at": "2026-11-30T11:26:24.591669078+08:00",
+      "registered_at": "2026-11-30T11:52:34.441+08:00",
+      "published_at": null,
+      "published_at_note": "基准为 11/30 登记时按声明截止计算；不主张它曾于目标月当时对外发布。",
+      "timing_class": "in_period_pre_release",
+      "timing_note": "目标月结束于 2026-11-30；记录首次可核验于 2026-11-30 11:26（月末之前），但输入只到 11/25，且非 11/25 当时发布。",
+      "provenance": {
+        "source_id": "src_tic_20261130",
+        "raw_snapshot_path": "review_1130/src_tic",
+        "raw_snapshot_sha256": "a47fd809d67a2bb51ef86135916b0f52af84d2830a9c439c8a35ffdee332f7c8",
+        "table": "slt_table1.txt",
+        "row_selector": "Grand Total / Total U.S. Securities / Net U.S. Sales"
+      },
+      "evaluation_eligible": true,
+      "status": "frozen",
+      "notes": [
+        "基准与模型在同一份 11/30 可见信息集上建立；未使用尚未发布的目标月实测。"
+      ],
+      "prev_record_sha256": "b9f3987d20cbd68edff9d17e65ecee7847e02ba18c8a42b7900b0b9678b3214f",
+      "record_sha256": "49b6d385f5957aa5a0f11ae57f13c899b37db73d15f87625e0da33fc8f0c880e",
+      "scope_note": "TIC 表1 Grand Total（全部国家及国际组织）长期证券净买入，月度，亿美元；正=净买入；不能分国别归因。"
+    }
+  ]
+}

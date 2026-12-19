@@ -1,0 +1,106 @@
+{
+  "bank_periods": {
+    "2026-10": {
+      "primary": "bank-2026-10",
+      "quote": "bank-net-2026-10",
+      "split": "bank-split-2026-10"
+    }
+  },
+  "sources": {
+    "archive": {
+      "kind": "archive",
+      "name": "原站封存研究观测（2026-11-13）",
+      "note": "复用 review_1130/src_archive 的原字节；非外汇局原件，原核验时间见各行。",
+      "original_last_verified": "2026-11-13",
+      "representation": "archive",
+      "sha256": "29512943798f2cc642bf94aff7ac11c9fe964584e5fbdd8f62dd1a4ab46632a7",
+      "status": "archived"
+    },
+    "bank-2026-10": {
+      "error": "网络不可达（Errno 101）；未取得原站正文。",
+      "kind": "bank_primary",
+      "last_attempt_at": "2026-11-30T03:43:42+00:00",
+      "last_success_at": null,
+      "name": "国家外汇管理局｜10 月银行代客涉外收付款",
+      "period": "2026-10",
+      "representation": "excerpt",
+      "status": "failed",
+      "url": "https://www.safe.gov.cn/safe/2026/1116/28099.html"
+    },
+    "bank-net-2026-10": {
+      "body_sha256": "4cc85e5130f9f7480807a2a038c209870132ec1f466e4dfcedb509c69bbe6b9d",
+      "error": null,
+      "kind": "bank_quote",
+      "last_attempt_at": "2026-11-30T03:44:52+00:00",
+      "last_success_at": "2026-11-30T03:44:52+00:00",
+      "name": "新华社引外汇局新闻发言人原话｜净额",
+      "period": "2026-10",
+      "publication_date": "2026-11-16",
+      "representation": "excerpt",
+      "sha256": "6baf5def18d671dbb64690794a81953278bee63fd2e1d4a4e2f79b1d0c8a911a",
+      "status": "ok",
+      "url": "https://www.news.cn/20261116/e43ed08990cd4ab286c29f88bf379c96/c.html"
+    },
+    "bank-split-2026-10": {
+      "body_sha256": "9f0fa678eac7b9cada691ea6200d5209ade567e14947f6707bc662b28c862cb8",
+      "error": null,
+      "kind": "bank_reprint",
+      "last_attempt_at": "2026-11-30T03:44:52+00:00",
+      "last_success_at": "2026-11-30T03:44:52+00:00",
+      "name": "中国经济新闻网转引新华财经｜收、付分列",
+      "period": "2026-10",
+      "publication_date": "2026-11-17",
+      "representation": "excerpt",
+      "sha256": "946d75a504067c2c24926cfb2efc1a28eddd03d118913f4e9d12e479052b9d4a",
+      "status": "ok",
+      "url": "https://www.cet.com.cn/wzsy/jrzb/10669991.shtml"
+    },
+    "imf": {
+      "body_sha256": "4baff3e03a522ce9271ba9faf78ef59be555e1356489747de64f2d576c12c89b",
+      "error": null,
+      "kind": "imf",
+      "last_attempt_at": "2026-11-30T03:46:41+00:00",
+      "last_success_at": "2026-11-30T03:46:41+00:00",
+      "name": "IMF Statistics｜Balance of Payments（中国内地，季度）",
+      "representation": "full",
+      "sha256": "4baff3e03a522ce9271ba9faf78ef59be555e1356489747de64f2d576c12c89b",
+      "status": "ok",
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,BOP/CHN.A_NFA_T+L_NIL_T+NNAFANIL_T.P_F.USD.Q?startPeriod=2023-Q1&format=csvfile&detail=dataonly"
+    },
+    "safe-h1": {
+      "error": "网络不可达（Errno 101）；本轮未复核原件。",
+      "kind": "archived_original",
+      "last_attempt_at": "2026-11-30T03:43:42+00:00",
+      "name": "外汇局浙江分局｜半年原件",
+      "status": "failed",
+      "url": "https://www.safe.gov.cn/zhejiang/file/file/20261109/2b6ddcf2a69044e680cd059bea0b8b23.pdf"
+    },
+    "safe-q2": {
+      "error": "网络不可达（Errno 101）；季度明细取自独立 IMF 数据接口。",
+      "kind": "official_page",
+      "last_attempt_at": "2026-11-30T03:44:51+00:00",
+      "name": "外汇局｜二季度及上半年国际收支平衡表",
+      "status": "failed",
+      "url": "https://www.safe.gov.cn/safe/2026/0929/27942.html"
+    },
+    "safe-sep": {
+      "error": null,
+      "kind": "archived_original",
+      "name": "外汇局福建分局｜9 月归档来源",
+      "status": "not_rechecked",
+      "url": "https://www.safe.gov.cn/fujian/2026/1020/2710.html"
+    },
+    "tic": {
+      "body_sha256": "a47fd809d67a2bb51ef86135916b0f52af84d2830a9c439c8a35ffdee332f7c8",
+      "error": null,
+      "kind": "tic",
+      "last_attempt_at": "2026-11-30T03:43:51+00:00",
+      "last_success_at": "2026-11-30T03:43:51+00:00",
+      "name": "美国财政部｜TIC 表 1",
+      "representation": "full",
+      "sha256": "a47fd809d67a2bb51ef86135916b0f52af84d2830a9c439c8a35ffdee332f7c8",
+      "status": "ok",
+      "url": "https://ticdata.treasury.gov/Publish/slt_table1.txt"
+    }
+  }
+}
