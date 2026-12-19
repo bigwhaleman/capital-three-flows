@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T21:56:53+00:00",
+  "generated_at": "2026-12-19T05:06:08+00:00",
   "site_version": "2.5.0",
   "observation_policy": "Daily market rates/prices, monthly TIC realizations, and high-frequency bridge nowcasts (80% prediction intervals) are strictly separated and labeled.",
   "sources": {
@@ -9,7 +9,7 @@
       "name": "欧洲中央银行参考汇率（90日序列）",
       "frequency": "工作日日频",
       "id": "ecb_fx",
-      "last_attempt_at": "2026-12-18T21:56:51+00:00",
+      "last_attempt_at": "2026-12-19T05:06:06+00:00",
       "period": "2026-12-18",
       "metrics": [
         {
@@ -400,7 +400,7 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-18T21:56:51+00:00",
+      "last_success_at": "2026-12-19T05:06:06+00:00",
       "sha256": "b0b09505e063e45b8fcd31821ea3f2d26e4a23c4b3f93b66806b81000fbbd44c",
       "error": null,
       "fixture": false
@@ -410,7 +410,7 @@
       "name": "美国财政部每日国债收益率曲线",
       "frequency": "交易日日频",
       "id": "us_treasury_yield",
-      "last_attempt_at": "2026-12-18T21:56:51+00:00",
+      "last_attempt_at": "2026-12-19T05:06:06+00:00",
       "period": "2026-12-18",
       "metrics": [
         {
@@ -801,7 +801,7 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-18T21:56:51+00:00",
+      "last_success_at": "2026-12-19T05:06:06+00:00",
       "sha256": "1de732657c48120e54627120736766f852f1ac9ad010a2832dbf082efe4c5121",
       "error": null,
       "fixture": false
@@ -811,7 +811,7 @@
       "name": "中国外汇交易中心国债收益率（SDDS）",
       "frequency": "交易日日频",
       "id": "cn_gov_yield",
-      "last_attempt_at": "2026-12-18T21:56:51+00:00",
+      "last_attempt_at": "2026-12-19T05:06:06+00:00",
       "period": "2026-12-18",
       "metrics": [
         {
@@ -939,8 +939,8 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-18T21:56:51+00:00",
-      "sha256": "b6d7bdace64d6df5bba4a17884b229890818b08e8b58138b638129277b16e1fb",
+      "last_success_at": "2026-12-19T05:06:06+00:00",
+      "sha256": "27cd09da1129a0b8a6b4cf2b476748f6556d6a096ea3fca6d04dd756ed3467b9",
       "error": null,
       "fixture": false
     },
@@ -949,7 +949,7 @@
       "name": "纽约联储隔夜担保融资利率（SOFR）",
       "frequency": "交易日日频",
       "id": "nyfed_sofr",
-      "last_attempt_at": "2026-12-18T21:56:51+00:00",
+      "last_attempt_at": "2026-12-19T05:06:06+00:00",
       "period": "2026-12-17",
       "metrics": [
         {
@@ -1272,7 +1272,7 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-18T21:56:51+00:00",
+      "last_success_at": "2026-12-19T05:06:06+00:00",
       "sha256": "27030dca051b38623081b6056298f28e017af3f799d96e54ed7fdc92f36f428f",
       "error": null,
       "fixture": false
@@ -1282,24 +1282,20 @@
       "name": "Cboe 标普500波动率指数（VIX）",
       "frequency": "交易日日频",
       "id": "cboe_vix",
-      "last_attempt_at": "2026-12-18T21:56:51+00:00",
+      "last_attempt_at": "2026-12-19T05:06:06+00:00",
       "status": "ok",
       "error": null,
       "metrics": [
         {
           "id": "vix",
           "name": "标普500隐含波动率（VIX）",
-          "value": 20.38,
+          "value": 17.39,
           "unit": "点",
           "kind": "日频风险情绪指标",
           "note": "Cboe 官方收盘值；高于 25–30 往往对应美元流动性压力抬头与风险资产去杠杆。"
         }
       ],
       "history": [
-        {
-          "period": "2026-09-25",
-          "vix": 14.87
-        },
         {
           "period": "2026-09-28",
           "vix": 16.07
@@ -1535,11 +1531,15 @@
         {
           "period": "2026-12-17",
           "vix": 20.38
+        },
+        {
+          "period": "2026-12-18",
+          "vix": 17.39
         }
       ],
-      "period": "2026-12-17",
-      "last_success_at": "2026-12-18T21:56:51+00:00",
-      "sha256": "b26d29df34e815becf4af0c5f76b59673a90dbffe0f8c8f0afb148dd0cbfc482",
+      "period": "2026-12-18",
+      "last_success_at": "2026-12-19T05:06:06+00:00",
+      "sha256": "f54fe722794a70702b1bce883bdf1abf827fb88d4123acf2cf8f7ed06408f586",
       "fixture": false,
       "monthly": [
         {
@@ -1779,8 +1779,8 @@
         },
         {
           "period": "2026-12",
-          "vix_avg": 22.07,
-          "obs": 13
+          "vix_avg": 21.73,
+          "obs": 14
         }
       ]
     },
@@ -1789,7 +1789,7 @@
       "name": "美国财政部 TIC 表 5（美债存量）",
       "frequency": "月频，带发布滞后",
       "id": "tic_holdings",
-      "last_attempt_at": "2026-12-18T21:56:51+00:00",
+      "last_attempt_at": "2026-12-19T05:06:07+00:00",
       "period": "2026-10",
       "metrics": [
         {
@@ -1932,7 +1932,7 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-18T21:56:51+00:00",
+      "last_success_at": "2026-12-19T05:06:07+00:00",
       "sha256": "3c290f7a5ec590e648d2bb0af14c30b2e29139e67a80bc34031ff5531338ccee",
       "error": null,
       "fixture": false
@@ -1942,7 +1942,7 @@
       "name": "美国财政部 TIC 表 1（跨境净买卖）",
       "frequency": "月频，带发布滞后",
       "id": "tic_transactions",
-      "last_attempt_at": "2026-12-18T21:56:51+00:00",
+      "last_attempt_at": "2026-12-19T05:06:07+00:00",
       "period": "2026-10",
       "metrics": [
         {
@@ -2433,7 +2433,7 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-18T21:56:51+00:00",
+      "last_success_at": "2026-12-19T05:06:07+00:00",
       "sha256": "a03b86f965c8dd3db3ec037bc451806e9a529bcd893c208d21e23a9a01c1589c",
       "error": null,
       "fixture": false,
@@ -3867,7 +3867,7 @@
       "name": "美联储 H.4.1 周报（外国官方托管证券）",
       "frequency": "周频（滞后约 3 天）",
       "id": "fed_h41_custody",
-      "last_attempt_at": "2026-12-18T21:56:51+00:00",
+      "last_attempt_at": "2026-12-19T05:06:07+00:00",
       "period": "2026-12-16",
       "metrics": [
         {
@@ -4428,7 +4428,7 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-18T21:56:51+00:00",
+      "last_success_at": "2026-12-19T05:06:07+00:00",
       "sha256": "e0bd2d6ddf2eca4331f335b11d753192c4d76e0418591727aab581ffccefcee8",
       "error": null,
       "fixture": false
@@ -4438,7 +4438,7 @@
       "name": "美国财政部中长期国债拍卖（海外间接投标）",
       "frequency": "按场次实时更新（月均 8–9 场附息债）",
       "id": "ust_auctions",
-      "last_attempt_at": "2026-12-18T21:56:52+00:00",
+      "last_attempt_at": "2026-12-19T05:06:07+00:00",
       "period": "2026-12-10",
       "metrics": [
         {
@@ -5024,7 +5024,7 @@
         }
       ],
       "status": "ok",
-      "last_success_at": "2026-12-18T21:56:52+00:00",
+      "last_success_at": "2026-12-19T05:06:07+00:00",
       "sha256": "d3e47ba1db2cbb4585322bf21f6e16f1cf0225ecb5c4c97967d490154163e1f8",
       "error": null,
       "fixture": false
@@ -5203,10 +5203,10 @@
         "bond": 1046.1,
         "bond_low80": 51.6,
         "bond_high80": 2040.7,
-        "equity": 508.3,
-        "total": 1554.5,
-        "total_low80": -92.7,
-        "total_high80": 3201.7,
+        "equity": 514.4,
+        "total": 1560.6,
+        "total_low80": -86.6,
+        "total_high80": 3207.8,
         "official_holdings": 36876.5,
         "official_low80": 35981.9,
         "official_high80": 37771.0,
